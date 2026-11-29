@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
       tanstackRouter({ target: "react", autoCodeSplitting: true }),
       react(),
       tailwindcss(),
-      mode === "development" && checker({ typescript: true }),
+      mode === "development" && checker({ overlay: false, typescript: true }),
     ],
     server: {
       proxy: {

@@ -1,11 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { type Container, createRoot } from "react-dom/client";
 import { routeTree } from "@/routeTree.gen";
+import { useAuthStore } from "./hooks/useAuthStore";
 import "./index.css";
-
-const router = createRouter({ routeTree });
+import { queryClient } from "./lib/query";
 
 declare module "@tanstack/react-router" {
   interface Register {
@@ -13,12 +13,25 @@ declare module "@tanstack/react-router" {
   }
 }
 
-const queryClient = new QueryClient();
+const router = createRouter({
+  routeTree,
+  context: { authenticated: useAuthStore.getState().tokens != null },
+});
+
+function ContextRouterProvider() {
+  const authenticated = useAuthStore((s) => s.tokens != null);
+
+  useEffect(() => {
+    return useAuthStore.subscribe(() => router.invalidate());
+  }, []);
+
+  return <RouterProvider router={router} context={{ authenticated }} />;
+}
 
 createRoot(document.getElementById("root") as Container).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <ContextRouterProvider />
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -1,1 +1,61 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --color-*: initial;
+  --color-canvas: #0e0e0f;
+  --color-surface: #18181b;
+  --color-line: #2e2e33;
+  --color-control: #6e6e75;
+  --color-fg: #f2f2ef;
+  --color-muted: #a6a6a0;
+  --color-pending: #77776f;
+  --color-queued: #22d3ee;
+  --color-processing: #facc15;
+  --color-done: #4ade80;
+  --color-failed: #f87171;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --text-*: initial;
+  --text-title: 28px;
+  --text-title--line-height: 34px;
+  --text-title--font-weight: 700;
+  --text-heading: 17px;
+  --text-heading--line-height: 24px;
+  --text-heading--font-weight: 700;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-data: 13px;
+  --text-data--line-height: 20px;
+
+  --radius-*: initial;
+  --radius-md: 6px;
+
+  --breakpoint-*: initial;
+  --breakpoint-desktop: 60rem;
+
+  --sidebar-w: 224px;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-body text-fg;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-fg outline-offset-2;
+  }
+
+  #root {
+    isolation: isolate;
+  }
+}

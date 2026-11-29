@@ -1,0 +1,76 @@
+import { getRouteApi } from "@tanstack/react-router";
+import {
+  FileIcon,
+  FolderIcon,
+  ListIcon,
+  MenuIcon,
+  SettingsIcon,
+} from "lucide-react";
+import { type ComponentProps, createContext, use } from "react";
+import { Button } from "@/components/Button";
+import { Mire } from "@/components/Mire";
+import { usePopover } from "@/hooks/usePopover";
+
+const Route = getRouteApi("/(app)");
+
+const SidebarContext = createContext<ReturnType<typeof usePopover>>(
+  null as never,
+);
+
+export function Sidebar() {
+  const popover = usePopover();
+
+  return (
+    <div className="sticky top-0 flex flex-col gap-2 border-r border-line bg-surface max-desktop:pb-2 desktop:fixed desktop:bottom-0 desktop:left-0 desktop:w-(--sidebar-w) desktop:gap-4">
+      <Mire />
+      <div className="flex-row items-center justify-between px-4 max-desktop:flex">
+        <Route.Link to="/" className="font-display text-title">
+          Formatarr
+        </Route.Link>
+        <Button
+          popoverTarget={popover.id}
+          aria-label="Menu"
+          className="desktop:hidden"
+        >
+          <MenuIcon />
+        </Button>
+      </div>
+      <nav
+        id={popover.id}
+        popover="auto"
+        className="inset-x-0 top-16.5 w-auto flex-col gap-1 border-b border-line bg-surface p-2 text-fg open:flex desktop:static desktop:flex desktop:border-b-0 desktop:py-0"
+      >
+        <SidebarContext value={popover}>
+          <SidebarLink to="/">
+            <ListIcon />
+            Queue
+          </SidebarLink>
+          <SidebarLink to="/libraries">
+            <FolderIcon />
+            Libraries
+          </SidebarLink>
+          <SidebarLink to="/files">
+            <FileIcon />
+            Files
+          </SidebarLink>
+          <SidebarLink to="/settings">
+            <SettingsIcon />
+            Settings
+          </SidebarLink>
+        </SidebarContext>
+      </nav>
+    </div>
+  );
+}
+
+function SidebarLink(props: ComponentProps<typeof Route.Link>) {
+  const popover = use(SidebarContext);
+
+  return (
+    <Route.Link
+      className="flex h-11 flex-row items-center gap-2 rounded-md px-2 text-body data-[status=active]:bg-canvas *:[svg]:size-4"
+      onClick={popover.hide}
+      {...props}
+    />
+  );
+}
