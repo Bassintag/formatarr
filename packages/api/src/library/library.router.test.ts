@@ -80,6 +80,26 @@ describe("libraries CRUD", () => {
     );
   });
 
+  test("an empty scan schedule is stored as null", async () => {
+    const { call, dir } = setup();
+
+    const created = await call.libraries.create({
+      name: "movies",
+      path: dir,
+      enabled: true,
+      scanCron: "",
+      integrations: [],
+    });
+    expect(created.scanCron).toBeNull();
+
+    await call.libraries.update({ id: created.id, scanCron: "0 3 * * *" });
+    const updated = await call.libraries.update({
+      id: created.id,
+      scanCron: "",
+    });
+    expect(updated.scanCron).toBeNull();
+  });
+
   test("list paginates", async () => {
     const { call, dir } = setup();
     for (const name of ["a", "b", "c"]) {
@@ -94,6 +114,37 @@ describe("libraries CRUD", () => {
     const page = await call.libraries.list({ page: 1, pageSize: 2 });
     expect(page.total).toBe(3);
     expect(page.items.map((l) => l.name)).toEqual(["c"]);
+  });
+
+  test("list and get count files by status", async () => {
+    const { call, db } = setup();
+    const filled = seedLibrary(db);
+    const empty = seedLibrary(db);
+    seedFile(db, filled.id, { status: "done" });
+    seedFile(db, filled.id, { status: "done", ignored: true });
+    seedFile(db, filled.id, { status: "failed" });
+    const none = {
+      pending: 0,
+      queued: 0,
+      processing: 0,
+      done: 0,
+      failed: 0,
+    };
+
+    const page = await call.libraries.list({ page: 0, pageSize: 10 });
+
+    expect(page.items.map((l) => l.fileCounts)).toEqual([
+      { ...none, done: 2, failed: 1 },
+      none,
+    ]);
+    expect((await call.libraries.get({ id: filled.id })).fileCounts).toEqual({
+      ...none,
+      done: 2,
+      failed: 1,
+    });
+    expect((await call.libraries.get({ id: empty.id })).fileCounts).toEqual(
+      none,
+    );
   });
 
   test("update changes only provided fields and replaces integrations", async () => {
@@ -361,7 +412,7 @@ describe("libraries rules", () => {
     const second = await call.libraries.update({
       id: library,
       rules: [
-        { ...sample.maxBitrate, value: 1000, enabled: false },
+        { type: "maxBitrate", value: 1000, enabled: false },
         sample.videoCodec,
       ],
     });

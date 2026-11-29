@@ -1,12 +1,13 @@
 import { z } from "zod";
 import {
+  EmptyToNullSchema,
   IdParamsSchema,
   PageSchema,
   PaginationSchema,
   UpdateSchema,
   VoidSchema,
 } from "./common.contract";
-import { FileSchema } from "./file.contract";
+import { FileSchema, FileStatusSchema } from "./file.contract";
 import { IntegrationIdSchema, LibraryIdSchema } from "./ids";
 import { orpc } from "./orpc";
 import {
@@ -24,6 +25,7 @@ export const LibrarySchema = z.object({
   watch: z.boolean(),
   integrations: z.array(z.object({ id: IntegrationIdSchema })),
   rules: z.array(RuleSchema),
+  fileCounts: z.record(FileStatusSchema, z.int()),
 });
 export type Library = z.infer<typeof LibrarySchema>;
 
@@ -31,7 +33,7 @@ export const LibraryCreateSchema = z.object({
   name: z.string().min(1),
   path: z.string().min(1),
   enabled: z.boolean(),
-  scanCron: z.string().min(1).nullable().optional(),
+  scanCron: EmptyToNullSchema(z.string().min(1)).optional(),
   watch: z.boolean().optional(),
   integrations: z.array(z.object({ id: IntegrationIdSchema })),
   rules: LibraryRulesSchema.optional(),
