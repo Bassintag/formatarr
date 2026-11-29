@@ -1,14 +1,8 @@
 import type { Worker } from "@formatarr/contract";
 import { formatDistanceToNow } from "date-fns";
-import { q } from "@/orpc";
 
 // TODO: confirm the image name once published (#39, #40)
 const WORKER_IMAGE = "ghcr.io/bassintag/formatarr-worker";
-
-export const workerListOptions = q.workers.list.queryOptions({
-  input: { pageSize: 200 },
-  select: (data) => data.items,
-});
 
 export function getWorkerCommand(token: string) {
   return [

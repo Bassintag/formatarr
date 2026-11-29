@@ -11,51 +11,42 @@ import {
   SelectValue,
 } from "@/components/Select";
 import { withForm } from "@/lib/form";
+import { formatCodec, ruleNames } from "@/lib/rule";
 import { libraryFormOptions } from "../-lib/libraryForm";
 
 const BITS_PER_MEGABIT = 1_000_000;
 
 function toItems(values: string[]) {
-  return values.map((value) => ({
-    value,
-    label: value === "opus" ? "Opus" : value.toUpperCase(),
-  }));
+  return values.map((value) => ({ value, label: formatCodec(value) }));
 }
 
 const rules: Record<
   RuleType,
   {
-    name: string;
     hint: string;
     items?: { value: string | number; label: string }[];
   }
 > = {
   container: {
-    name: "Container",
     hint: "File format",
     items: toItems(ContainerSchema.options),
   },
   videoCodec: {
-    name: "Video codec",
     hint: "Re-encode other codecs",
     items: toItems(VideoCodecSchema.options),
   },
   maxResolution: {
-    name: "Max resolution",
     hint: "Downscale larger videos",
     items: [2160, 1080, 720].map((value) => ({ value, label: `${value}p` })),
   },
   maxBitrate: {
-    name: "Max bitrate",
     hint: "Video bitrate in Mbps",
   },
   audioCodec: {
-    name: "Audio codec",
     hint: "Convert other tracks",
     items: toItems(AudioCodecSchema.options),
   },
   subtitleLanguages: {
-    name: "Subtitle languages",
     hint: "Keep only these",
   },
 };
@@ -67,7 +58,8 @@ export const LibraryRulesField = withForm({
       <section className="flex flex-col gap-4 desktop:gap-2">
         <h3 className="font-display text-heading">Rules</h3>
         {form.state.values.rules.map(({ type }, index) => {
-          const { name, hint, items } = rules[type];
+          const { hint, items } = rules[type];
+          const name = ruleNames[type];
 
           return (
             <div

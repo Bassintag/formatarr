@@ -18,12 +18,7 @@ export function LibraryIntegrationsField() {
 
 function LibraryIntegrationsFieldContent() {
   const form = useTypedAppFormContext(libraryFormOptions);
-  const integrations = useSuspenseQuery(
-    q.integrations.list.queryOptions({
-      input: {},
-      select: (data) => data.items,
-    }),
-  );
+  const integrations = useSuspenseQuery(q.integrations.list.queryOptions());
 
   return (
     <form.AppField name="integrations">

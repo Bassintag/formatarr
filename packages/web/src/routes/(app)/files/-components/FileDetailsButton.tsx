@@ -1,7 +1,7 @@
 import type { File } from "@formatarr/contract";
 import { Panel, PanelBody, PanelHeader } from "@/components/Panel";
 import { usePopover } from "@/hooks/usePopover";
-import { getFileName } from "../-lib/file";
+import { getFileName } from "@/lib/file";
 import { FileDetails } from "./FileDetails";
 
 export function FileDetailsButton({

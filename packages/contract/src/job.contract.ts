@@ -5,9 +5,12 @@ import {
   PaginationSchema,
   VoidSchema,
 } from "./common.contract";
+import { FileSchema } from "./file.contract";
 import { FileIdSchema, JobIdSchema, WorkerIdSchema } from "./ids";
-import { orpc, workerMeta } from "./orpc";
+import { LibrarySchema } from "./library.contract";
+import { orpc, userOrWorkerMeta, workerMeta } from "./orpc";
 import { RuleSchema } from "./rule.contract";
+import { WorkerSchema } from "./worker.contract";
 
 export const JobStatusSchema = z.enum([
   "queued",
@@ -33,6 +36,14 @@ export const JobSchema = z.object({
 });
 export type Job = z.infer<typeof JobSchema>;
 
+export const JobDetailsSchema = JobSchema.extend({
+  file: FileSchema.pick({ path: true, size: true, mediaInfo: true }).extend({
+    library: LibrarySchema.pick({ name: true }),
+  }),
+  worker: WorkerSchema.pick({ name: true }).nullable(),
+});
+export type JobDetails = z.infer<typeof JobDetailsSchema>;
+
 export const JobLogSchema = z.object({
   message: z.string(),
   createdAt: z.date(),
@@ -46,7 +57,7 @@ export const JobLogCreateSchema = z.object({
 export type JobLogCreate = z.infer<typeof JobLogCreateSchema>;
 
 export const ListJobsInputSchema = PaginationSchema.extend({
-  status: JobStatusSchema.optional(),
+  status: z.array(JobStatusSchema).optional(),
   workerId: WorkerIdSchema.optional(),
   fileId: FileIdSchema.optional(),
 });
@@ -57,8 +68,8 @@ export type JobCreate = z.infer<typeof JobCreateSchema>;
 
 export const JobUpdateSchema = z.object({
   id: JobIdSchema,
-  progress: z.number().min(0).max(100),
-  status: JobStatusSchema.extract(["failed"]).optional(),
+  progress: z.number().min(0).max(100).optional(),
+  status: JobStatusSchema.extract(["failed", "cancelled"]).optional(),
   error: z.string().optional(),
 });
 export type JobUpdate = z.infer<typeof JobUpdateSchema>;
@@ -76,7 +87,7 @@ export const jobsContract = orpc
     list: orpc
       .route({ method: "GET", path: "/" })
       .input(ListJobsInputSchema)
-      .output(PageSchema(JobSchema)),
+      .output(PageSchema(JobDetailsSchema)),
     create: orpc
       .route({ method: "POST", path: "/" })
       .input(JobCreateSchema)
@@ -84,7 +95,7 @@ export const jobsContract = orpc
     get: orpc
       .route({ method: "GET", path: "/{id}" })
       .input(IdParamsSchema(JobIdSchema))
-      .output(JobSchema),
+      .output(JobDetailsSchema),
     logs: orpc
       .route({ method: "GET", path: "/{id}/logs" })
       .input(IdParamsSchema(JobIdSchema))
@@ -95,7 +106,7 @@ export const jobsContract = orpc
       .input(JobLogCreateSchema)
       .output(JobLogSchema),
     update: orpc
-      .meta(workerMeta)
+      .meta(userOrWorkerMeta)
       .route({ method: "PATCH", path: "/{id}" })
       .input(JobUpdateSchema)
       .output(JobSchema),

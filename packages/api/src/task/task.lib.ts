@@ -17,7 +17,12 @@ import { MAX_RUNNING_JOBS } from "@/worker/worker.options";
 
 type TaskContext = Pick<Context, "db" | "events" | "workers">;
 
-type JobChanges = Pick<JobUpdate, "id" | "progress"> & {
+type JobReport = Omit<JobUpdate, "progress" | "status"> & {
+  progress: number;
+  status?: Extract<JobStatus, "failed">;
+};
+
+type JobChanges = Pick<JobReport, "id" | "progress"> & {
   status?: Extract<JobStatus, "succeeded">;
 };
 
@@ -148,7 +153,7 @@ export async function announceJob(
 export async function updateJob(
   context: TaskContext & Pick<Context, "settings">,
   workerId: WorkerId,
-  { id, progress, status, error = "Failed" }: JobUpdate,
+  { id, progress, status, error = "Failed" }: JobReport,
 ) {
   const { maxRetries } = (await context.settings.read()).jobs;
   const interrupted = context.db.transaction((tx) => {

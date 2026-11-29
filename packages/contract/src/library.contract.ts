@@ -2,8 +2,6 @@ import { z } from "zod";
 import {
   EmptyToNullSchema,
   IdParamsSchema,
-  PageSchema,
-  PaginationSchema,
   UpdateSchema,
   VoidSchema,
 } from "./common.contract";
@@ -68,8 +66,7 @@ export const librariesContract = orpc
   .router({
     list: orpc
       .route({ method: "GET", path: "/" })
-      .input(PaginationSchema)
-      .output(PageSchema(LibrarySchema)),
+      .output(z.array(LibrarySchema)),
     create: orpc
       .route({ method: "POST", path: "/" })
       .input(LibraryCreateSchema)

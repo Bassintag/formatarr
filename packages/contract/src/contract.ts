@@ -7,6 +7,7 @@ import { integrationsContract } from "./integration.contract";
 import { jobsContract } from "./job.contract";
 import { librariesContract } from "./library.contract";
 import { orpc } from "./orpc";
+import { queueContract } from "./queue.contract";
 import { scansContract } from "./scan.contract";
 import { settingsContract } from "./settings.contract";
 import { tasksContract } from "./task.contract";
@@ -19,6 +20,7 @@ export const contract = orpc.router({
   scans: scansContract,
   files: filesContract,
   jobs: jobsContract,
+  queue: queueContract,
   tasks: tasksContract,
   workers: workersContract,
   integrations: integrationsContract,

@@ -1,15 +1,9 @@
 import type { Library } from "@formatarr/contract";
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { userAuth } from "@/auth/auth.middleware";
 import { libraries } from "@/db/schema";
 import { reevaluateLibrary } from "@/job/job.lib";
-import {
-  firstOrThrow,
-  hasChanges,
-  orThrow,
-  paginationOption,
-  toPage,
-} from "@/lib/db";
+import { firstOrThrow, hasChanges, orThrow } from "@/lib/db";
 import { orpc } from "@/lib/orpc";
 import {
   assertCron,
@@ -23,18 +17,10 @@ import { dispatchTasks } from "@/task/task.lib";
 
 const userLibraries = orpc.libraries.use(userAuth);
 
-const list = userLibraries.list.handler(({ context, input }) => {
-  const page = toPage(
-    context.db.query.libraries
-      .findMany({
-        ...libraryOptions,
-        orderBy: { id: "asc" },
-        ...paginationOption(input),
-      })
-      .sync(),
-    context.db.select({ total: count() }).from(libraries).all(),
-  );
-  return { ...page, items: page.items as Library[] };
+const list = userLibraries.list.handler(({ context }) => {
+  return context.db.query.libraries
+    .findMany({ ...libraryOptions, orderBy: { id: "asc" } })
+    .sync() as Library[];
 });
 
 const create = userLibraries.create.handler(async ({ context, input }) => {

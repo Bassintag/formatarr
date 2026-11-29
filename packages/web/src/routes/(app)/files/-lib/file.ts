@@ -1,5 +1,4 @@
-import type { File, FileStatus } from "@formatarr/contract";
-import { q } from "@/orpc";
+import type { FileStatus } from "@formatarr/contract";
 
 export const statusLabels: Record<FileStatus, string> = {
   pending: "Pending",
@@ -8,12 +7,3 @@ export const statusLabels: Record<FileStatus, string> = {
   done: "Done",
   failed: "Failed",
 };
-
-export const libraryListOptions = q.libraries.list.queryOptions({
-  input: { pageSize: 200 },
-  select: (data) => data.items,
-});
-
-export function getFileName(file: File) {
-  return file.path.slice(file.path.lastIndexOf("/") + 1);
-}

@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { useEvents } from "@/hooks/useEvents";
 import { Sidebar } from "./-components/Sidebar";
 
 export const Route = createFileRoute("/(app)")({
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/(app)")({
 });
 
 function RouteComponent() {
+  useEvents();
+
   return (
     <>
       <Sidebar />

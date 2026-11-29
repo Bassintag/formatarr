@@ -21,12 +21,7 @@ export function IntegrationList() {
 }
 
 function IntegrationListContent() {
-  const integrations = useSuspenseQuery(
-    q.integrations.list.queryOptions({
-      input: { pageSize: 200 },
-      select: (data) => data.items,
-    }),
-  );
+  const integrations = useSuspenseQuery(q.integrations.list.queryOptions());
 
   if (integrations.data.length === 0) {
     return (

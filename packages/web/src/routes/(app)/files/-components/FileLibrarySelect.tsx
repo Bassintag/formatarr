@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
-import { libraryListOptions } from "../-lib/file";
+import { q } from "@/orpc";
 
 type FileLibrarySelectProps = ComponentProps<typeof Select<LibraryId, false>>;
 
@@ -24,7 +24,7 @@ export function FileLibrarySelect(props: FileLibrarySelectProps) {
 }
 
 function FileLibrarySelectContent(props: FileLibrarySelectProps) {
-  const libraries = useSuspenseQuery(libraryListOptions);
+  const libraries = useSuspenseQuery(q.libraries.list.queryOptions());
   const items = [
     { value: null, label: "All libraries" },
     ...libraries.data.map(({ id, name }) => ({ value: id, label: name })),

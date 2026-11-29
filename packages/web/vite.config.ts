@@ -25,6 +25,13 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: env.API_URL,
           rewrite: (path) => path.replace(/^\/api/, ""),
+          configure(proxy) {
+            proxy.on("proxyRes", (proxyRes, _, response) => {
+              proxyRes.on("close", () => {
+                if (!proxyRes.complete) response.destroy();
+              });
+            });
+          },
         },
       },
     },

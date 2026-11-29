@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/Card";
 import { Skeleton } from "@/components/Skeleton";
-import { workerListOptions } from "../-lib/worker";
+import { q } from "@/orpc";
 import { WorkerCreateButton } from "./WorkerCreateButton";
 import { WorkerRow } from "./WorkerRow";
 
@@ -21,7 +21,7 @@ export function WorkerList() {
 }
 
 function WorkerListContent() {
-  const workers = useSuspenseQuery(workerListOptions);
+  const workers = useSuspenseQuery(q.workers.list.queryOptions());
 
   if (workers.data.length === 0) {
     return (

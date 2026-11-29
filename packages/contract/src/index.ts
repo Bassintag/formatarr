@@ -9,6 +9,7 @@ export * from "./integration.contract";
 export * from "./job.contract";
 export * from "./library.contract";
 export * from "./orpc";
+export * from "./queue.contract";
 export * from "./rule.contract";
 export * from "./scan.contract";
 export * from "./settings.contract";

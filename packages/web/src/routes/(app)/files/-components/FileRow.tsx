@@ -3,7 +3,8 @@ import { cva } from "class-variance-authority";
 import prettyBytes from "pretty-bytes";
 import { Format, FormatValue } from "@/components/Format";
 import { Status } from "@/components/Status";
-import { getFileName, statusLabels } from "../-lib/file";
+import { getFileName } from "@/lib/file";
+import { statusLabels } from "../-lib/file";
 import { FileDetailsButton } from "./FileDetailsButton";
 import { FileIgnoreSwitch } from "./FileIgnoreSwitch";
 

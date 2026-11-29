@@ -16,3 +16,15 @@ export const jobOptions = {
   },
   with: { rules: ruleOptions },
 } satisfies QueryOptions<"jobs">;
+
+export const jobDetailsOptions = {
+  columns: jobOptions.columns,
+  with: {
+    ...jobOptions.with,
+    file: {
+      columns: { path: true, size: true, mediaInfo: true },
+      with: { library: { columns: { name: true } } },
+    },
+    worker: { columns: { name: true } },
+  },
+} satisfies QueryOptions<"jobs">;

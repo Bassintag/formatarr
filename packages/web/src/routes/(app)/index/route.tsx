@@ -1,9 +1,28 @@
+import { ListJobsInputSchema } from "@formatarr/contract";
 import { createFileRoute } from "@tanstack/react-router";
+import { JobCounters } from "./-components/JobCounters";
+import { JobPanel } from "./-components/JobPanel";
+import { JobSections } from "./-components/JobSections";
+import { QueueStatusSchema } from "./-lib/job";
 
 export const Route = createFileRoute("/(app)/")({
   component: RouteComponent,
+  validateSearch: ListJobsInputSchema.pick({ page: true }).extend({
+    status: QueueStatusSchema.optional(),
+  }),
 });
 
 function RouteComponent() {
-  return <div>Hello "/(app)/"!</div>;
+  return (
+    <>
+      <header>
+        <h1 className="font-display text-title">Queue</h1>
+      </header>
+      <main className="flex flex-col gap-6">
+        <JobCounters />
+        <JobSections />
+      </main>
+      <JobPanel />
+    </>
+  );
 }

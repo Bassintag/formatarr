@@ -75,9 +75,7 @@ describe("libraries CRUD", () => {
         integrations: [{ id: unknownId }],
       }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
-    expect((await call.libraries.list({ page: 0, pageSize: 10 })).total).toBe(
-      0,
-    );
+    expect(await call.libraries.list()).toEqual([]);
   });
 
   test("an empty scan schedule is stored as null", async () => {
@@ -100,7 +98,7 @@ describe("libraries CRUD", () => {
     expect(updated.scanCron).toBeNull();
   });
 
-  test("list paginates", async () => {
+  test("list returns every library", async () => {
     const { call, dir } = setup();
     for (const name of ["a", "b", "c"]) {
       await call.libraries.create({
@@ -111,9 +109,8 @@ describe("libraries CRUD", () => {
       });
     }
 
-    const page = await call.libraries.list({ page: 1, pageSize: 2 });
-    expect(page.total).toBe(3);
-    expect(page.items.map((l) => l.name)).toEqual(["c"]);
+    const listed = await call.libraries.list();
+    expect(listed.map((l) => l.name)).toEqual(["a", "b", "c"]);
   });
 
   test("list and get count files by status", async () => {
@@ -131,9 +128,9 @@ describe("libraries CRUD", () => {
       failed: 0,
     };
 
-    const page = await call.libraries.list({ page: 0, pageSize: 10 });
+    const listed = await call.libraries.list();
 
-    expect(page.items.map((l) => l.fileCounts)).toEqual([
+    expect(listed.map((l) => l.fileCounts)).toEqual([
       { ...none, done: 2, failed: 1 },
       none,
     ]);

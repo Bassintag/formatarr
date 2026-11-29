@@ -1,4 +1,4 @@
-import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { Card, CardBody, CardHeader } from "@/components/Card";
 import {
@@ -7,7 +7,6 @@ import {
   PlaceholderTitle,
 } from "@/components/Placeholder";
 import { Skeleton } from "@/components/Skeleton";
-import { infiniteOptions, selectItems } from "@/lib/query";
 import { q } from "@/orpc";
 import { LibraryCard } from "./LibraryCard";
 
@@ -22,13 +21,7 @@ export function LibraryList() {
 }
 
 function LibraryListContent() {
-  const libraries = useSuspenseInfiniteQuery(
-    q.libraries.list.infiniteOptions({
-      ...infiniteOptions,
-      input: (page) => ({ page }),
-      select: selectItems,
-    }),
-  );
+  const libraries = useSuspenseQuery(q.libraries.list.queryOptions());
 
   if (libraries.data.length === 0) {
     return (

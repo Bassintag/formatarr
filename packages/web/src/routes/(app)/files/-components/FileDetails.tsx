@@ -1,6 +1,6 @@
 import type { File } from "@formatarr/contract";
 import prettyBytes from "pretty-bytes";
-import type { ComponentProps, ReactNode } from "react";
+import { Fact, Facts, Section } from "@/components/Facts";
 import { Field, FieldLabel } from "@/components/Field";
 import { Status } from "@/components/Status";
 import { formatBitrate, formatMediaDuration } from "@/lib/format";
@@ -87,33 +87,6 @@ export function FileDetails({
           )}
         </>
       )}
-    </>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h3 className="font-display text-heading">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-function Facts(props: ComponentProps<"dl">) {
-  return (
-    <dl
-      className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-4 gap-y-2"
-      {...props}
-    />
-  );
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <dt className="text-muted">{label}</dt>
-      <dd className="font-mono text-data wrap-anywhere">{children}</dd>
     </>
   );
 }

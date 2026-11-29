@@ -2,8 +2,8 @@ import type { ListFilesInput } from "@formatarr/contract";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Suspense, useDeferredValue } from "react";
-import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
+import { Pagination } from "@/components/Pagination";
 import {
   Placeholder,
   PlaceholderDescription,
@@ -13,7 +13,6 @@ import { Skeleton } from "@/components/Skeleton";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { q } from "@/orpc";
-import { libraryListOptions } from "../-lib/file";
 import { FileRow, fileRowVariants } from "./FileRow";
 
 const PAGE_SIZE = 50;
@@ -41,7 +40,7 @@ function FileListContent({
       q.files.list.queryOptions({
         input: { ...search, pageSize: PAGE_SIZE },
       }),
-      libraryListOptions,
+      q.libraries.list.queryOptions(),
     ],
   });
   const { items, total } = files.data;
@@ -92,26 +91,14 @@ function FileListContent({
           ))}
         </ul>
       </Card>
-      <div className="flex flex-row flex-wrap items-center justify-between gap-4">
-        <p className="text-muted">
-          {formatNumber(offset + 1)}–{formatNumber(offset + items.length)} of{" "}
-          {formatNumber(total)} files
-        </p>
-        <div className="flex flex-row gap-2">
-          <Button
-            disabled={search.page === 0}
-            onClick={() => goToPage(search.page - 1)}
-          >
-            Previous
-          </Button>
-          <Button
-            disabled={offset + items.length >= total}
-            onClick={() => goToPage(search.page + 1)}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+      <Pagination
+        page={search.page}
+        hasNext={offset + items.length < total}
+        onPageChange={goToPage}
+      >
+        {formatNumber(offset + 1)}–{formatNumber(offset + items.length)} of{" "}
+        {formatNumber(total)} files
+      </Pagination>
     </>
   );
 }
