@@ -1,0 +1,92 @@
+import { FileStatusSchema } from "@formatarr/contract";
+import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer";
+import { getRouteApi } from "@tanstack/react-router";
+import type { ChangeEvent } from "react";
+import { Field, FieldLabel } from "@/components/Field";
+import { Input } from "@/components/Input";
+import {
+  Select,
+  SelectItem,
+  SelectLabel,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/Select";
+import { statusLabels } from "../-lib/file";
+import { FileLibrarySelect } from "./FileLibrarySelect";
+
+const Route = getRouteApi("/(app)/files");
+
+const statusItems = [
+  { value: null, label: "All statuses" },
+  ...FileStatusSchema.options.map((value) => ({
+    value,
+    label: statusLabels[value],
+  })),
+];
+
+export function FileFilters() {
+  const { search, libraryId, status } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const handleSearch = useDebouncedCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      navigate({
+        search: (prev) => ({ ...prev, search: e.target.value }),
+        replace: true,
+      });
+    },
+    { wait: 500 },
+  );
+
+  return (
+    <div className="flex flex-row flex-wrap items-end gap-4">
+      <Field className="grow basis-65">
+        <FieldLabel>Search</FieldLabel>
+        <Input
+          type="search"
+          placeholder="File name or path"
+          defaultValue={search}
+          onChange={handleSearch}
+        />
+      </Field>
+      <div className="min-w-37.5 shrink basis-50">
+        <FileLibrarySelect
+          defaultValue={libraryId}
+          onValueChange={(libraryId) => {
+            navigate({
+              search: (prev) => ({
+                ...prev,
+                libraryId: libraryId ?? undefined,
+              }),
+              replace: true,
+            });
+          }}
+        />
+      </div>
+      <Field className="min-w-37.5 shrink basis-50">
+        <Select
+          items={statusItems}
+          defaultValue={status}
+          onValueChange={(status) => {
+            navigate({
+              search: (prev) => ({ ...prev, status: status ?? undefined }),
+              replace: true,
+            });
+          }}
+        >
+          <SelectLabel>Status</SelectLabel>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPopup>
+            {statusItems.map((item) => (
+              <SelectItem key={item.label} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectPopup>
+        </Select>
+      </Field>
+    </div>
+  );
+}

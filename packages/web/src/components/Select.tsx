@@ -9,6 +9,17 @@ export const Select = BaseSelect.Root;
 
 export const SelectValue = BaseSelect.Value;
 
+export function SelectLabel({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof BaseSelect.Label>, "className"> & {
+  className?: string;
+}) {
+  return (
+    <BaseSelect.Label className={cn("font-semibold", className)} {...props} />
+  );
+}
+
 export function SelectTrigger({
   className,
   children,
