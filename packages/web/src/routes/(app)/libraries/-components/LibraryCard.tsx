@@ -1,5 +1,5 @@
 import type { Library } from "@formatarr/contract";
-import { Card, CardBody, CardHeader } from "@/components/Card";
+import { Card, CardBody, CardHeader, CardTitle } from "@/components/Card";
 import { Distribution, DistributionSegment } from "@/components/Distribution";
 import { Status } from "@/components/Status";
 import { formatNumber } from "@/lib/format";
@@ -24,7 +24,7 @@ export function LibraryCard({ library }: { library: Library }) {
     <Card>
       <CardHeader className="flex flex-col gap-2 desktop:flex-row">
         <div className="grow">
-          <h2>{library.name}</h2>
+          <CardTitle>{library.name}</CardTitle>
           <p className="font-mono text-data text-muted">{library.path}</p>
         </div>
         <div className="flex flex-row gap-2">

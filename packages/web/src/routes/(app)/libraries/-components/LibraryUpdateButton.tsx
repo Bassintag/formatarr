@@ -28,9 +28,9 @@ export function LibraryUpdateButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Add library</DialogHeader>
+        <DialogHeader>Edit library</DialogHeader>
         <LibraryForm
-          defaultValues={library}
+          defaultValues={{ ...library, scanCron: library.scanCron ?? "" }}
           submitLabel="Edit library"
           onSubmit={(value) => update.mutateAsync({ id: library.id, ...value })}
         />

@@ -26,3 +26,21 @@ test("settings.update merges the job settings", async () => {
   const result = await call.settings.get();
   expect(result.jobs).toEqual({ maxRetries: 5, timeoutSeconds: 60 });
 });
+
+test("settings.update rejects an empty username", async () => {
+  const { call } = createTestCaller();
+
+  await expect(
+    call.settings.update({ auth: { username: "" } }),
+  ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+});
+
+test("settings.regenerateApiKey replaces the API key", async () => {
+  const { call } = createTestCaller();
+  const before = await call.settings.get();
+
+  const result = await call.settings.regenerateApiKey();
+
+  expect(result.auth.apiKey).not.toBe(before.auth.apiKey);
+  expect((await call.settings.get()).auth.apiKey).toBe(result.auth.apiKey);
+});
