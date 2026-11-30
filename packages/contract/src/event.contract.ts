@@ -1,8 +1,9 @@
 import { eventIterator } from "@orpc/contract";
 import { z } from "zod";
-import { JobIdSchema, WorkerIdSchema } from "./ids";
+import { JobIdSchema, LibraryIdSchema, WorkerIdSchema } from "./ids";
 import { JobSchema, JobStatusSchema } from "./job.contract";
 import { orpc } from "./orpc";
+import { ScanStatusSchema } from "./scan.contract";
 
 export const AppEventSchema = z.discriminatedUnion("type", [
   z.object({
@@ -22,6 +23,11 @@ export const AppEventSchema = z.discriminatedUnion("type", [
     type: z.literal("job.progress"),
     id: JobIdSchema,
     progress: JobSchema.shape.progress,
+  }),
+  z.object({
+    type: z.literal("scan.status"),
+    id: LibraryIdSchema,
+    status: ScanStatusSchema,
   }),
 ]);
 export type AppEvent = z.infer<typeof AppEventSchema>;

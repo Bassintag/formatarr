@@ -24,6 +24,7 @@ export function LibraryDeleteButton({
   const popover = usePopover();
   const remove = useMutation(
     q.libraries.remove.mutationOptions({
+      meta: { errorMessage: `Could not delete ${library.name}` },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({

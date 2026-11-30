@@ -11,6 +11,7 @@ export function IntegrationCreateButton(props: ComponentProps<typeof Button>) {
   const popover = usePopover();
   const create = useMutation(
     q.integrations.create.mutationOptions({
+      meta: { errorMessage: "Could not add the integration" },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({ queryKey: q.integrations.key() });

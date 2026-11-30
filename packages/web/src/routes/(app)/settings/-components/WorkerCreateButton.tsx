@@ -13,6 +13,7 @@ export function WorkerCreateButton(props: ComponentProps<typeof Button>) {
   const tokenPopover = usePopover();
   const create = useMutation(
     q.workers.create.mutationOptions({
+      meta: { errorMessage: "Could not add the worker" },
       onSuccess() {
         popover.hide();
         tokenPopover.show();

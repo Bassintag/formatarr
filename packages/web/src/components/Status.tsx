@@ -28,7 +28,7 @@ export function Status({
     >
       <span
         aria-hidden="true"
-        className={cn("size-2.5", statusColorVariants({ status }))}
+        className={cn("size-2.5 shrink-0", statusColorVariants({ status }))}
       />
       {children}
     </span>

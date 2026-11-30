@@ -37,7 +37,12 @@ function ApiKeyContent() {
           <FieldLabel>Key</FieldLabel>
           <Input value={apiKey} readOnly />
         </Field>
-        <CopyButton size="icon" value={apiKey} aria-label="Copy API key">
+        <CopyButton
+          size="icon"
+          value={apiKey}
+          message="API key copied"
+          aria-label="Copy API key"
+        >
           <Copy strokeWidth={1.5} />
         </CopyButton>
       </div>

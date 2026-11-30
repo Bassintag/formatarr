@@ -33,6 +33,10 @@ function SettingsFormContent() {
   const settings = useSuspenseQuery(q.settings.get.queryOptions());
   const update = useMutation(
     q.settings.update.mutationOptions({
+      meta: {
+        successMessage: "Settings saved",
+        errorMessage: "Could not save settings",
+      },
       onSuccess() {
         return queryClient.invalidateQueries({ queryKey: q.settings.key() });
       },

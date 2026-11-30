@@ -1,8 +1,9 @@
 import { formOptions } from "@tanstack/react-form";
+import { useMutation } from "@tanstack/react-query";
 import z from "zod";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { useAppForm } from "@/lib/form";
-import { client } from "@/orpc";
+import { q } from "@/orpc";
 
 const Schema = z.object({
   username: z.string().nonempty(),
@@ -17,15 +18,23 @@ const options = formOptions({
   validators: {
     onSubmit: Schema,
   },
-  async onSubmit({ value }) {
-    const tokens = await client.auth.login(value);
-    const state = useAuthStore.getState();
-    state.setTokens(tokens);
-  },
 });
 
 export function LoginForm() {
-  const form = useAppForm(options);
+  const login = useMutation(
+    q.auth.login.mutationOptions({
+      meta: { errorMessage: "Could not sign in" },
+      onSuccess(tokens) {
+        useAuthStore.getState().setTokens(tokens);
+      },
+    }),
+  );
+  const form = useAppForm({
+    ...options,
+    async onSubmit({ value }) {
+      await login.mutateAsync(value);
+    },
+  });
 
   return (
     <form.AppForm>

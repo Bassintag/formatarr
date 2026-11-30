@@ -22,6 +22,7 @@ export function WorkerTokenButton({
   const tokenPopover = usePopover();
   const regenerate = useMutation(
     q.workers.regenerateToken.mutationOptions({
+      meta: { errorMessage: `Could not create a token for ${worker.name}` },
       onSuccess() {
         popover.hide();
         tokenPopover.show();

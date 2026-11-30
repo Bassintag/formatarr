@@ -15,6 +15,7 @@ export function WorkerRenameButton({
   const popover = usePopover();
   const update = useMutation(
     q.workers.update.mutationOptions({
+      meta: { errorMessage: `Could not rename ${worker.name}` },
       onSuccess() {
         popover.hide();
         return queryClient.invalidateQueries({ queryKey: q.workers.key() });

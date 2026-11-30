@@ -5,6 +5,7 @@ import { throttle } from "es-toolkit";
 import { produce } from "immer";
 import { useEffect } from "react";
 import { queryClient } from "@/lib/query";
+import { settleScan } from "@/lib/scan";
 import { client, q } from "@/orpc";
 
 type EventOf<T extends AppEvent["type"]> = Extract<AppEvent, { type: T }>;
@@ -117,6 +118,9 @@ function onEvent(e: AppEvent) {
       return onWorkerConnected(e);
     case "worker.disconnected":
       return onWorkerDisconnected(e);
+    case "scan.status":
+      settleScan(e);
+      return refresh();
   }
 }
 

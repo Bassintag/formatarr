@@ -11,6 +11,7 @@ export function IntegrationEnabledSwitch({
 }: ComponentProps<typeof Switch> & { integration: Integration }) {
   const update = useMutation(
     q.integrations.update.mutationOptions({
+      meta: { errorMessage: `Could not update ${integration.name}` },
       onSuccess() {
         return queryClient.invalidateQueries({
           queryKey: q.integrations.key(),

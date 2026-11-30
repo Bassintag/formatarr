@@ -29,7 +29,12 @@ export function WorkerTokenDialog({
           <FieldLabel>Token</FieldLabel>
           <div className="flex flex-row gap-2">
             <Input className="min-w-0 grow" value={token} readOnly />
-            <CopyButton size="icon" value={token} aria-label="Copy token">
+            <CopyButton
+              size="icon"
+              value={token}
+              message="Token copied"
+              aria-label="Copy token"
+            >
               <Copy strokeWidth={1.5} />
             </CopyButton>
           </div>
@@ -39,7 +44,9 @@ export function WorkerTokenDialog({
           <pre className="self-stretch rounded-md border border-line bg-canvas p-4 font-mono text-data wrap-anywhere whitespace-pre-wrap">
             {command}
           </pre>
-          <CopyButton value={command}>Copy command</CopyButton>
+          <CopyButton value={command} message="Command copied">
+            Copy command
+          </CopyButton>
         </div>
       </DialogBody>
       <DialogFooter>

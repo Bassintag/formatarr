@@ -16,6 +16,7 @@ export function ApiKeyRegenerateButton(props: ComponentProps<typeof Button>) {
   const popover = usePopover();
   const regenerate = useMutation(
     q.settings.regenerateApiKey.mutationOptions({
+      meta: { errorMessage: "Could not regenerate the API key" },
       onSuccess() {
         popover.hide();
         return queryClient.invalidateQueries({ queryKey: q.settings.key() });

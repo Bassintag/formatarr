@@ -21,6 +21,7 @@ export function JobCancelButton({
   const popover = usePopover();
   const cancel = useMutation(
     q.jobs.update.mutationOptions({
+      meta: { errorMessage: "Could not cancel the job" },
       onSuccess() {
         popover.hide();
       },

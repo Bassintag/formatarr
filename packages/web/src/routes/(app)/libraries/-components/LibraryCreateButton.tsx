@@ -11,6 +11,7 @@ export function LibraryCreateButton(props: ComponentProps<typeof Button>) {
   const popover = usePopover();
   const create = useMutation(
     q.libraries.create.mutationOptions({
+      meta: { errorMessage: "Could not create the library" },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({

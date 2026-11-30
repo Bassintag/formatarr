@@ -11,6 +11,7 @@ export function WorkerEnabledSwitch({
 }: ComponentProps<typeof Switch> & { worker: Worker }) {
   const update = useMutation(
     q.workers.update.mutationOptions({
+      meta: { errorMessage: `Could not update ${worker.name}` },
       onSuccess() {
         return queryClient.invalidateQueries({ queryKey: q.workers.key() });
       },

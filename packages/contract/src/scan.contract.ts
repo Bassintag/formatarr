@@ -6,6 +6,9 @@ import { orpc } from "./orpc";
 export const ScanCreateSchema = z.object({ libraryId: LibraryIdSchema });
 export type ScanCreate = z.infer<typeof ScanCreateSchema>;
 
+export const ScanStatusSchema = z.enum(["succeeded", "failed"]);
+export type ScanStatus = z.infer<typeof ScanStatusSchema>;
+
 export const scansContract = orpc
   .route({ prefix: "/scans", tags: ["scans"] })
   .router({

@@ -15,6 +15,7 @@ export function LibraryUpdateButton({
   const popover = usePopover();
   const update = useMutation(
     q.libraries.update.mutationOptions({
+      meta: { errorMessage: `Could not save ${library.name}` },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({

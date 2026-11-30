@@ -20,6 +20,7 @@ export function WorkerDeleteButton({
   const popover = usePopover();
   const remove = useMutation(
     q.workers.remove.mutationOptions({
+      meta: { errorMessage: `Could not delete ${worker.name}` },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({ queryKey: q.workers.key() });

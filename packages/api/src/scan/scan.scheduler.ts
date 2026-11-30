@@ -1,5 +1,5 @@
 import fs, { type FSWatcher } from "node:fs";
-import type { Library, LibraryId } from "@formatarr/contract";
+import type { Library, LibraryId, ScanStatus } from "@formatarr/contract";
 import { debounce } from "es-toolkit";
 import type { PrimitiveContext } from "@/context";
 import { scanLibrary } from "@/scan/scan.lib";
@@ -24,13 +24,20 @@ export async function createScanScheduler(
   async function scan(libraryId: LibraryId) {
     if (scanning.has(libraryId)) return;
     scanning.add(libraryId);
+    let status: ScanStatus = "succeeded";
     try {
       await scanLibrary(context, libraryId);
     } catch (err) {
+      status = "failed";
       context.logger.error({ err, libraryId }, "scan failed");
     } finally {
       scanning.delete(libraryId);
     }
+    await context.events.publish("event", {
+      type: "scan.status",
+      id: libraryId,
+      status,
+    });
   }
 
   async function update(library: ScheduledLibrary) {

@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode, useEffect } from "react";
 import { type Container, createRoot } from "react-dom/client";
+import { Toaster } from "@/components/Toast";
 import { routeTree } from "@/routeTree.gen";
 import { useAuthStore } from "./hooks/useAuthStore";
 import "./index.css";
@@ -32,6 +33,7 @@ createRoot(document.getElementById("root") as Container).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ContextRouterProvider />
+      <Toaster />
     </QueryClientProvider>
   </StrictMode>,
 );

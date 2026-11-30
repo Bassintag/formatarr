@@ -15,6 +15,7 @@ export function IntegrationUpdateButton({
   const popover = usePopover();
   const update = useMutation(
     q.integrations.update.mutationOptions({
+      meta: { errorMessage: `Could not save ${integration.name}` },
       onSuccess() {
         popover.hide();
         return queryClient.invalidateQueries({

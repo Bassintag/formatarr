@@ -21,6 +21,7 @@ export function IntegrationDeleteButton({
   const popover = usePopover();
   const remove = useMutation(
     q.integrations.remove.mutationOptions({
+      meta: { errorMessage: `Could not delete ${integration.name}` },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({ queryKey: q.integrations.key() });
