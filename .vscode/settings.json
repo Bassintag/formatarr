@@ -6,7 +6,8 @@
   "editor.tabSize": 2,
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
-    "source.organizeImports.biome": "always"
+    "source.organizeImports.biome": "always",
+    "source.fixAll.biome": "always"
   },
 
   "files.autoSave": "onFocusChange",
@@ -14,5 +15,5 @@
     "*.css": "tailwindcss"
   },
 
-  "tailwindCSS.classFunctions": ["cva", "cn"]
+  "tailwindCSS.classFunctions": ["cn", "cva"]
 }

@@ -43,6 +43,14 @@ test("LibraryRuleSchema rejects an unknown type", () => {
   ).toBe(false);
 });
 
+test("LibraryRuleSchema trims subtitle languages", () => {
+  const item = { ...rule, type: "subtitleLanguages", value: ["eng", " fre "] };
+  expect(LibraryRuleSchema.parse(item).value).toEqual(["eng", "fre"]);
+  expect(LibraryRuleSchema.safeParse({ ...item, value: [" "] }).success).toBe(
+    false,
+  );
+});
+
 test("LibraryRulesSchema rejects duplicate types", () => {
   const other = { enabled: true, type: "videoCodec", value: "hevc" };
   expect(LibraryRulesSchema.safeParse([rule, other]).success).toBe(true);

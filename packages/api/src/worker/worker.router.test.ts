@@ -35,15 +35,14 @@ describe("workers CRUD", () => {
     expect(fetched).not.toHaveProperty("token");
   });
 
-  test("list paginates", async () => {
+  test("list returns every worker", async () => {
     const { call } = setup();
     for (const name of ["a", "b", "c"]) {
       await call.workers.create({ name });
     }
 
-    const page = await call.workers.list({ page: 1, pageSize: 2 });
-    expect(page.total).toBe(3);
-    expect(page.items.map((w) => w.name)).toEqual(["c"]);
+    const listed = await call.workers.list();
+    expect(listed.map((w) => w.name)).toEqual(["a", "b", "c"]);
   });
 
   test("update changes only provided fields", async () => {
@@ -85,7 +84,7 @@ describe("workers CRUD", () => {
 
   test("requires user authentication", async () => {
     const { call } = createTestCaller({}, { authenticated: false });
-    expect(call.workers.list({})).rejects.toMatchObject({
+    expect(call.workers.list()).rejects.toMatchObject({
       code: "UNAUTHORIZED",
     });
   });
@@ -137,8 +136,8 @@ describe("running jobs", () => {
     const fetched = await call.workers.get({ id: worker.id });
     expect(fetched.runningJobs).toEqual([{ id: running.id }]);
 
-    const page = await call.workers.list({});
-    expect(page.items[0]?.runningJobs).toEqual([{ id: running.id }]);
+    const [listed] = await call.workers.list();
+    expect(listed?.runningJobs).toEqual([{ id: running.id }]);
   });
 });
 
@@ -192,7 +191,7 @@ describe("worker token", () => {
     const { call, asWorker } = setup();
     const created = await call.workers.create({ name: "w1" });
 
-    expect(asWorker(created.token).workers.list({})).rejects.toMatchObject({
+    expect(asWorker(created.token).workers.list()).rejects.toMatchObject({
       code: "UNAUTHORIZED",
     });
   });

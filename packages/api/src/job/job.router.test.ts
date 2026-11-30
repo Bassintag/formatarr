@@ -44,9 +44,33 @@ describe("jobs", () => {
       );
 
     expect(await list({})).toEqual(["queued", "running", "failed"]);
-    expect(await list({ status: "running" })).toEqual(["running"]);
+    expect(await list({ status: ["running"] })).toEqual(["running"]);
+    expect(await list({ status: ["running", "failed"] })).toEqual([
+      "running",
+      "failed",
+    ]);
     expect(await list({ workerId: worker.id })).toEqual(["running"]);
     expect(await list({ fileId: b.id })).toEqual(["failed"]);
+  });
+
+  test("list shows queued jobs first, then the latest finished", async () => {
+    const { call, db, seedBase } = setup();
+    const { seedFile } = seedBase();
+    const file = seedFile("/a");
+    const [older, first, latest, second] = [
+      { status: "failed", finishedAt: new Date(1000) },
+      { status: "queued" },
+      { status: "succeeded", finishedAt: new Date(2000) },
+      { status: "queued" },
+    ].map((values) =>
+      seedJob(db, file.id, [], values as Parameters<typeof seedJob>[3]),
+    );
+
+    const page = await call.jobs.list({ page: 0, pageSize: 50 });
+
+    expect(page.items.map((job) => job.id)).toEqual(
+      [first, second, latest, older].map((job) => job?.id) as never,
+    );
   });
 
   test("list paginates and reports the total", async () => {
@@ -82,6 +106,13 @@ describe("jobs", () => {
       createdAt: job.createdAt,
       startedAt: null,
       finishedAt: null,
+      file: {
+        path: "/a",
+        size: 1,
+        mediaInfo: null,
+        library: { name: "lib" },
+      },
+      worker: null,
     });
   });
 
@@ -103,6 +134,35 @@ describe("jobs", () => {
     });
     expect(call.jobs.remove({ id: job.id })).rejects.toMatchObject({
       code: "NOT_FOUND",
+    });
+  });
+
+  test.each([
+    ["queued", "queued"],
+    ["running", "processing"],
+  ] as const)("remove releases the file of a %s job", async (status, state) => {
+    const { call, db, seedBase } = setup();
+    const { library } = seedBase();
+    const file = seedFile(db, library.id, { status: state });
+    const job = seedJob(db, file.id, [], { status });
+
+    await call.jobs.remove({ id: job.id });
+
+    expect(await call.files.get({ id: file.id })).toMatchObject({
+      status: "pending",
+    });
+  });
+
+  test("remove keeps the file status of a finished job", async () => {
+    const { call, db, seedBase } = setup();
+    const { library } = seedBase();
+    const file = seedFile(db, library.id, { status: "failed" });
+    const job = seedJob(db, file.id, [], { status: "failed" });
+
+    await call.jobs.remove({ id: job.id });
+
+    expect(await call.files.get({ id: file.id })).toMatchObject({
+      status: "failed",
     });
   });
 
@@ -154,7 +214,7 @@ describe("jobs.update", () => {
       status: "running",
       attempts,
     });
-    return { call, file, job, owner, asWorker };
+    return { call, context, file, job, owner, asWorker };
   }
 
   test("reports progress", async () => {
@@ -263,12 +323,94 @@ describe("jobs.update", () => {
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
-  test("user credentials are rejected", async () => {
-    const { call, job } = setupRunning();
+  test("anonymous callers are rejected", async () => {
+    const { context, job } = setupRunning();
+    const { call } = createTestCaller(context, { authenticated: false });
 
     expect(call.jobs.update({ id: job.id, progress: 1 })).rejects.toMatchObject(
       { code: "UNAUTHORIZED" },
     );
+  });
+
+  test("users cannot report progress or failures", async () => {
+    const { call, job } = setupRunning();
+
+    for (const changes of [
+      { progress: 1 },
+      { status: "failed" as const },
+      { status: "cancelled" as const, progress: 1 },
+      { status: "cancelled" as const, error: "boom" },
+    ]) {
+      expect(
+        call.jobs.update({ id: job.id, ...changes }),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+  });
+
+  test("workers cannot cancel a job", async () => {
+    const { job, owner } = setupRunning();
+
+    expect(
+      owner.call.jobs.update({ id: job.id, status: "cancelled" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  test("workers must report a progress", async () => {
+    const { job, owner } = setupRunning();
+
+    expect(owner.call.jobs.update({ id: job.id })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+  });
+
+  test("a user cancels a running job and releases the file", async () => {
+    const { call, file, job, owner } = setupRunning();
+
+    const updated = await call.jobs.update({
+      id: job.id,
+      status: "cancelled",
+    });
+
+    expect(updated).toMatchObject({
+      status: "cancelled",
+      finishedAt: new Date(),
+    });
+    expect(await call.files.get({ id: file.id })).toMatchObject({
+      status: "pending",
+    });
+    expect(await call.jobs.logs({ id: job.id })).toEqual([
+      { message: "Cancelled", createdAt: expect.any(Date) },
+    ]);
+    expect(
+      owner.call.jobs.update({ id: job.id, progress: 50 }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  test("a user cancels a queued job", async () => {
+    const { call, db } = createTestCaller();
+    const library = seedLibrary(db);
+    const file = seedFile(db, library.id, { status: "queued" });
+    const job = seedJob(db, file.id);
+
+    await call.jobs.update({ id: job.id, status: "cancelled" });
+
+    expect(await call.jobs.get({ id: job.id })).toMatchObject({
+      status: "cancelled",
+    });
+    expect(await call.files.get({ id: file.id })).toMatchObject({
+      status: "pending",
+    });
+  });
+
+  test("a finished job cannot be cancelled", async () => {
+    const { call, db } = createTestCaller();
+    const library = seedLibrary(db);
+    const file = seedFile(db, library.id, { status: "done" });
+    const job = seedJob(db, file.id, [], { status: "succeeded" });
+
+    expect(
+      call.jobs.update({ id: job.id, status: "cancelled" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
 

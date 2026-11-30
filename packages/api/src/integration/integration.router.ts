@@ -1,30 +1,17 @@
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { userAuth } from "@/auth/auth.middleware";
 import { integrations } from "@/db/schema";
 import { testConnection } from "@/integration/arr.lib";
 import { integrationOptions } from "@/integration/integration.options";
-import {
-  firstOrThrow,
-  hasChanges,
-  orThrow,
-  paginationOption,
-  toPage,
-} from "@/lib/db";
+import { firstOrThrow, hasChanges, orThrow } from "@/lib/db";
 import { orpc } from "@/lib/orpc";
 
 const userIntegrations = orpc.integrations.use(userAuth);
 
-const list = userIntegrations.list.handler(({ context, input }) => {
-  return toPage(
-    context.db.query.integrations
-      .findMany({
-        ...integrationOptions,
-        orderBy: { id: "asc" },
-        ...paginationOption(input),
-      })
-      .sync(),
-    context.db.select({ total: count() }).from(integrations).all(),
-  );
+const list = userIntegrations.list.handler(({ context }) => {
+  return context.db.query.integrations
+    .findMany({ ...integrationOptions, orderBy: { id: "asc" } })
+    .sync();
 });
 
 const create = userIntegrations.create.handler(({ context, input }) => {

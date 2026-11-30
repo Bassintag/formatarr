@@ -27,18 +27,17 @@ test("JobUpdateSchema rejects a progress outside 0-100", () => {
   );
 });
 
-test("JobUpdateSchema only accepts a failure", () => {
+test("JobUpdateSchema only accepts a failure or a cancellation", () => {
   const update = { id: 1, progress: 100 };
   expect(
     JobUpdateSchema.safeParse({ ...update, status: "failed" }).success,
   ).toBe(true);
   expect(
+    JobUpdateSchema.safeParse({ id: 1, status: "cancelled" }).success,
+  ).toBe(true);
+  expect(
     JobUpdateSchema.safeParse({ ...update, status: "succeeded" }).success,
   ).toBe(false);
-});
-
-test("JobUpdateSchema requires a progress", () => {
-  expect(JobUpdateSchema.safeParse({ id: 1 }).success).toBe(false);
 });
 
 test("JobSchema rejects an unknown status", () => {

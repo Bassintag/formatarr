@@ -56,17 +56,16 @@ describe("integrations CRUD", () => {
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
-  test("list paginates and never exposes the api key", async () => {
+  test("list returns every integration and never exposes the api key", async () => {
     const { call } = createTestCaller();
     for (const name of ["a", "b", "c"]) {
       await call.integrations.create({ ...input, name });
     }
 
-    const page = await call.integrations.list({ page: 1, pageSize: 2 });
+    const listed = await call.integrations.list();
 
-    expect(page.total).toBe(3);
-    expect(page.items.map((i) => i.name)).toEqual(["c"]);
-    expect(JSON.stringify(page)).not.toContain(API_KEY);
+    expect(listed.map((i) => i.name)).toEqual(["a", "b", "c"]);
+    expect(JSON.stringify(listed)).not.toContain(API_KEY);
   });
 
   test("update keeps the api key unless provided", async () => {

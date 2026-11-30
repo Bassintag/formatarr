@@ -1,7 +1,7 @@
 import { JobSettingsSchema } from "@formatarr/contract";
 import { z } from "zod";
 
-function generateSecret() {
+export function generateSecret() {
   return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString(
     "base64url",
   );

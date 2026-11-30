@@ -11,7 +11,7 @@ export const VoidSchema = z.void();
 export function PageSchema<T extends z.ZodType>(schema: T) {
   return z.object({
     items: z.array(schema),
-    total: z.int().nonnegative(),
+    total: z.int(),
   });
 }
 export type Page<T> = z.infer<ReturnType<typeof PageSchema<z.ZodType<T>>>>;
@@ -20,9 +20,16 @@ export function IdParamsSchema<T extends z.ZodType>(schema: T) {
   return z.object({ id: schema });
 }
 
-export function UpdateSchema<T extends z.ZodObject, IdT extends z.ZodType>(
-  schema: T,
-  idSchema: IdT,
-) {
+export function EmptyToNullSchema<T extends z.ZodType<string>>(schema: T) {
+  return z.preprocess(
+    (value) => (value === "" ? null : value),
+    schema.nullable(),
+  );
+}
+
+export function UpdateSchema<
+  Shape extends z.core.$ZodShape,
+  IdT extends z.ZodType,
+>(schema: z.ZodObject<Shape>, idSchema: IdT) {
   return schema.partial().extend({ id: idSchema });
 }

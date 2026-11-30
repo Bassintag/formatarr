@@ -1,11 +1,5 @@
 import { z } from "zod";
-import {
-  IdParamsSchema,
-  PageSchema,
-  PaginationSchema,
-  UpdateSchema,
-  VoidSchema,
-} from "./common.contract";
+import { IdParamsSchema, UpdateSchema, VoidSchema } from "./common.contract";
 import { JobIdSchema, WorkerIdSchema } from "./ids";
 import { orpc } from "./orpc";
 
@@ -48,8 +42,7 @@ export const workersContract = orpc
   .router({
     list: orpc
       .route({ method: "GET", path: "/" })
-      .input(PaginationSchema)
-      .output(PageSchema(WorkerSchema)),
+      .output(z.array(WorkerSchema)),
     create: orpc
       .route({ method: "POST", path: "/" })
       .input(WorkerCreateSchema)

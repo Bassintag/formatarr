@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const id = <B extends string>() =>
-  z.coerce.number().int().positive().brand<B>();
+  z.coerce.number<number>().int().positive().brand<B>();
 
 export const LibraryIdSchema = id<"LibraryId">();
 export type LibraryId = z.infer<typeof LibraryIdSchema>;

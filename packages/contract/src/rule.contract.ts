@@ -18,7 +18,7 @@ export const AudioCodecSchema = z.enum([
 export type AudioCodec = z.infer<typeof AudioCodecSchema>;
 
 const PositiveIntSchema = z.number().int().positive();
-const LanguagesSchema = z.array(z.string().min(1));
+const LanguagesSchema = z.array(z.string().trim().min(1));
 
 export const RuleTypeSchema = z.enum([
   "container",

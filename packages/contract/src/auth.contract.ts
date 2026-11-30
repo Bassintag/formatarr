@@ -7,9 +7,6 @@ export const LoginInputSchema = z.object({
 });
 export type LoginInput = z.infer<typeof LoginInputSchema>;
 
-export const SetupInputSchema = LoginInputSchema;
-export type SetupInput = z.infer<typeof SetupInputSchema>;
-
 export const RefreshInputSchema = z.object({
   refreshToken: z.string(),
 });
@@ -24,11 +21,6 @@ export type Tokens = z.infer<typeof TokensSchema>;
 export const authContract = orpc
   .route({ prefix: "/auth", tags: ["auth"] })
   .router({
-    setup: orpc
-      .meta(publicMeta)
-      .route({ method: "POST", path: "/setup" })
-      .input(SetupInputSchema)
-      .output(TokensSchema),
     login: orpc
       .meta(publicMeta)
       .route({ method: "POST", path: "/login" })

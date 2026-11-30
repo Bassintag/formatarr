@@ -2,17 +2,6 @@ import { ORPCError } from "@orpc/server";
 import { issueTokens, verifyToken } from "@/auth/token";
 import { orpc } from "@/lib/orpc";
 
-const setup = orpc.auth.setup.handler(async ({ context, input }) => {
-  const { auth } = await context.settings.read();
-  if (auth.username) throw new ORPCError("CONFLICT");
-
-  const passwordHash = await Bun.password.hash(input.password);
-  const updated = await context.settings.update({
-    auth: { username: input.username, passwordHash },
-  });
-  return issueTokens(input.username, updated.auth.jwtSecret);
-});
-
 const login = orpc.auth.login.handler(async ({ context, input }) => {
   const { auth } = await context.settings.read();
   const valid =
@@ -35,4 +24,4 @@ const refresh = orpc.auth.refresh.handler(async ({ context, input }) => {
   return issueTokens(auth.username, auth.jwtSecret);
 });
 
-export const authRouter = orpc.auth.router({ setup, login, refresh });
+export const authRouter = orpc.auth.router({ login, refresh });

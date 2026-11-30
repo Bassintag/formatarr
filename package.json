@@ -25,7 +25,7 @@
     "dev:worker": "bun run --filter @formatarr/worker dev",
     "build": "bun run --filter '*' build",
     "test": "bun test --parallel --no-isolate",
-    "typecheck": "bun check --no-script",
+    "typecheck": "bun run --filter @formatarr/web i18n && bun check --no-script",
     "check": "biome check . && bun run typecheck",
     "format": "biome check --write .",
     "db:generate": "bun run --filter @formatarr/api db:generate",

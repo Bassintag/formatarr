@@ -23,5 +23,6 @@ Setup: `bun install && cp .env.example .env && bun run db:migrate`
 - Conventional commits with area scope (`feat(api): ...`), enforced by commitlint.
 - Use the `@/` alias for imports within a package, `@formatarr/*` across packages.
 - oRPC contract-first: schemas and contract in `packages/contract`, then the router in `packages/api`, then consumers. Never duplicate types.
-- Never hand-edit generated files (`packages/api/drizzle/`, `routeTree.gen.ts`).
+- Never hand-edit generated files (`packages/api/drizzle/`, `routeTree.gen.ts`, `packages/web/src/paraglide/`).
+- UI texts go through Paraglide: add each key to `packages/web/messages/{en,fr}.json`, flat camelCase prefixed by category (`commonCancel`), and use `m.commonCancel()`.
 - Tests are colocated `*.test.ts`; api router tests use `src/testing/harness.ts`.

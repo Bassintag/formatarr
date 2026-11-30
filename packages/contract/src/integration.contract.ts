@@ -1,11 +1,5 @@
 import { z } from "zod";
-import {
-  IdParamsSchema,
-  PageSchema,
-  PaginationSchema,
-  UpdateSchema,
-  VoidSchema,
-} from "./common.contract";
+import { IdParamsSchema, UpdateSchema, VoidSchema } from "./common.contract";
 import { IntegrationIdSchema } from "./ids";
 import { orpc } from "./orpc";
 
@@ -53,8 +47,7 @@ export const integrationsContract = orpc
   .router({
     list: orpc
       .route({ method: "GET", path: "/" })
-      .input(PaginationSchema)
-      .output(PageSchema(IntegrationSchema)),
+      .output(z.array(IntegrationSchema)),
     create: orpc
       .route({ method: "POST", path: "/" })
       .input(IntegrationCreateSchema)

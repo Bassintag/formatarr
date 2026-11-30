@@ -1,5 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { join } from "node:path";
+import type { AppEvent } from "@formatarr/contract";
 import { eq } from "drizzle-orm";
 import { files, type libraries } from "@/db/schema";
 import { createScanScheduler } from "@/scan/scan.scheduler";
@@ -37,6 +38,23 @@ describe("scan scheduler", () => {
     const scheduler = await createScanScheduler(context);
 
     expect(scheduler.scan(unknownId)).resolves.toBeUndefined();
+  });
+
+  test("scan publishes its status once it ends", async () => {
+    const { context, library } = await setup();
+    const scheduler = await createScanScheduler(context);
+    const published: AppEvent[] = [];
+    context.events.subscribe("event", (event) => {
+      published.push(event);
+    });
+
+    await Promise.all([scheduler.scan(library.id), scheduler.scan(library.id)]);
+    await scheduler.scan(unknownId);
+
+    expect(published.filter(({ type }) => type === "scan.status")).toEqual([
+      { type: "scan.status", id: library.id, status: "succeeded" },
+      { type: "scan.status", id: unknownId, status: "failed" },
+    ]);
   });
 
   test("watch triggers a debounced scan when files change", async () => {

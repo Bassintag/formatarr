@@ -1,0 +1,300 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "commonCancel": "Annuler",
+  "commonClose": "Fermer",
+  "commonCouldNotDelete": "Impossible de supprimer {name}",
+  "commonCouldNotSave": "Impossible d'enregistrer {name}",
+  "commonCouldNotUpdate": "Impossible de mettre à jour {name}",
+  "commonDelete": "Supprimer",
+  "commonDeleteTitle": "Supprimer {name} ?",
+  "commonEdit": "Modifier",
+  "commonEnable": "Activer {name}",
+  "commonEnabled": "Activé",
+  "commonIntegrations": "Intégrations",
+  "commonLibrary": "Bibliothèque",
+  "commonName": "Nom",
+  "commonNext": "Suivant",
+  "commonNone": "Aucune",
+  "commonPrevious": "Précédent",
+  "commonRetry": "Relancer",
+  "commonSize": "Taille",
+  "commonStatus": "Statut",
+  "commonFilesCount": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local formattedCount = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} fichier",
+        "countPlural=*": "{formattedCount} fichiers"
+      }
+    }
+  ],
+
+  "navFiles": "Fichiers",
+  "navLibraries": "Bibliothèques",
+  "navMenu": "Menu",
+  "navQueue": "File d'attente",
+  "navSettings": "Paramètres",
+
+  "panelClose": "Fermer le panneau",
+  "toastClose": "Fermer la notification",
+  "copyError": "Copie impossible",
+
+  "authPassword": "Mot de passe",
+  "authSignIn": "Se connecter",
+  "authSignInDescription": "Utilisez le compte de ce serveur.",
+  "authSignInError": "Connexion impossible",
+  "authSignInTitle": "Connexion",
+  "authUsername": "Nom d'utilisateur",
+
+  "setupConfirmPassword": "Confirmer le mot de passe",
+  "setupDescription": "Ce compte protège l'accès à votre serveur.",
+  "setupError": "Impossible de créer le compte",
+  "setupPasswordMismatch": "Les mots de passe ne correspondent pas",
+  "setupSubmit": "Créer le compte",
+  "setupTitle": "Créez votre compte",
+
+  "statusAll": "Tous les statuts",
+  "statusCancelled": "Annulé",
+  "statusDone": "Terminé",
+  "statusFailed": "Échec",
+  "statusOffline": "Hors ligne",
+  "statusOnline": "En ligne",
+  "statusPending": "En attente",
+  "statusProcessing": "En cours",
+  "statusQueued": "En file",
+  "statusRunning": "En cours",
+  "statusSucceeded": "Réussi",
+
+  "formatBitrate": "{value} Mbit/s",
+  "durationDays": "{count} j",
+  "durationHours": "{count} h",
+  "durationMinutes": "{count} min",
+  "durationSeconds": "{count} s",
+
+  "ruleAudioCodec": "Codec audio",
+  "ruleAudioCodecHint": "Convertir les autres pistes",
+  "ruleContainer": "Conteneur",
+  "ruleContainerHint": "Format de fichier",
+  "ruleMaxBitrate": "Débit maximal",
+  "ruleMaxBitrateHint": "Débit vidéo en Mbit/s",
+  "ruleMaxBitrateInput": "Débit maximal en Mbit/s",
+  "ruleMaxResolution": "Résolution maximale",
+  "ruleMaxResolutionHint": "Réduire les vidéos plus grandes",
+  "ruleSubtitleLanguages": "Langues des sous-titres",
+  "ruleSubtitleLanguagesHint": "Ne garder que celles-ci",
+  "ruleToggle": "Règle {name}",
+  "ruleVideoCodec": "Codec vidéo",
+  "ruleVideoCodecHint": "Réencoder les autres codecs",
+  "rulesTitle": "Règles",
+
+  "jobAttempt": "Tentative",
+  "jobAttemptValue": "{current} sur {total}",
+  "jobCancel": "Annuler la tâche",
+  "jobCancelBody": "La progression de {#file}{name}{/file} sera perdue. Le fichier d'origine n'est pas modifié.",
+  "jobCancelError": "Impossible d'annuler la tâche",
+  "jobCancelTitle": "Annuler cette tâche ?",
+  "jobCreated": "Créée",
+  "jobDetails": "Détails",
+  "jobFinished": "Terminée",
+  "jobKeep": "Garder la tâche",
+  "jobLogs": "Journal",
+  "jobLogsEmpty": "Journal vide pour l'instant",
+  "jobProgress": "Progression",
+  "jobProgressLabel": "Progression de la tâche",
+  "jobRetry": "Relancer la tâche",
+  "jobRetryError": "Impossible de relancer la tâche",
+  "jobStarted": "Démarrée",
+  "jobUnmetRules": "Règles non respectées",
+  "jobWorker": "Worker",
+
+  "jobsActive": "Tâches en cours",
+  "jobsCounters": "Compteurs de tâches",
+  "jobsEmptyDescription": "Les tâches apparaissent ici quand un scan trouve des fichiers qui ne respectent pas les règles de leur bibliothèque.",
+  "jobsEmptyTitle": "Aucune tâche",
+  "jobsGoToLibraries": "Voir les bibliothèques",
+  "jobsNone": "Aucune tâche à afficher",
+  "jobsNoneRunning": "Aucune tâche en cours",
+  "jobsPage": "Page {page} sur {total}",
+  "jobsStatusLabel": "Statut des tâches",
+
+  "fileAudio": "Audio",
+  "fileBitrate": "Débit",
+  "fileChannels": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local formattedCount = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} canal",
+        "countPlural=*": "{formattedCount} canaux"
+      }
+    }
+  ],
+  "fileCodec": "Codec",
+  "fileContainer": "Conteneur",
+  "fileDuration": "Durée",
+  "fileFormat": "Format",
+  "fileIgnore": "Ignorer ce fichier",
+  "fileIgnoreHint": "Ne jamais lui créer de tâche",
+  "fileLanguageUnknown": "Inconnue",
+  "filePath": "Chemin",
+  "fileResolution": "Résolution",
+  "fileSubtitles": "Sous-titres",
+  "fileTitle": "Fichier",
+  "fileVideo": "Vidéo",
+
+  "filesAllLibraries": "Toutes",
+  "filesEmptyDescription": "Modifiez les filtres, ou scannez une bibliothèque pour trouver ses fichiers.",
+  "filesEmptyTitle": "Aucun fichier trouvé",
+  "filesIgnore": "Ignorer",
+  "filesIgnoreNamed": "Ignorer {name}",
+  "filesIgnored": "Ignoré",
+  "filesRange": [
+    {
+      "declarations": [
+        "input from",
+        "input to",
+        "input total",
+        "local totalPlural = total: plural",
+        "local formattedFrom = from: number",
+        "local formattedTo = to: number",
+        "local formattedTotal = total: number"
+      ],
+      "selectors": ["totalPlural"],
+      "match": {
+        "totalPlural=one": "{formattedFrom}–{formattedTo} sur {formattedTotal} fichier",
+        "totalPlural=*": "{formattedFrom}–{formattedTo} sur {formattedTotal} fichiers"
+      }
+    }
+  ],
+  "filesSearch": "Rechercher",
+  "filesSearchPlaceholder": "Nom ou chemin du fichier",
+
+  "librariesEmptyDescription": "Ajoutez un dossier de médias, puis choisissez les règles que ses fichiers doivent respecter.",
+  "librariesEmptyTitle": "Aucune bibliothèque",
+
+  "libraryAdd": "Ajouter une bibliothèque",
+  "libraryCreate": "Créer la bibliothèque",
+  "libraryCreateError": "Impossible de créer la bibliothèque",
+  "libraryDelete": "Supprimer la bibliothèque",
+  "libraryDeleteBody": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local formattedCount = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} fichier et ses tâches sont retirés de Formatarr. Rien n'est supprimé de votre disque",
+        "countPlural=*": "Ses {formattedCount} fichiers et leurs tâches sont retirés de Formatarr. Rien n'est supprimé de votre disque"
+      }
+    }
+  ],
+  "libraryDeleteTitle": "Supprimer {name} ?",
+  "libraryEdit": "Modifier la bibliothèque",
+  "libraryFileStatuses": "Statuts des fichiers",
+  "libraryKeep": "Garder la bibliothèque",
+  "libraryManualScan": "Scan manuel",
+  "libraryPath": "Chemin du dossier",
+  "libraryScan": "Scanner",
+  "libraryScanError": "Impossible de scanner {name}",
+  "libraryScanned": "Scan de {name} terminé",
+  "libraryScanning": "Scan de {name}…",
+  "libraryScansOn": "Scan planifié : {cron}",
+  "librarySchedule": "Planification du scan",
+  "libraryScheduleHint": "Expression cron. Laissez vide pour scanner à la main.",
+  "libraryWatch": "Surveiller le dossier",
+  "libraryWatchHint": "Scanner quand des fichiers changent",
+  "libraryWatching": "Dossier surveillé",
+
+  "settingsGeneral": "Général",
+  "settingsMaxRetries": "Nouvelles tentatives maximum",
+  "settingsSave": "Enregistrer",
+  "settingsSaveError": "Impossible d'enregistrer les paramètres",
+  "settingsSaved": "Paramètres enregistrés",
+  "settingsTimeout": "Durée maximale d'une tâche (secondes)",
+
+  "languageHint": "Enregistrée dans ce navigateur",
+  "languageLabel": "Langue de l'interface",
+  "languageTitle": "Langue",
+
+  "apiKey": "Clé API",
+  "apiKeyCopied": "Clé API copiée",
+  "apiKeyCopy": "Copier la clé API",
+  "apiKeyField": "Clé",
+  "apiKeyKeep": "Garder la clé",
+  "apiKeyRegenerate": "Régénérer",
+  "apiKeyRegenerateBody": "La clé actuelle cesse de fonctionner. Mettez à jour tous les outils qui l'utilisent.",
+  "apiKeyRegenerateConfirm": "Régénérer la clé",
+  "apiKeyRegenerateError": "Impossible de régénérer la clé API",
+  "apiKeyRegenerateTitle": "Régénérer la clé API ?",
+
+  "integrationAdd": "Ajouter une intégration",
+  "integrationBaseUrl": "URL de base",
+  "integrationConnected": "Connecté à {type} {version}",
+  "integrationConnectionFailed": "Échec de la connexion",
+  "integrationCreateError": "Impossible d'ajouter l'intégration",
+  "integrationDelete": "Supprimer l'intégration",
+  "integrationDeleteBody": "Les bibliothèques liées ne déclenchent plus de rescan. Rien ne change dans {type}.",
+  "integrationEdit": "Modifier l'intégration",
+  "integrationKeep": "Garder l'intégration",
+  "integrationKeepKeyHint": "Laissez vide pour garder la clé actuelle",
+  "integrationKey": "clé {key}",
+  "integrationSave": "Enregistrer l'intégration",
+  "integrationTest": "Tester",
+  "integrationType": "Type",
+  "integrationsEmptyDescription": "Connectez Radarr ou Sonarr pour rescanner leurs médias après une conversion.",
+  "integrationsEmptyTitle": "Aucune intégration",
+
+  "workerAdd": "Ajouter un worker",
+  "workerCommandCopied": "Commande copiée",
+  "workerCommandCopy": "Copier la commande",
+  "workerCommandTitle": "Commande de lancement",
+  "workerCreateError": "Impossible d'ajouter le worker",
+  "workerDelete": "Supprimer le worker",
+  "workerDeleteBody": "Son token cesse de fonctionner. Ses anciennes tâches sont conservées.",
+  "workerJobsRunning": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local formattedCount = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} tâche en cours",
+        "countPlural=*": "{formattedCount} tâches en cours"
+      }
+    }
+  ],
+  "workerKeep": "Garder le worker",
+  "workerNeverSeen": "jamais vu",
+  "workerNewToken": "Nouveau token",
+  "workerRename": "Renommer",
+  "workerRenameError": "Impossible de renommer {name}",
+  "workerRenameTitle": "Renommer le worker",
+  "workerRunTitle": "Lancez votre worker",
+  "workerSeen": "vu {distance}",
+  "workerToken": "Token",
+  "workerTokenCopied": "Token copié",
+  "workerTokenCopy": "Copier le token",
+  "workerTokenCreate": "Créer un nouveau token",
+  "workerTokenDone": "Terminé",
+  "workerTokenError": "Impossible de créer un token pour {name}",
+  "workerTokenKeep": "Garder le token",
+  "workerTokenOnce": "Copiez le token maintenant, il n'est affiché qu'une fois.",
+  "workerTokenRegenerateBody": "Le token actuel cesse de fonctionner. Redémarrez le worker avec le nouveau.",
+  "workerTokenRegenerateTitle": "Nouveau token pour {name} ?",
+  "workersEmptyDescription": "Ajoutez un worker pour commencer à convertir des fichiers.",
+  "workersEmptyTitle": "Aucun worker",
+  "workersTitle": "Workers"
+}

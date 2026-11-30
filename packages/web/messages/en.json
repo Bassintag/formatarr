@@ -1,0 +1,300 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "commonCouldNotDelete": "Could not delete {name}",
+  "commonCouldNotSave": "Could not save {name}",
+  "commonCouldNotUpdate": "Could not update {name}",
+  "commonDelete": "Delete",
+  "commonDeleteTitle": "Delete {name}?",
+  "commonEdit": "Edit",
+  "commonEnable": "Enable {name}",
+  "commonEnabled": "Enabled",
+  "commonIntegrations": "Integrations",
+  "commonLibrary": "Library",
+  "commonName": "Name",
+  "commonNext": "Next",
+  "commonNone": "None",
+  "commonPrevious": "Previous",
+  "commonRetry": "Retry",
+  "commonSize": "Size",
+  "commonStatus": "Status",
+  "commonFilesCount": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local formattedCount = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} file",
+        "countPlural=*": "{formattedCount} files"
+      }
+    }
+  ],
+
+  "navFiles": "Files",
+  "navLibraries": "Libraries",
+  "navMenu": "Menu",
+  "navQueue": "Queue",
+  "navSettings": "Settings",
+
+  "panelClose": "Close panel",
+  "toastClose": "Close notification",
+  "copyError": "Could not copy",
+
+  "authPassword": "Password",
+  "authSignIn": "Sign in",
+  "authSignInDescription": "Use the account of this server.",
+  "authSignInError": "Could not sign in",
+  "authSignInTitle": "Sign in",
+  "authUsername": "Username",
+
+  "setupConfirmPassword": "Confirm password",
+  "setupDescription": "This account protects access to your server.",
+  "setupError": "Could not create the account",
+  "setupPasswordMismatch": "Passwords do not match",
+  "setupSubmit": "Create account",
+  "setupTitle": "Create your account",
+
+  "statusAll": "All statuses",
+  "statusCancelled": "Cancelled",
+  "statusDone": "Done",
+  "statusFailed": "Failed",
+  "statusOffline": "Offline",
+  "statusOnline": "Online",
+  "statusPending": "Pending",
+  "statusProcessing": "Processing",
+  "statusQueued": "Queued",
+  "statusRunning": "Running",
+  "statusSucceeded": "Succeeded",
+
+  "formatBitrate": "{value} Mbps",
+  "durationDays": "{count} d",
+  "durationHours": "{count} h",
+  "durationMinutes": "{count} min",
+  "durationSeconds": "{count} s",
+
+  "ruleAudioCodec": "Audio codec",
+  "ruleAudioCodecHint": "Convert other tracks",
+  "ruleContainer": "Container",
+  "ruleContainerHint": "File format",
+  "ruleMaxBitrate": "Max bitrate",
+  "ruleMaxBitrateHint": "Video bitrate in Mbps",
+  "ruleMaxBitrateInput": "Max bitrate in Mbps",
+  "ruleMaxResolution": "Max resolution",
+  "ruleMaxResolutionHint": "Downscale larger videos",
+  "ruleSubtitleLanguages": "Subtitle languages",
+  "ruleSubtitleLanguagesHint": "Keep only these",
+  "ruleToggle": "{name} rule",
+  "ruleVideoCodec": "Video codec",
+  "ruleVideoCodecHint": "Re-encode other codecs",
+  "rulesTitle": "Rules",
+
+  "jobAttempt": "Attempt",
+  "jobAttemptValue": "{current} of {total}",
+  "jobCancel": "Cancel job",
+  "jobCancelBody": "Progress on {#file}{name}{/file} will be lost. The original file is not changed.",
+  "jobCancelError": "Could not cancel the job",
+  "jobCancelTitle": "Cancel this job?",
+  "jobCreated": "Created",
+  "jobDetails": "Details",
+  "jobFinished": "Finished",
+  "jobKeep": "Keep job",
+  "jobLogs": "Logs",
+  "jobLogsEmpty": "No logs yet",
+  "jobProgress": "Progress",
+  "jobProgressLabel": "Job progress",
+  "jobRetry": "Retry job",
+  "jobRetryError": "Could not retry the job",
+  "jobStarted": "Started",
+  "jobUnmetRules": "Unmet rules",
+  "jobWorker": "Worker",
+
+  "jobsActive": "Active jobs",
+  "jobsCounters": "Job counters",
+  "jobsEmptyDescription": "Jobs appear here when a scan finds files that do not match the rules of their library.",
+  "jobsEmptyTitle": "No jobs yet",
+  "jobsGoToLibraries": "Go to libraries",
+  "jobsNone": "No jobs to show",
+  "jobsNoneRunning": "No jobs running",
+  "jobsPage": "Page {page} of {total}",
+  "jobsStatusLabel": "Job status",
+
+  "fileAudio": "Audio",
+  "fileBitrate": "Bitrate",
+  "fileChannels": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local formattedCount = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} channel",
+        "countPlural=*": "{formattedCount} channels"
+      }
+    }
+  ],
+  "fileCodec": "Codec",
+  "fileContainer": "Container",
+  "fileDuration": "Duration",
+  "fileFormat": "Format",
+  "fileIgnore": "Ignore this file",
+  "fileIgnoreHint": "Never queue a job for it",
+  "fileLanguageUnknown": "Unknown",
+  "filePath": "Path",
+  "fileResolution": "Resolution",
+  "fileSubtitles": "Subtitles",
+  "fileTitle": "File",
+  "fileVideo": "Video",
+
+  "filesAllLibraries": "All libraries",
+  "filesEmptyDescription": "Change the filters, or scan a library to find its media files.",
+  "filesEmptyTitle": "No files found",
+  "filesIgnore": "Ignore",
+  "filesIgnoreNamed": "Ignore {name}",
+  "filesIgnored": "Ignored",
+  "filesRange": [
+    {
+      "declarations": [
+        "input from",
+        "input to",
+        "input total",
+        "local totalPlural = total: plural",
+        "local formattedFrom = from: number",
+        "local formattedTo = to: number",
+        "local formattedTotal = total: number"
+      ],
+      "selectors": ["totalPlural"],
+      "match": {
+        "totalPlural=one": "{formattedFrom}–{formattedTo} of {formattedTotal} file",
+        "totalPlural=*": "{formattedFrom}–{formattedTo} of {formattedTotal} files"
+      }
+    }
+  ],
+  "filesSearch": "Search",
+  "filesSearchPlaceholder": "File name or path",
+
+  "librariesEmptyDescription": "Add a folder of media files, then choose the rules its files must match.",
+  "librariesEmptyTitle": "No libraries yet",
+
+  "libraryAdd": "Add library",
+  "libraryCreate": "Create library",
+  "libraryCreateError": "Could not create the library",
+  "libraryDelete": "Delete library",
+  "libraryDeleteBody": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local formattedCount = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Its {formattedCount} file and its jobs are removed from Formatarr. Nothing is deleted from your disk",
+        "countPlural=*": "Its {formattedCount} files and their jobs are removed from Formatarr. Nothing is deleted from your disk"
+      }
+    }
+  ],
+  "libraryDeleteTitle": "Delete {name} ?",
+  "libraryEdit": "Edit library",
+  "libraryFileStatuses": "File statuses",
+  "libraryKeep": "Keep library",
+  "libraryManualScan": "Manual scan",
+  "libraryPath": "Folder path",
+  "libraryScan": "Scan",
+  "libraryScanError": "Could not scan {name}",
+  "libraryScanned": "{name} scanned",
+  "libraryScanning": "Scanning {name}…",
+  "libraryScansOn": "Scans on {cron}",
+  "librarySchedule": "Scan schedule",
+  "libraryScheduleHint": "Cron expression. Leave empty to scan manually.",
+  "libraryWatch": "Watch folder",
+  "libraryWatchHint": "Scan when files change",
+  "libraryWatching": "Watching folder",
+
+  "settingsGeneral": "General",
+  "settingsMaxRetries": "Max retries",
+  "settingsSave": "Save settings",
+  "settingsSaveError": "Could not save settings",
+  "settingsSaved": "Settings saved",
+  "settingsTimeout": "Job timeout (seconds)",
+
+  "languageHint": "Saved in this browser",
+  "languageLabel": "Interface language",
+  "languageTitle": "Language",
+
+  "apiKey": "API key",
+  "apiKeyCopied": "API key copied",
+  "apiKeyCopy": "Copy API key",
+  "apiKeyField": "Key",
+  "apiKeyKeep": "Keep key",
+  "apiKeyRegenerate": "Regenerate",
+  "apiKeyRegenerateBody": "The current key stops working. Update every tool that uses it.",
+  "apiKeyRegenerateConfirm": "Regenerate key",
+  "apiKeyRegenerateError": "Could not regenerate the API key",
+  "apiKeyRegenerateTitle": "Regenerate API key?",
+
+  "integrationAdd": "Add integration",
+  "integrationBaseUrl": "Base URL",
+  "integrationConnected": "Connected to {type} {version}",
+  "integrationConnectionFailed": "Connection failed",
+  "integrationCreateError": "Could not add the integration",
+  "integrationDelete": "Delete integration",
+  "integrationDeleteBody": "Libraries linked to it no longer trigger a rescan. Nothing changes in {type}.",
+  "integrationEdit": "Edit integration",
+  "integrationKeep": "Keep integration",
+  "integrationKeepKeyHint": "Leave empty to keep the current key",
+  "integrationKey": "key {key}",
+  "integrationSave": "Save integration",
+  "integrationTest": "Test",
+  "integrationType": "Type",
+  "integrationsEmptyDescription": "Connect Radarr or Sonarr to rescan their media after a conversion.",
+  "integrationsEmptyTitle": "No integrations yet",
+
+  "workerAdd": "Add worker",
+  "workerCommandCopied": "Command copied",
+  "workerCommandCopy": "Copy command",
+  "workerCommandTitle": "Run command",
+  "workerCreateError": "Could not add the worker",
+  "workerDelete": "Delete worker",
+  "workerDeleteBody": "Its token stops working. Its past jobs are kept.",
+  "workerJobsRunning": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local formattedCount = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{formattedCount} job running",
+        "countPlural=*": "{formattedCount} jobs running"
+      }
+    }
+  ],
+  "workerKeep": "Keep worker",
+  "workerNeverSeen": "never seen",
+  "workerNewToken": "New token",
+  "workerRename": "Rename",
+  "workerRenameError": "Could not rename {name}",
+  "workerRenameTitle": "Rename worker",
+  "workerRunTitle": "Run your worker",
+  "workerSeen": "seen {distance}",
+  "workerToken": "Token",
+  "workerTokenCopied": "Token copied",
+  "workerTokenCopy": "Copy token",
+  "workerTokenCreate": "Create new token",
+  "workerTokenDone": "Done",
+  "workerTokenError": "Could not create a token for {name}",
+  "workerTokenKeep": "Keep token",
+  "workerTokenOnce": "Copy the token now, it is shown only once.",
+  "workerTokenRegenerateBody": "The current token stops working. Restart the worker with the new one.",
+  "workerTokenRegenerateTitle": "New token for {name}?",
+  "workersEmptyDescription": "Add a worker to start converting files.",
+  "workersEmptyTitle": "No workers yet",
+  "workersTitle": "Workers"
+}

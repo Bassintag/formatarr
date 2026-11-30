@@ -16,9 +16,17 @@ export const SettingsSchema = z.object({
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
+export const SettingsInputSchema = z.object({
+  jobs: JobSettingsSchema,
+  auth: z.object({
+    username: z.string().min(1),
+  }),
+});
+export type SettingsInput = z.infer<typeof SettingsInputSchema>;
+
 export const SettingsUpdateSchema = z.object({
-  auth: SettingsSchema.shape.auth.partial().optional(),
-  jobs: JobSettingsSchema.partial().optional(),
+  auth: SettingsInputSchema.shape.auth.partial().optional(),
+  jobs: SettingsInputSchema.shape.jobs.partial().optional(),
 });
 export type SettingsUpdate = z.infer<typeof SettingsUpdateSchema>;
 
@@ -29,5 +37,8 @@ export const settingsContract = orpc
     update: orpc
       .route({ method: "PATCH", path: "/" })
       .input(SettingsUpdateSchema)
+      .output(SettingsSchema),
+    regenerateApiKey: orpc
+      .route({ method: "POST", path: "/api-key" })
       .output(SettingsSchema),
   });

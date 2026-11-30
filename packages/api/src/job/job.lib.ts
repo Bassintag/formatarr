@@ -1,6 +1,7 @@
 import type {
   FileId,
   Job,
+  JobDetails,
   JobId,
   LibraryId,
   MediaInfo,
@@ -11,11 +12,12 @@ import { ORPCError } from "@orpc/server";
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Context } from "@/context";
 import { files, jobRules, jobs, rules as rulesTable } from "@/db/schema";
-import { jobOptions } from "@/job/job.options";
-import { orThrow, type Tx } from "@/lib/db";
+import { jobDetailsOptions, jobOptions } from "@/job/job.options";
+import { firstOrThrow, orThrow, type Tx } from "@/lib/db";
+import { appendJobLog } from "@/log/log.lib";
 import { probeFiles } from "@/probe/probe.lib";
 import { findUnmetRules } from "@/rules/rule.lib";
-import { dispatchTasks, publishJobStatus } from "@/task/task.lib";
+import { announceJob, dispatchTasks, publishJobStatus } from "@/task/task.lib";
 
 export const JOB_CHUNK_SIZE = 500;
 
@@ -23,6 +25,65 @@ export function getJob(db: Context["db"] | Tx, id: JobId) {
   return orThrow(
     db.query.jobs.findFirst({ ...jobOptions, where: { id } }).sync(),
   ) as Job;
+}
+
+export function getJobDetails(db: Context["db"], id: JobId) {
+  return orThrow(
+    db.query.jobs.findFirst({ ...jobDetailsOptions, where: { id } }).sync(),
+  ) as JobDetails;
+}
+
+function releaseFile(tx: Tx, fileId: FileId) {
+  tx.update(files)
+    .set({ status: "pending" })
+    .where(
+      and(
+        eq(files.id, fileId),
+        inArray(files.status, ["queued", "processing"]),
+      ),
+    )
+    .run();
+}
+
+export async function cancelJob(
+  context: Pick<Context, "db" | "events" | "workers">,
+  id: JobId,
+) {
+  context.db.transaction((tx) => {
+    const job = firstOrThrow(
+      tx
+        .update(jobs)
+        .set({ status: "cancelled", finishedAt: new Date() })
+        .where(
+          and(eq(jobs.id, id), inArray(jobs.status, ["queued", "running"])),
+        )
+        .returning({ fileId: jobs.fileId })
+        .all(),
+    );
+    releaseFile(tx, job.fileId);
+    appendJobLog(tx, id, "Cancelled");
+  });
+  await announceJob(context, id, "cancelled");
+  return getJob(context.db, id);
+}
+
+export async function removeJob(
+  context: Pick<Context, "db" | "events" | "workers">,
+  id: JobId,
+) {
+  context.db.transaction((tx) => {
+    const job = firstOrThrow(
+      tx
+        .delete(jobs)
+        .where(eq(jobs.id, id))
+        .returning({ fileId: jobs.fileId, status: jobs.status })
+        .all(),
+    );
+    if (job.status === "queued" || job.status === "running") {
+      releaseFile(tx, job.fileId);
+    }
+  });
+  await dispatchTasks(context);
 }
 
 export function evaluableFiles(table: typeof files, libraryId: LibraryId) {

@@ -1,7 +1,7 @@
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { userAuth } from "@/auth/auth.middleware";
 import { workers } from "@/db/schema";
-import { firstOrThrow, hasChanges, paginationOption, toPage } from "@/lib/db";
+import { firstOrThrow, hasChanges } from "@/lib/db";
 import { orpc } from "@/lib/orpc";
 import {
   dispatchTasks,
@@ -18,21 +18,11 @@ import { workerOptions } from "@/worker/worker.options";
 
 const userWorkers = orpc.workers.use(userAuth);
 
-const list = userWorkers.list.handler(({ context, input }) => {
-  const page = toPage(
-    context.db.query.workers
-      .findMany({
-        ...workerOptions,
-        orderBy: { id: "asc" },
-        ...paginationOption(input),
-      })
-      .sync(),
-    context.db.select({ total: count() }).from(workers).all(),
-  );
-  return {
-    ...page,
-    items: page.items.map((worker) => withStatus(context, worker)),
-  };
+const list = userWorkers.list.handler(({ context }) => {
+  return context.db.query.workers
+    .findMany({ ...workerOptions, orderBy: { id: "asc" } })
+    .sync()
+    .map((worker) => withStatus(context, worker));
 });
 
 const create = userWorkers.create.handler(({ context, input }) => {
