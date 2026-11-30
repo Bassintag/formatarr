@@ -8,7 +8,7 @@ const mireVariants = cva(
     variants: {
       size: {
         sm: "h-1.5",
-        lg: "h-24",
+        lg: "h-40",
       },
     },
     defaultVariants: { size: "sm" },

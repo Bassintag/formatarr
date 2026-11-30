@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { Card, CardBody } from "@/components/Card";
+import { Card } from "@/components/Card";
 import { Mire } from "@/components/Mire";
 
 export const Route = createFileRoute("/(auth)")({
@@ -13,14 +13,14 @@ export const Route = createFileRoute("/(auth)")({
 
 function RouteComponent() {
   return (
-    <div className="flex h-dvh items-center justify-center px-6">
-      <Mire className="fixed top-0 right-0 left-0" size="lg" />
-      <Card className="w-full max-w-100">
-        <CardBody className="flex flex-col gap-4">
+    <div className="flex min-h-dvh flex-col">
+      <Mire size="lg" />
+      <main className="flex flex-1 items-center justify-center px-4 py-6">
+        <Card className="flex w-full max-w-100 flex-col gap-4 p-6">
           <h1 className="font-display text-title">Formatarr</h1>
           <Outlet />
-        </CardBody>
-      </Card>
+        </Card>
+      </main>
     </div>
   );
 }
