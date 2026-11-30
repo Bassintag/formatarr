@@ -1,5 +1,6 @@
 import type { AppEvent } from "@formatarr/contract";
 import { MemoryPublisher } from "@orpc/publisher/memory";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { createDb } from "@/lib/db";
 import { createEnv } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
@@ -29,6 +30,9 @@ export type PrimitiveContext = ReturnType<typeof createPrimitiveContext>;
 
 export async function createContext() {
   const context = createPrimitiveContext();
+  migrate(context.db, {
+    migrationsFolder: context.env.MIGRATIONS_DIRECTORY,
+  });
   const { maxRetries } = (await context.settings.read()).jobs;
   context.db.transaction((tx) =>
     interruptJobs(tx, { reason: "API restarted", maxRetries }),

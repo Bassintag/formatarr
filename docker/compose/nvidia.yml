@@ -1,0 +1,37 @@
+name: formatarr
+
+services:
+  formatarr:
+    image: ghcr.io/bassintag/formatarr:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - ./data/config:/config
+      - ${MEDIA_DIR:-./data/media}:/media
+
+  worker:
+    image: ghcr.io/bassintag/formatarr-worker:nvidia
+    restart: unless-stopped
+    depends_on:
+      - formatarr
+    environment:
+      API_URL: http://formatarr/api
+      WORKER_TOKEN: ${WORKER_TOKEN}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities:
+                - gpu
+    volumes:
+      - work:/work
+
+volumes:
+  work:

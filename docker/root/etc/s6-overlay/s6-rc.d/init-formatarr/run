@@ -1,0 +1,7 @@
+#!/command/with-contenv sh
+set -e
+
+groupmod -o -g "$PGID" abc
+usermod -o -u "$PUID" abc
+
+chown abc:abc /config
