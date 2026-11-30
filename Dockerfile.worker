@@ -1,0 +1,81 @@
+FROM oven/bun:1.4-alpine AS deps
+
+WORKDIR /app
+
+COPY --parents \
+  package.json \
+  bun.lock \
+  packages/worker/package.json \
+  packages/contract/package.json \
+  ./
+
+RUN bun install --frozen-lockfile --ignore-scripts
+
+
+FROM deps AS build-musl
+
+COPY --parents \
+  tsconfig.base.json \
+  packages/worker \
+  packages/contract \
+  ./
+
+RUN bun build packages/worker/src/index.ts --compile --outfile=/out/worker
+
+
+FROM oven/bun:1.4 AS build-glibc
+
+WORKDIR /app
+
+COPY --from=build-musl /app ./
+
+RUN bun build packages/worker/src/index.ts --compile --outfile=/out/worker
+
+
+FROM alpine:3.24 AS alpine-base
+
+RUN apk add --no-cache ffmpeg libgcc libstdc++ tini
+
+WORKDIR /app
+
+COPY --from=build-musl /out/worker worker
+
+ENV WORK_DIR=/work
+
+VOLUME /work
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["/app/worker"]
+
+
+FROM alpine-base AS worker-intel
+
+RUN apk add --no-cache intel-media-driver onevpl-intel-gpu
+
+
+FROM alpine-base AS worker-amd
+
+RUN apk add --no-cache mesa-va-gallium
+
+
+FROM debian:trixie-slim AS worker-nvidia
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates ffmpeg tini \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY --from=build-glibc /out/worker worker
+
+ENV WORK_DIR=/work \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+
+VOLUME /work
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["/app/worker"]
+
+
+FROM alpine-base AS worker
+
+ENV HARDWARE_ACCELERATION=false
