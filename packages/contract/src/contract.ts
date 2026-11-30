@@ -10,11 +10,13 @@ import { orpc } from "./orpc";
 import { queueContract } from "./queue.contract";
 import { scansContract } from "./scan.contract";
 import { settingsContract } from "./settings.contract";
+import { setupContract } from "./setup.contract";
 import { tasksContract } from "./task.contract";
 import { workersContract } from "./worker.contract";
 
 export const contract = orpc.router({
   health: healthContract,
+  setup: setupContract,
   auth: authContract,
   libraries: librariesContract,
   scans: scansContract,

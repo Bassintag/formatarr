@@ -6,9 +6,10 @@ test("auth is required by default", () => {
   expect(getAuthMeta(contract.workers.list)?.kind).toBe("user");
 });
 
-test("health and auth entry points are public", () => {
+test("health, setup and auth entry points are public", () => {
   expect(getAuthMeta(contract.health.check)?.kind).toBeNull();
-  expect(getAuthMeta(contract.auth.setup)?.kind).toBeNull();
+  expect(getAuthMeta(contract.setup.get)?.kind).toBeNull();
+  expect(getAuthMeta(contract.setup.create)?.kind).toBeNull();
   expect(getAuthMeta(contract.auth.login)?.kind).toBeNull();
   expect(getAuthMeta(contract.auth.refresh)?.kind).toBeNull();
 });

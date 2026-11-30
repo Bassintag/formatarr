@@ -42,25 +42,9 @@ test("wrong api key is rejected", async () => {
   expect(call.settings.get()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
 });
 
-test("setup creates credentials once and returns usable tokens", async () => {
-  const { call, context } = createTestCaller({}, { authenticated: false });
-  const tokens = await call.auth.setup(credentials);
-  expect((await context.settings.read()).auth.username).toBe("admin");
-
-  expect(call.auth.setup(credentials)).rejects.toMatchObject({
-    code: "CONFLICT",
-  });
-
-  const authed = createTestCaller({
-    ...context,
-    request: bearer(tokens.accessToken),
-  });
-  expect((await authed.call.settings.get()).auth.username).toBe("admin");
-});
-
 test("login checks username and password", async () => {
   const { call } = createTestCaller({}, { authenticated: false });
-  await call.auth.setup(credentials);
+  await call.setup.create(credentials);
 
   expect((await call.auth.login(credentials)).accessToken).toBeTruthy();
   expect(
@@ -80,7 +64,7 @@ test("login is refused before setup", async () => {
 
 test("refresh accepts refresh tokens only", async () => {
   const { call } = createTestCaller({}, { authenticated: false });
-  const tokens = await call.auth.setup(credentials);
+  const tokens = await call.setup.create(credentials);
 
   expect(
     (await call.auth.refresh({ refreshToken: tokens.refreshToken }))
@@ -93,7 +77,7 @@ test("refresh accepts refresh tokens only", async () => {
 
 test("access token is not accepted as refresh and vice versa", async () => {
   const { call, context } = createTestCaller({}, { authenticated: false });
-  const tokens = await call.auth.setup(credentials);
+  const tokens = await call.setup.create(credentials);
 
   const authed = createTestCaller({
     ...context,

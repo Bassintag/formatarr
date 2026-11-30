@@ -1,14 +1,9 @@
+import { LoginInputSchema } from "@formatarr/contract";
 import { formOptions } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import z from "zod";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { useAppForm } from "@/lib/form";
 import { q } from "@/orpc";
-
-const Schema = z.object({
-  username: z.string().nonempty(),
-  password: z.string().nonempty(),
-});
 
 const options = formOptions({
   defaultValues: {
@@ -16,7 +11,7 @@ const options = formOptions({
     password: "",
   },
   validators: {
-    onSubmit: Schema,
+    onSubmit: LoginInputSchema,
   },
 });
 
@@ -40,10 +35,18 @@ export function LoginForm() {
     <form.AppForm>
       <form.Root className="flex flex-col gap-4">
         <form.AppField name="username">
-          {(field) => <field.InputField label="Username" />}
+          {(field) => (
+            <field.InputField label="Username" autoComplete="username" />
+          )}
         </form.AppField>
         <form.AppField name="password">
-          {(field) => <field.InputField label="Password" type="password" />}
+          {(field) => (
+            <field.InputField
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+            />
+          )}
         </form.AppField>
         <form.SubmitButton>Sign in</form.SubmitButton>
       </form.Root>

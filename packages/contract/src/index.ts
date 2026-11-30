@@ -13,5 +13,6 @@ export * from "./queue.contract";
 export * from "./rule.contract";
 export * from "./scan.contract";
 export * from "./settings.contract";
+export * from "./setup.contract";
 export * from "./task.contract";
 export * from "./worker.contract";

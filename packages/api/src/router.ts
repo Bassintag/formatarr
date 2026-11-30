@@ -9,11 +9,13 @@ import { librariesRouter } from "@/library/library.router";
 import { queueRouter } from "@/queue/queue.router";
 import { scansRouter } from "@/scan/scan.router";
 import { settingsRouter } from "@/settings/settings.router";
+import { setupRouter } from "@/setup/setup.router";
 import { tasksRouter } from "@/task/task.router";
 import { workersRouter } from "@/worker/worker.router";
 
 export const router = orpc.router({
   health: healthRouter,
+  setup: setupRouter,
   auth: authRouter,
   events: eventsRouter,
   files: filesRouter,

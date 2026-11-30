@@ -16,6 +16,7 @@ import { Route as appFilesRouteRouteImport } from './routes/(app)/files/route'
 import { Route as appLibrariesRouteRouteImport } from './routes/(app)/libraries/route'
 import { Route as appSettingsRouteRouteImport } from './routes/(app)/settings/route'
 import { Route as authLoginRouteImport } from './routes/(auth)/login'
+import { Route as authSetupRouteImport } from './routes/(auth)/setup'
 
 const appRouteRoute = appRouteRouteImport.update({
   id: '/(app)',
@@ -50,6 +51,11 @@ const authLoginRoute = authLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => authRouteRoute,
 } as any)
+const authSetupRoute = authSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => authRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof appIndexRouteRoute
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/libraries': typeof appLibrariesRouteRoute
   '/settings': typeof appSettingsRouteRoute
   '/login': typeof authLoginRoute
+  '/setup': typeof authSetupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof appIndexRouteRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByTo {
   '/libraries': typeof appLibrariesRouteRoute
   '/settings': typeof appSettingsRouteRoute
   '/login': typeof authLoginRoute
+  '/setup': typeof authSetupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -74,12 +82,13 @@ export interface FileRoutesById {
   '/(app)/libraries': typeof appLibrariesRouteRoute
   '/(app)/settings': typeof appSettingsRouteRoute
   '/(auth)/login': typeof authLoginRoute
+  '/(auth)/setup': typeof authSetupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/files' | '/libraries' | '/settings' | '/login'
+  fullPaths: '/' | '/files' | '/libraries' | '/settings' | '/login' | '/setup'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/files' | '/libraries' | '/settings' | '/login'
+  to: '/' | '/files' | '/libraries' | '/settings' | '/login' | '/setup'
   id:
     | '__root__'
     | '/(app)'
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/(app)/libraries'
     | '/(app)/settings'
     | '/(auth)/login'
+    | '/(auth)/setup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -147,6 +157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authLoginRouteImport
       parentRoute: typeof authRouteRoute
     }
+    '/(auth)/setup': {
+      id: '/(auth)/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof authSetupRouteImport
+      parentRoute: typeof authRouteRoute
+    }
   }
 }
 
@@ -170,10 +187,12 @@ const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
 
 interface authRouteRouteChildren {
   authLoginRoute: typeof authLoginRoute
+  authSetupRoute: typeof authSetupRoute
 }
 
 const authRouteRouteChildren: authRouteRouteChildren = {
   authLoginRoute: authLoginRoute,
+  authSetupRoute: authSetupRoute,
 }
 
 const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
