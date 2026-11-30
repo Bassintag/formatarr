@@ -1,4 +1,4 @@
-FROM oven/bun:1.4-alpine AS deps
+FROM --platform=$BUILDPLATFORM oven/bun:1.4-alpine AS deps
 
 WORKDIR /app
 
@@ -26,13 +26,20 @@ RUN bunx --cwd=packages/web --bun vite build --outDir=/out/web
 
 FROM deps AS api
 
+ARG TARGETARCH
+
 COPY --parents \
   tsconfig.base.json \
   packages/api \
   packages/contract \
   ./
 
-RUN bun build packages/api/src/index.ts --compile --outfile=/out/api
+RUN case "${TARGETARCH}" in \
+      amd64) BUN_ARCH=x64-baseline ;; \
+      arm64) BUN_ARCH=arm64 ;; \
+      *) echo "unsupported arch: ${TARGETARCH}" && exit 1 ;; \
+    esac \
+  && bun build packages/api/src/index.ts --compile --target="bun-linux-${BUN_ARCH}-musl" --outfile=/out/api
 
 
 FROM alpine:3.24
