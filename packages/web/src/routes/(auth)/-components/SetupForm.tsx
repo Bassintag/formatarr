@@ -30,6 +30,7 @@ export function SetupForm() {
     q.setup.create.mutationOptions({
       meta: { errorMessage: "Could not create the account" },
       onSuccess({ complete, ...tokens }) {
+        queryClient.removeQueries();
         queryClient.setQueryData(q.setup.get.queryKey(), { complete });
         useAuthStore.getState().setTokens(tokens);
       },

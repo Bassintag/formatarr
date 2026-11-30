@@ -3,6 +3,7 @@ import { formOptions } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { useAppForm } from "@/lib/form";
+import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 
 const options = formOptions({
@@ -20,6 +21,7 @@ export function LoginForm() {
     q.auth.login.mutationOptions({
       meta: { errorMessage: "Could not sign in" },
       onSuccess(tokens) {
+        queryClient.removeQueries();
         useAuthStore.getState().setTokens(tokens);
       },
     }),
