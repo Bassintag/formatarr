@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { Switch } from "@/components/Switch";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 export function WorkerEnabledSwitch({
   worker,
@@ -11,7 +12,7 @@ export function WorkerEnabledSwitch({
 }: ComponentProps<typeof Switch> & { worker: Worker }) {
   const update = useMutation(
     q.workers.update.mutationOptions({
-      meta: { errorMessage: `Could not update ${worker.name}` },
+      meta: { errorMessage: m.commonCouldNotUpdate({ name: worker.name }) },
       onSuccess() {
         return queryClient.invalidateQueries({ queryKey: q.workers.key() });
       },
@@ -23,7 +24,7 @@ export function WorkerEnabledSwitch({
       checked={worker.enabled}
       disabled={update.isPending}
       onCheckedChange={(enabled) => update.mutate({ id: worker.id, enabled })}
-      aria-label={`Enable ${worker.name}`}
+      aria-label={m.commonEnable({ name: worker.name })}
       {...props}
     />
   );

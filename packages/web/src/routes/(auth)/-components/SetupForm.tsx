@@ -6,12 +6,13 @@ import { useAuthStore } from "@/hooks/useAuthStore";
 import { useAppForm } from "@/lib/form";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 const Schema = SetupInputSchema.extend({
   passwordConfirmation: z.string(),
 }).refine((value) => value.password === value.passwordConfirmation, {
   path: ["passwordConfirmation"],
-  message: "Passwords do not match",
+  message: m.setupPasswordMismatch(),
 });
 
 const options = formOptions({
@@ -28,7 +29,7 @@ const options = formOptions({
 export function SetupForm() {
   const setup = useMutation(
     q.setup.create.mutationOptions({
-      meta: { errorMessage: "Could not create the account" },
+      meta: { errorMessage: m.setupError() },
       onSuccess({ complete, ...tokens }) {
         queryClient.removeQueries();
         queryClient.setQueryData(q.setup.get.queryKey(), { complete });
@@ -48,13 +49,16 @@ export function SetupForm() {
       <form.Root className="flex flex-col gap-4">
         <form.AppField name="username">
           {(field) => (
-            <field.InputField label="Username" autoComplete="username" />
+            <field.InputField
+              label={m.authUsername()}
+              autoComplete="username"
+            />
           )}
         </form.AppField>
         <form.AppField name="password">
           {(field) => (
             <field.InputField
-              label="Password"
+              label={m.authPassword()}
               type="password"
               autoComplete="new-password"
             />
@@ -63,13 +67,13 @@ export function SetupForm() {
         <form.AppField name="passwordConfirmation">
           {(field) => (
             <field.InputField
-              label="Confirm password"
+              label={m.setupConfirmPassword()}
               type="password"
               autoComplete="new-password"
             />
           )}
         </form.AppField>
-        <form.SubmitButton>Create account</form.SubmitButton>
+        <form.SubmitButton>{m.setupSubmit()}</form.SubmitButton>
       </form.Root>
     </form.AppForm>
   );

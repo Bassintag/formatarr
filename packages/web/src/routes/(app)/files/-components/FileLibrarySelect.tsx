@@ -12,6 +12,7 @@ import {
 } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 type FileLibrarySelectProps = ComponentProps<typeof Select<LibraryId, false>>;
 
@@ -26,14 +27,14 @@ export function FileLibrarySelect(props: FileLibrarySelectProps) {
 function FileLibrarySelectContent(props: FileLibrarySelectProps) {
   const libraries = useSuspenseQuery(q.libraries.list.queryOptions());
   const items = [
-    { value: null, label: "All libraries" },
+    { value: null, label: m.filesAllLibraries() },
     ...libraries.data.map(({ id, name }) => ({ value: id, label: name })),
   ];
 
   return (
     <Field>
       <Select items={items} {...props}>
-        <SelectLabel>Library</SelectLabel>
+        <SelectLabel>{m.commonLibrary()}</SelectLabel>
         <SelectTrigger>
           <SelectValue />
         </SelectTrigger>

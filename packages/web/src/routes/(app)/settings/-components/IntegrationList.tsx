@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/Card";
 import { Skeleton } from "@/components/Skeleton";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { IntegrationCreateButton } from "./IntegrationCreateButton";
 import { IntegrationRow } from "./IntegrationRow";
 
@@ -10,8 +11,8 @@ export function IntegrationList() {
   return (
     <Card>
       <CardHeader variant="toolbar">
-        <CardTitle>Integrations</CardTitle>
-        <IntegrationCreateButton>Add integration</IntegrationCreateButton>
+        <CardTitle>{m.commonIntegrations()}</CardTitle>
+        <IntegrationCreateButton>{m.integrationAdd()}</IntegrationCreateButton>
       </CardHeader>
       <Suspense fallback={<IntegrationListSkeleton />}>
         <IntegrationListContent />
@@ -26,10 +27,8 @@ function IntegrationListContent() {
   if (integrations.data.length === 0) {
     return (
       <CardBody className="flex flex-col gap-2">
-        <p className="font-semibold">No integrations yet</p>
-        <p className="text-muted">
-          Connect Radarr or Sonarr to rescan their media after a conversion.
-        </p>
+        <p className="font-semibold">{m.integrationsEmptyTitle()}</p>
+        <p className="text-muted">{m.integrationsEmptyDescription()}</p>
       </CardBody>
     );
   }

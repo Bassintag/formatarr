@@ -10,9 +10,9 @@ import {
   DialogHeader,
 } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
-import { formatNumber } from "@/lib/format";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { getLibraryTotal } from "../-lib/library";
 
 export function LibraryDeleteButton({
@@ -24,7 +24,7 @@ export function LibraryDeleteButton({
   const popover = usePopover();
   const remove = useMutation(
     q.libraries.remove.mutationOptions({
-      meta: { errorMessage: `Could not delete ${library.name}` },
+      meta: { errorMessage: m.commonCouldNotDelete({ name: library.name }) },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({
@@ -40,19 +40,20 @@ export function LibraryDeleteButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Delete {library.name} ?</DialogHeader>
+        <DialogHeader>
+          {m.libraryDeleteTitle({ name: library.name })}
+        </DialogHeader>
         <DialogBody className="font-sans text-body">
-          Its {formatNumber(total)} files and their jobs are removed from
-          Formatarr. Nothing is deleted from your disk
+          {m.libraryDeleteBody({ count: total })}
         </DialogBody>
         <DialogFooter>
-          <DialogClose>Keep library</DialogClose>
+          <DialogClose>{m.libraryKeep()}</DialogClose>
           <Button
             variant="solid"
             disabled={remove.isPending}
             onClick={() => remove.mutate({ id: library.id })}
           >
-            Delete library
+            {m.libraryDelete()}
           </Button>
         </DialogFooter>
       </Dialog>

@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { useAppForm } from "@/lib/form";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { settingsFormOptions } from "../-lib/settingsForm";
 
 const gridClassName =
@@ -20,7 +21,7 @@ export function SettingsForm() {
   return (
     <Card>
       <CardHeader variant="toolbar">
-        <CardTitle>General</CardTitle>
+        <CardTitle>{m.settingsGeneral()}</CardTitle>
       </CardHeader>
       <Suspense fallback={<SettingsFormSkeleton />}>
         <SettingsFormContent />
@@ -34,8 +35,8 @@ function SettingsFormContent() {
   const update = useMutation(
     q.settings.update.mutationOptions({
       meta: {
-        successMessage: "Settings saved",
-        errorMessage: "Could not save settings",
+        successMessage: m.settingsSaved(),
+        errorMessage: m.settingsSaveError(),
       },
       onSuccess() {
         return queryClient.invalidateQueries({ queryKey: q.settings.key() });
@@ -56,16 +57,16 @@ function SettingsFormContent() {
       <form.Root>
         <CardBody className={gridClassName}>
           <form.AppField name="jobs.maxRetries">
-            {(field) => <field.NumberInputField label="Max retries" />}
+            {(field) => (
+              <field.NumberInputField label={m.settingsMaxRetries()} />
+            )}
           </form.AppField>
           <form.AppField name="jobs.timeoutSeconds">
-            {(field) => (
-              <field.NumberInputField label="Job timeout (seconds)" />
-            )}
+            {(field) => <field.NumberInputField label={m.settingsTimeout()} />}
           </form.AppField>
         </CardBody>
         <CardFooter>
-          <form.SubmitButton>Save settings</form.SubmitButton>
+          <form.SubmitButton>{m.settingsSave()}</form.SubmitButton>
         </CardFooter>
       </form.Root>
     </form.AppForm>

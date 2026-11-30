@@ -6,6 +6,7 @@ import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { IntegrationForm } from "./IntegrationForm";
 
 export function IntegrationUpdateButton({
@@ -15,7 +16,9 @@ export function IntegrationUpdateButton({
   const popover = usePopover();
   const update = useMutation(
     q.integrations.update.mutationOptions({
-      meta: { errorMessage: `Could not save ${integration.name}` },
+      meta: {
+        errorMessage: m.commonCouldNotSave({ name: integration.name }),
+      },
       onSuccess() {
         popover.hide();
         return queryClient.invalidateQueries({
@@ -29,10 +32,10 @@ export function IntegrationUpdateButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Edit integration</DialogHeader>
+        <DialogHeader>{m.integrationEdit()}</DialogHeader>
         <IntegrationForm
           integration={integration}
-          submitLabel="Save integration"
+          submitLabel={m.integrationSave()}
           onSubmit={({ apiKey, ...value }) =>
             update.mutateAsync({
               id: integration.id,

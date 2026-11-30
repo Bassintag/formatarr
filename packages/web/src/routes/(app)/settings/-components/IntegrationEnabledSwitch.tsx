@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { Switch } from "@/components/Switch";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 export function IntegrationEnabledSwitch({
   integration,
@@ -11,7 +12,9 @@ export function IntegrationEnabledSwitch({
 }: ComponentProps<typeof Switch> & { integration: Integration }) {
   const update = useMutation(
     q.integrations.update.mutationOptions({
-      meta: { errorMessage: `Could not update ${integration.name}` },
+      meta: {
+        errorMessage: m.commonCouldNotUpdate({ name: integration.name }),
+      },
       onSuccess() {
         return queryClient.invalidateQueries({
           queryKey: q.integrations.key(),
@@ -27,7 +30,7 @@ export function IntegrationEnabledSwitch({
       onCheckedChange={(enabled) =>
         update.mutate({ id: integration.id, enabled })
       }
-      aria-label={`Enable ${integration.name}`}
+      aria-label={m.commonEnable({ name: integration.name })}
       {...props}
     />
   );

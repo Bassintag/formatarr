@@ -12,16 +12,17 @@ import { formatBitrate } from "@/lib/format";
 import { queryClient } from "@/lib/query";
 import { formatCodec } from "@/lib/rule";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 export const jobStatuses: Record<
   JobStatus,
   { label: string; color: FileStatus }
 > = {
-  queued: { label: "Queued", color: "queued" },
-  running: { label: "Running", color: "processing" },
-  succeeded: { label: "Succeeded", color: "done" },
-  failed: { label: "Failed", color: "failed" },
-  cancelled: { label: "Cancelled", color: "pending" },
+  queued: { label: m.statusQueued(), color: "queued" },
+  running: { label: m.statusRunning(), color: "processing" },
+  succeeded: { label: m.statusSucceeded(), color: "done" },
+  failed: { label: m.statusFailed(), color: "failed" },
+  cancelled: { label: m.statusCancelled(), color: "pending" },
 };
 
 export const QueueStatusSchema = JobStatusSchema.exclude(["running"]);
@@ -38,7 +39,7 @@ export function invalidateJobs() {
 }
 
 function formatLanguages(languages: string[]) {
-  return languages.join(", ") || "None";
+  return languages.join(", ") || m.commonNone();
 }
 
 export function getRuleTarget(rule: RuleValue) {

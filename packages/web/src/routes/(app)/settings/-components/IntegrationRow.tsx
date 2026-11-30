@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/Button";
 import { Status } from "@/components/Status";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { integrationTypeLabels } from "../-lib/integrationForm";
 import { IntegrationDeleteButton } from "./IntegrationDeleteButton";
 import { IntegrationEnabledSwitch } from "./IntegrationEnabledSwitch";
@@ -18,15 +19,18 @@ export function IntegrationRow({ integration }: { integration: Integration }) {
         <p className="font-semibold wrap-anywhere">{integration.name}</p>
         <p className="text-muted">{type}</p>
         <p className="font-mono text-data wrap-anywhere text-muted">
-          {integration.baseUrl} · key {integration.apiKey}
+          {integration.baseUrl} ·{" "}
+          {m.integrationKey({ key: integration.apiKey })}
         </p>
         <output>
           {test.isSuccess && (
             <Status status="done">
-              Connected to {type} {test.data.version}
+              {m.integrationConnected({ type, version: test.data.version })}
             </Status>
           )}
-          {test.isError && <Status status="failed">Connection failed</Status>}
+          {test.isError && (
+            <Status status="failed">{m.integrationConnectionFailed()}</Status>
+          )}
         </output>
       </div>
       <IntegrationEnabledSwitch integration={integration} />
@@ -35,13 +39,13 @@ export function IntegrationRow({ integration }: { integration: Integration }) {
           disabled={test.isPending}
           onClick={() => test.mutate({ id: integration.id })}
         >
-          Test
+          {m.integrationTest()}
         </Button>
         <IntegrationUpdateButton integration={integration}>
-          Edit
+          {m.commonEdit()}
         </IntegrationUpdateButton>
         <IntegrationDeleteButton integration={integration}>
-          Delete
+          {m.commonDelete()}
         </IntegrationDeleteButton>
       </div>
     </div>

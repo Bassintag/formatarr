@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { DialogBody, DialogClose, DialogFooter } from "@/components/Dialog";
 import { FieldDescription } from "@/components/Field";
 import { useAppForm } from "@/lib/form";
+import { m } from "@/paraglide/messages.js";
 import {
   type LibraryFormValues,
   libraryFormOptions,
@@ -32,21 +33,19 @@ export function LibraryForm({
       <form.Root className="flex min-h-0 flex-col">
         <DialogBody>
           <form.AppField name="name">
-            {(field) => <field.InputField label="Name" />}
+            {(field) => <field.InputField label={m.commonName()} />}
           </form.AppField>
           <form.AppField name="path">
-            {(field) => <field.InputField label="Folder path" />}
+            {(field) => <field.InputField label={m.libraryPath()} />}
           </form.AppField>
           <form.AppField name="enabled">
-            {(field) => <field.SwitchField label="Enabled" />}
+            {(field) => <field.SwitchField label={m.commonEnabled()} />}
           </form.AppField>
           <form.AppField name="scanCron">
             {(field) => (
-              <field.Root label="Scan schedule">
+              <field.Root label={m.librarySchedule()}>
                 <field.Input placeholder="0 3 * * *" />
-                <FieldDescription>
-                  Cron expression. Leave empty to scan manually.
-                </FieldDescription>
+                <FieldDescription>{m.libraryScheduleHint()}</FieldDescription>
               </field.Root>
             )}
           </form.AppField>
@@ -55,9 +54,9 @@ export function LibraryForm({
               <field.SwitchField
                 label={
                   <span>
-                    Watch folder
+                    {m.libraryWatch()}
                     <FieldDescription className="block" render={<span />}>
-                      Scan when files change
+                      {m.libraryWatchHint()}
                     </FieldDescription>
                   </span>
                 }
@@ -68,7 +67,7 @@ export function LibraryForm({
           <LibraryRulesField form={form} />
         </DialogBody>
         <DialogFooter>
-          <DialogClose>Cancel</DialogClose>
+          <DialogClose>{m.commonCancel()}</DialogClose>
           <form.SubmitButton>{submitLabel}</form.SubmitButton>
         </DialogFooter>
       </form.Root>

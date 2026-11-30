@@ -11,8 +11,8 @@ import {
 } from "@/components/Placeholder";
 import { Skeleton } from "@/components/Skeleton";
 import { cn } from "@/lib/cn";
-import { formatNumber } from "@/lib/format";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { FileRow, fileRowVariants } from "./FileRow";
 
 const PAGE_SIZE = 50;
@@ -48,9 +48,9 @@ function FileListContent({
   if (items.length === 0) {
     return (
       <Placeholder>
-        <PlaceholderTitle>No files found</PlaceholderTitle>
+        <PlaceholderTitle>{m.filesEmptyTitle()}</PlaceholderTitle>
         <PlaceholderDescription>
-          Change the filters, or scan a library to find its media files.
+          {m.filesEmptyDescription()}
         </PlaceholderDescription>
       </Placeholder>
     );
@@ -67,7 +67,7 @@ function FileListContent({
 
   return (
     <>
-      <Card aria-label="Files">
+      <Card aria-label={m.navFiles()}>
         <div
           aria-hidden="true"
           className={cn(
@@ -75,11 +75,11 @@ function FileListContent({
             "min-h-11 text-muted max-desktop:hidden",
           )}
         >
-          <span>File</span>
-          <span>Format</span>
-          <span>Size</span>
-          <span>Status</span>
-          <span>Ignore</span>
+          <span>{m.fileTitle()}</span>
+          <span>{m.fileFormat()}</span>
+          <span>{m.commonSize()}</span>
+          <span>{m.commonStatus()}</span>
+          <span>{m.filesIgnore()}</span>
         </div>
         <ul>
           {items.map((file) => (
@@ -96,8 +96,11 @@ function FileListContent({
         hasNext={offset + items.length < total}
         onPageChange={goToPage}
       >
-        {formatNumber(offset + 1)}–{formatNumber(offset + items.length)} of{" "}
-        {formatNumber(total)} files
+        {m.filesRange({
+          from: offset + 1,
+          to: offset + items.length,
+          total,
+        })}
       </Pagination>
     </>
   );

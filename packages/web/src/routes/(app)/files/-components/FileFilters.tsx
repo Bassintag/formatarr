@@ -12,13 +12,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/Select";
+import { m } from "@/paraglide/messages.js";
 import { statusLabels } from "../-lib/file";
 import { FileLibrarySelect } from "./FileLibrarySelect";
 
 const Route = getRouteApi("/(app)/files");
 
 const statusItems = [
-  { value: null, label: "All statuses" },
+  { value: null, label: m.statusAll() },
   ...FileStatusSchema.options.map((value) => ({
     value,
     label: statusLabels[value],
@@ -41,10 +42,10 @@ export function FileFilters() {
   return (
     <div className="flex flex-row flex-wrap items-end gap-4">
       <Field className="grow basis-65">
-        <FieldLabel>Search</FieldLabel>
+        <FieldLabel>{m.filesSearch()}</FieldLabel>
         <Input
           type="search"
-          placeholder="File name or path"
+          placeholder={m.filesSearchPlaceholder()}
           defaultValue={search}
           onChange={handleSearch}
         />
@@ -74,7 +75,7 @@ export function FileFilters() {
             });
           }}
         >
-          <SelectLabel>Status</SelectLabel>
+          <SelectLabel>{m.commonStatus()}</SelectLabel>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>

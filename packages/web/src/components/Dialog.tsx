@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { type ComponentProps, createContext, use, useState } from "react";
 import { Button } from "@/components/Button";
 import { cn } from "@/lib/cn";
+import { m } from "@/paraglide/messages.js";
 
 export const DialogContext = createContext<{
   id: string;
@@ -50,7 +51,7 @@ export function DialogHeader({
       <h2 id={`${dialog?.id}-title`} className="font-display text-heading">
         {children}
       </h2>
-      <DialogClose aria-label="Close">
+      <DialogClose aria-label={m.commonClose()}>
         <X strokeWidth={1.5} />
       </DialogClose>
     </header>

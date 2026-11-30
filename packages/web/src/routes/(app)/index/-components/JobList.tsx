@@ -7,6 +7,7 @@ import { Pagination } from "@/components/Pagination";
 import { Skeleton } from "@/components/Skeleton";
 import { formatNumber } from "@/lib/format";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { QueueStatusSchema } from "../-lib/job";
 import { JobRow } from "./JobRow";
 import { JobStatusSelect } from "./JobStatusSelect";
@@ -53,7 +54,7 @@ function JobListContent({
     <>
       <JobListCard>
         {items.length === 0 ? (
-          <CardBody className="text-muted">No jobs to show</CardBody>
+          <CardBody className="text-muted">{m.jobsNone()}</CardBody>
         ) : (
           <ul className="divide-y divide-line">
             {items.map((job) => (
@@ -67,7 +68,10 @@ function JobListContent({
         hasNext={search.page + 1 < pageCount}
         onPageChange={goToPage}
       >
-        Page {formatNumber(search.page + 1)} of {formatNumber(pageCount)}
+        {m.jobsPage({
+          page: formatNumber(search.page + 1),
+          total: formatNumber(pageCount),
+        })}
       </Pagination>
     </>
   );
@@ -96,7 +100,7 @@ function JobListCard({ children, ...props }: ComponentProps<typeof Card>) {
   return (
     <Card {...props}>
       <CardHeader variant="toolbar">
-        <CardTitle>Queue</CardTitle>
+        <CardTitle>{m.navQueue()}</CardTitle>
         <JobStatusSelect />
       </CardHeader>
       {children}

@@ -8,6 +8,7 @@ import {
   PlaceholderTitle,
 } from "@/components/Placeholder";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { ActiveJobs, ActiveJobsSkeleton } from "./ActiveJobs";
 import { JobList, JobListSkeleton } from "./JobList";
 
@@ -28,13 +29,12 @@ function JobSectionsContent() {
   if (empty) {
     return (
       <Placeholder>
-        <PlaceholderTitle>No jobs yet</PlaceholderTitle>
+        <PlaceholderTitle>{m.jobsEmptyTitle()}</PlaceholderTitle>
         <PlaceholderDescription>
-          Jobs appear here when a scan finds files that do not match the rules
-          of their library.
+          {m.jobsEmptyDescription()}
         </PlaceholderDescription>
         <Link to="/libraries" className={buttonVariants()}>
-          Go to libraries
+          {m.jobsGoToLibraries()}
         </Link>
       </Placeholder>
     );

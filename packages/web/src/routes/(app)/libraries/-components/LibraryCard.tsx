@@ -3,6 +3,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/components/Card";
 import { Distribution, DistributionSegment } from "@/components/Distribution";
 import { Status } from "@/components/Status";
 import { formatNumber } from "@/lib/format";
+import { m } from "@/paraglide/messages.js";
 import { getLibraryTotal } from "../-lib/library";
 import { LibraryDeleteButton } from "./LibraryDeleteButton";
 import { LibraryScanButton } from "./LibraryScanButton";
@@ -12,12 +13,12 @@ export function LibraryCard({ library }: { library: Library }) {
   const total = getLibraryTotal(library);
   let label: string;
   if (library.scanCron) {
-    label = `Scans on ${library.scanCron}`;
+    label = m.libraryScansOn({ cron: library.scanCron });
   } else {
-    label = "Manual scan";
+    label = m.libraryManualScan();
   }
   if (library.watch) {
-    label += " - Watching folder";
+    label += ` - ${m.libraryWatching()}`;
   }
 
   return (
@@ -28,17 +29,25 @@ export function LibraryCard({ library }: { library: Library }) {
           <p className="font-mono text-data text-muted">{library.path}</p>
         </div>
         <div className="flex flex-row gap-2">
-          <LibraryScanButton library={library}>Scan</LibraryScanButton>
-          <LibraryUpdateButton library={library}>Edit</LibraryUpdateButton>
-          <LibraryDeleteButton library={library}>Delete</LibraryDeleteButton>
+          <LibraryScanButton library={library}>
+            {m.libraryScan()}
+          </LibraryScanButton>
+          <LibraryUpdateButton library={library}>
+            {m.commonEdit()}
+          </LibraryUpdateButton>
+          <LibraryDeleteButton library={library}>
+            {m.commonDelete()}
+          </LibraryDeleteButton>
         </div>
       </CardHeader>
       <CardBody className="flex flex-col gap-4">
         <div className="flex flex-row items-center justify-between gap-4 text-body text-muted">
           <p>{label}</p>
-          <p className="font-mono">{formatNumber(total)} files</p>
+          <p className="shrink-0 font-mono">
+            {m.commonFilesCount({ count: total })}
+          </p>
         </div>
-        <Distribution aria-label="File statuses">
+        <Distribution aria-label={m.libraryFileStatuses()}>
           <DistributionSegment
             status="pending"
             value={library.fileCounts.pending}
@@ -59,19 +68,19 @@ export function LibraryCard({ library }: { library: Library }) {
         </Distribution>
         <div className="flex flex-row flex-wrap gap-4">
           <Status status="pending">
-            Pending {formatNumber(library.fileCounts.pending)}
+            {m.statusPending()} {formatNumber(library.fileCounts.pending)}
           </Status>
           <Status status="queued">
-            Queued {formatNumber(library.fileCounts.queued)}
+            {m.statusQueued()} {formatNumber(library.fileCounts.queued)}
           </Status>
           <Status status="processing">
-            Processing {formatNumber(library.fileCounts.processing)}
+            {m.statusProcessing()} {formatNumber(library.fileCounts.processing)}
           </Status>
           <Status status="done">
-            Done {formatNumber(library.fileCounts.done)}
+            {m.statusDone()} {formatNumber(library.fileCounts.done)}
           </Status>
           <Status status="failed">
-            Failed {formatNumber(library.fileCounts.failed)}
+            {m.statusFailed()} {formatNumber(library.fileCounts.failed)}
           </Status>
         </div>
       </CardBody>

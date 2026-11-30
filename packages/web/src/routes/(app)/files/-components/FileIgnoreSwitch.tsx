@@ -5,6 +5,7 @@ import { Switch } from "@/components/Switch";
 import { getFileName } from "@/lib/file";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 export function FileIgnoreSwitch({
   file,
@@ -12,7 +13,9 @@ export function FileIgnoreSwitch({
 }: ComponentProps<typeof Switch> & { file: File }) {
   const update = useMutation(
     q.files.update.mutationOptions({
-      meta: { errorMessage: `Could not update ${getFileName(file)}` },
+      meta: {
+        errorMessage: m.commonCouldNotUpdate({ name: getFileName(file) }),
+      },
       onSuccess() {
         return queryClient.invalidateQueries({ queryKey: q.files.key() });
       },

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "i18n": "paraglide-js compile --project ./project.inlang",
     "build": "vite build"
   },
   "dependencies": {
@@ -12,6 +13,7 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
     "@formatarr/contract": "workspace:*",
+    "@inlang/paraglide-js-react": "1.0.4",
     "@orpc/client": "catalog:",
     "@orpc/contract": "catalog:",
     "@orpc/openapi": "catalog:",
@@ -30,9 +32,12 @@
     "pretty-bytes": "7.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "zod": "catalog:",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@inlang/paraglide-js": "3.2.2",
+    "@inlang/plugin-message-format": "4.6.2",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-plugin": "1.169.0",
     "@types/react": "19.3.0",
@@ -41,7 +46,6 @@
     "tailwindcss": "4.3.5",
     "typescript": "catalog:",
     "vite": "8.3.8",
-    "vite-plugin-checker": "1.0.0",
-    "zod": "catalog:"
+    "vite-plugin-checker": "1.0.0"
   }
 }

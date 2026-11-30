@@ -5,6 +5,7 @@ import { useAuthStore } from "@/hooks/useAuthStore";
 import { useAppForm } from "@/lib/form";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 const options = formOptions({
   defaultValues: {
@@ -19,7 +20,7 @@ const options = formOptions({
 export function LoginForm() {
   const login = useMutation(
     q.auth.login.mutationOptions({
-      meta: { errorMessage: "Could not sign in" },
+      meta: { errorMessage: m.authSignInError() },
       onSuccess(tokens) {
         queryClient.removeQueries();
         useAuthStore.getState().setTokens(tokens);
@@ -38,19 +39,22 @@ export function LoginForm() {
       <form.Root className="flex flex-col gap-4">
         <form.AppField name="username">
           {(field) => (
-            <field.InputField label="Username" autoComplete="username" />
+            <field.InputField
+              label={m.authUsername()}
+              autoComplete="username"
+            />
           )}
         </form.AppField>
         <form.AppField name="password">
           {(field) => (
             <field.InputField
-              label="Password"
+              label={m.authPassword()}
               type="password"
               autoComplete="current-password"
             />
           )}
         </form.AppField>
-        <form.SubmitButton>Sign in</form.SubmitButton>
+        <form.SubmitButton>{m.authSignIn()}</form.SubmitButton>
       </form.Root>
     </form.AppForm>
   );

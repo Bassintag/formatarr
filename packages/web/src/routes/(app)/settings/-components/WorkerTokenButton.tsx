@@ -12,6 +12,7 @@ import {
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { WorkerTokenDialog } from "./WorkerTokenDialog";
 
 export function WorkerTokenButton({
@@ -22,7 +23,7 @@ export function WorkerTokenButton({
   const tokenPopover = usePopover();
   const regenerate = useMutation(
     q.workers.regenerateToken.mutationOptions({
-      meta: { errorMessage: `Could not create a token for ${worker.name}` },
+      meta: { errorMessage: m.workerTokenError({ name: worker.name }) },
       onSuccess() {
         popover.hide();
         tokenPopover.show();
@@ -35,18 +36,18 @@ export function WorkerTokenButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>New token for {worker.name}?</DialogHeader>
-        <DialogBody>
-          The current token stops working. Restart the worker with the new one.
-        </DialogBody>
+        <DialogHeader>
+          {m.workerTokenRegenerateTitle({ name: worker.name })}
+        </DialogHeader>
+        <DialogBody>{m.workerTokenRegenerateBody()}</DialogBody>
         <DialogFooter>
-          <DialogClose>Keep token</DialogClose>
+          <DialogClose>{m.workerTokenKeep()}</DialogClose>
           <Button
             variant="solid"
             disabled={regenerate.isPending}
             onClick={() => regenerate.mutate({ id: worker.id })}
           >
-            Create new token
+            {m.workerTokenCreate()}
           </Button>
         </DialogFooter>
       </Dialog>

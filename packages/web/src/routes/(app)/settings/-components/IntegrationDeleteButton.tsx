@@ -12,6 +12,7 @@ import {
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { integrationTypeLabels } from "../-lib/integrationForm";
 
 export function IntegrationDeleteButton({
@@ -21,7 +22,9 @@ export function IntegrationDeleteButton({
   const popover = usePopover();
   const remove = useMutation(
     q.integrations.remove.mutationOptions({
-      meta: { errorMessage: `Could not delete ${integration.name}` },
+      meta: {
+        errorMessage: m.commonCouldNotDelete({ name: integration.name }),
+      },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({ queryKey: q.integrations.key() });
@@ -34,19 +37,22 @@ export function IntegrationDeleteButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Delete {integration.name}?</DialogHeader>
+        <DialogHeader>
+          {m.commonDeleteTitle({ name: integration.name })}
+        </DialogHeader>
         <DialogBody>
-          Libraries linked to it no longer trigger a rescan. Nothing changes in{" "}
-          {integrationTypeLabels[integration.type]}.
+          {m.integrationDeleteBody({
+            type: integrationTypeLabels[integration.type],
+          })}
         </DialogBody>
         <DialogFooter>
-          <DialogClose>Keep integration</DialogClose>
+          <DialogClose>{m.integrationKeep()}</DialogClose>
           <Button
             variant="solid"
             disabled={remove.isPending}
             onClick={() => remove.mutate({ id: integration.id })}
           >
-            Delete integration
+            {m.integrationDelete()}
           </Button>
         </DialogFooter>
       </Dialog>

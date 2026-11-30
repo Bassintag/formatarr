@@ -10,6 +10,7 @@ import { type ComponentProps, createContext, use } from "react";
 import { Button } from "@/components/Button";
 import { Mire } from "@/components/Mire";
 import { usePopover } from "@/hooks/usePopover";
+import { m } from "@/paraglide/messages.js";
 
 const Route = getRouteApi("/(app)");
 
@@ -29,7 +30,7 @@ export function Sidebar() {
         </Route.Link>
         <Button
           popoverTarget={popover.id}
-          aria-label="Menu"
+          aria-label={m.navMenu()}
           className="desktop:hidden"
         >
           <MenuIcon />
@@ -43,19 +44,19 @@ export function Sidebar() {
         <SidebarContext value={popover}>
           <SidebarLink to="/">
             <ListIcon />
-            Queue
+            {m.navQueue()}
           </SidebarLink>
           <SidebarLink to="/libraries">
             <FolderIcon />
-            Libraries
+            {m.navLibraries()}
           </SidebarLink>
           <SidebarLink to="/files">
             <FileIcon />
-            Files
+            {m.navFiles()}
           </SidebarLink>
           <SidebarLink to="/settings">
             <SettingsIcon />
-            Settings
+            {m.navSettings()}
           </SidebarLink>
         </SidebarContext>
       </nav>

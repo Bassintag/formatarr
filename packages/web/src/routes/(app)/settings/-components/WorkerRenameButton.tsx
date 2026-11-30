@@ -6,6 +6,7 @@ import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { WorkerForm } from "./WorkerForm";
 
 export function WorkerRenameButton({
@@ -15,7 +16,7 @@ export function WorkerRenameButton({
   const popover = usePopover();
   const update = useMutation(
     q.workers.update.mutationOptions({
-      meta: { errorMessage: `Could not rename ${worker.name}` },
+      meta: { errorMessage: m.workerRenameError({ name: worker.name }) },
       onSuccess() {
         popover.hide();
         return queryClient.invalidateQueries({ queryKey: q.workers.key() });
@@ -27,10 +28,10 @@ export function WorkerRenameButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Rename worker</DialogHeader>
+        <DialogHeader>{m.workerRenameTitle()}</DialogHeader>
         <WorkerForm
           defaultValues={{ name: worker.name }}
-          submitLabel="Rename worker"
+          submitLabel={m.workerRenameTitle()}
           onSubmit={(value) => update.mutateAsync({ id: worker.id, ...value })}
         />
       </Dialog>

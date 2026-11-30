@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { SetupForm } from "./-components/SetupForm";
 
 export const Route = createFileRoute("/(auth)/setup")({
@@ -20,10 +21,8 @@ function RouteComponent() {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <h2 className="font-display text-heading">Create your account</h2>
-        <p className="text-muted">
-          This account protects access to your server.
-        </p>
+        <h2 className="font-display text-heading">{m.setupTitle()}</h2>
+        <p className="text-muted">{m.setupDescription()}</p>
       </div>
       <SetupForm />
     </>

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/Card";
 import { Skeleton } from "@/components/Skeleton";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { WorkerCreateButton } from "./WorkerCreateButton";
 import { WorkerRow } from "./WorkerRow";
 
@@ -10,8 +11,8 @@ export function WorkerList() {
   return (
     <Card>
       <CardHeader variant="toolbar">
-        <CardTitle>Workers</CardTitle>
-        <WorkerCreateButton>Add worker</WorkerCreateButton>
+        <CardTitle>{m.workersTitle()}</CardTitle>
+        <WorkerCreateButton>{m.workerAdd()}</WorkerCreateButton>
       </CardHeader>
       <Suspense fallback={<WorkerListSkeleton />}>
         <WorkerListContent />
@@ -26,8 +27,8 @@ function WorkerListContent() {
   if (workers.data.length === 0) {
     return (
       <CardBody className="flex flex-col gap-2">
-        <p className="font-semibold">No workers yet</p>
-        <p className="text-muted">Add a worker to start converting files.</p>
+        <p className="font-semibold">{m.workersEmptyTitle()}</p>
+        <p className="text-muted">{m.workersEmptyDescription()}</p>
       </CardBody>
     );
   }

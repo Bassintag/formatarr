@@ -1,9 +1,9 @@
 import type { File } from "@formatarr/contract";
-import prettyBytes from "pretty-bytes";
 import { Fact, Facts, Section } from "@/components/Facts";
 import { Field, FieldLabel } from "@/components/Field";
 import { Status } from "@/components/Status";
-import { formatBitrate, formatMediaDuration } from "@/lib/format";
+import { formatBitrate, formatBytes, formatMediaDuration } from "@/lib/format";
+import { m } from "@/paraglide/messages.js";
 import { statusLabels } from "../-lib/file";
 import { FileIgnoreSwitch } from "./FileIgnoreSwitch";
 
@@ -18,20 +18,20 @@ export function FileDetails({
 
   return (
     <>
-      <Section title="File">
+      <Section title={m.fileTitle()}>
         <Status status={file.status}>{statusLabels[file.status]}</Status>
         <Facts>
-          <Fact label="Library">{libraryName}</Fact>
-          <Fact label="Path">{file.path}</Fact>
-          <Fact label="Size">{prettyBytes(file.size)}</Fact>
+          <Fact label={m.commonLibrary()}>{libraryName}</Fact>
+          <Fact label={m.filePath()}>{file.path}</Fact>
+          <Fact label={m.commonSize()}>{formatBytes(file.size)}</Fact>
         </Facts>
         <Field>
           <FieldLabel className="flex min-h-11 flex-row items-center gap-4">
             <FileIgnoreSwitch file={file} />
             <span className="flex flex-col">
-              Ignore this file
+              {m.fileIgnore()}
               <span className="font-normal text-muted">
-                Never queue a job for it
+                {m.fileIgnoreHint()}
               </span>
             </span>
           </FieldLabel>
@@ -39,45 +39,57 @@ export function FileDetails({
       </Section>
       {mediaInfo && (
         <>
-          <Section title="Container">
+          <Section title={m.fileContainer()}>
             <Facts>
-              <Fact label="Format">{mediaInfo.container.toUpperCase()}</Fact>
-              <Fact label="Duration">
+              <Fact label={m.fileFormat()}>
+                {mediaInfo.container.toUpperCase()}
+              </Fact>
+              <Fact label={m.fileDuration()}>
                 {formatMediaDuration(mediaInfo.durationSeconds)}
               </Fact>
-              <Fact label="Bitrate">{formatBitrate(mediaInfo.bitrate)}</Fact>
+              <Fact label={m.fileBitrate()}>
+                {formatBitrate(mediaInfo.bitrate)}
+              </Fact>
             </Facts>
           </Section>
-          <Section title="Video">
+          <Section title={m.fileVideo()}>
             <Facts>
-              <Fact label="Codec">{mediaInfo.video.codec.toUpperCase()}</Fact>
-              <Fact label="Resolution">
+              <Fact label={m.fileCodec()}>
+                {mediaInfo.video.codec.toUpperCase()}
+              </Fact>
+              <Fact label={m.fileResolution()}>
                 {mediaInfo.video.width} × {mediaInfo.video.height}
               </Fact>
-              <Fact label="Bitrate">
+              <Fact label={m.fileBitrate()}>
                 {formatBitrate(mediaInfo.video.bitrate)}
               </Fact>
             </Facts>
           </Section>
           {mediaInfo.audio.length > 0 && (
-            <Section title="Audio">
+            <Section title={m.fileAudio()}>
               <Facts>
                 {Array.from(mediaInfo.audio.entries(), ([position, track]) => (
-                  <Fact key={position} label={track.language ?? "Unknown"}>
-                    {track.codec.toUpperCase()} · {track.channels}{" "}
-                    {track.channels === 1 ? "channel" : "channels"}
+                  <Fact
+                    key={position}
+                    label={track.language ?? m.fileLanguageUnknown()}
+                  >
+                    {track.codec.toUpperCase()} ·{" "}
+                    {m.fileChannels({ count: track.channels })}
                   </Fact>
                 ))}
               </Facts>
             </Section>
           )}
           {mediaInfo.subtitles.length > 0 && (
-            <Section title="Subtitles">
+            <Section title={m.fileSubtitles()}>
               <Facts>
                 {Array.from(
                   mediaInfo.subtitles.entries(),
                   ([position, track]) => (
-                    <Fact key={position} label={track.language ?? "Unknown"}>
+                    <Fact
+                      key={position}
+                      label={track.language ?? m.fileLanguageUnknown()}
+                    >
                       {track.codec.toUpperCase()}
                     </Fact>
                   ),

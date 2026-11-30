@@ -12,6 +12,7 @@ import {
 } from "@/components/Select";
 import { withForm } from "@/lib/form";
 import { formatCodec, ruleNames } from "@/lib/rule";
+import { m } from "@/paraglide/messages.js";
 import { libraryFormOptions } from "../-lib/libraryForm";
 
 const BITS_PER_MEGABIT = 1_000_000;
@@ -28,26 +29,26 @@ const rules: Record<
   }
 > = {
   container: {
-    hint: "File format",
+    hint: m.ruleContainerHint(),
     items: toItems(ContainerSchema.options),
   },
   videoCodec: {
-    hint: "Re-encode other codecs",
+    hint: m.ruleVideoCodecHint(),
     items: toItems(VideoCodecSchema.options),
   },
   maxResolution: {
-    hint: "Downscale larger videos",
+    hint: m.ruleMaxResolutionHint(),
     items: [2160, 1080, 720].map((value) => ({ value, label: `${value}p` })),
   },
   maxBitrate: {
-    hint: "Video bitrate in Mbps",
+    hint: m.ruleMaxBitrateHint(),
   },
   audioCodec: {
-    hint: "Convert other tracks",
+    hint: m.ruleAudioCodecHint(),
     items: toItems(AudioCodecSchema.options),
   },
   subtitleLanguages: {
-    hint: "Keep only these",
+    hint: m.ruleSubtitleLanguagesHint(),
   },
 };
 
@@ -56,7 +57,7 @@ export const LibraryRulesField = withForm({
   render: function Render({ form }) {
     return (
       <section className="flex flex-col gap-4 desktop:gap-2">
-        <h3 className="font-display text-heading">Rules</h3>
+        <h3 className="font-display text-heading">{m.rulesTitle()}</h3>
         {form.state.values.rules.map(({ type }, index) => {
           const { hint, items } = rules[type];
           const name = ruleNames[type];
@@ -67,7 +68,9 @@ export const LibraryRulesField = withForm({
               className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 desktop:grid-cols-[40px_minmax(0,1fr)_160px]"
             >
               <form.AppField name={`rules[${index}].enabled`}>
-                {(field) => <field.Switch aria-label={`${name} rule`} />}
+                {(field) => (
+                  <field.Switch aria-label={m.ruleToggle({ name })} />
+                )}
               </form.AppField>
               <div>
                 <div className="font-semibold">{name}</div>
@@ -98,7 +101,7 @@ export const LibraryRulesField = withForm({
                           </field.Select>
                         ) : type === "maxBitrate" ? (
                           <field.Input
-                            aria-label="Max bitrate in Mbps"
+                            aria-label={m.ruleMaxBitrateInput()}
                             type="number"
                             step="any"
                             value={

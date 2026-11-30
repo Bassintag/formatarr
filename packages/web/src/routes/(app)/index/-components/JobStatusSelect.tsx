@@ -6,12 +6,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/Select";
+import { m } from "@/paraglide/messages.js";
 import { jobStatuses, QueueStatusSchema } from "../-lib/job";
 
 const Route = getRouteApi("/(app)/");
 
 const items = [
-  { value: null, label: "All statuses" },
+  { value: null, label: m.statusAll() },
   ...QueueStatusSchema.options.map((value) => ({
     value,
     label: jobStatuses[value].label,
@@ -30,7 +31,7 @@ export function JobStatusSelect() {
         navigate({ search: { page: 0, status: value ?? undefined } })
       }
     >
-      <SelectTrigger aria-label="Job status" className="w-40">
+      <SelectTrigger aria-label={m.jobsStatusLabel()} className="w-48">
         <SelectValue />
       </SelectTrigger>
       <SelectPopup>

@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { type ComponentProps, use, useState } from "react";
 import { DialogClose, DialogContext } from "@/components/Dialog";
 import { cn } from "@/lib/cn";
+import { m } from "@/paraglide/messages.js";
 
 export function Panel({
   className,
@@ -48,7 +49,7 @@ export function PanelHeader({
       >
         {children}
       </h2>
-      <DialogClose aria-label="Close panel" className="shrink-0">
+      <DialogClose aria-label={m.panelClose()} className="shrink-0">
         <X strokeWidth={1.5} />
       </DialogClose>
     </header>

@@ -1,10 +1,11 @@
 import type { JobDetails } from "@formatarr/contract";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import prettyBytes from "pretty-bytes";
 import { type ComponentProps, Suspense } from "react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/Card";
 import { Skeleton } from "@/components/Skeleton";
+import { formatBytes } from "@/lib/format";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { JobCancelButton } from "./JobCancelButton";
 import { JobDetailsButton } from "./JobDetailsButton";
 import { JobFormats } from "./JobFormats";
@@ -28,7 +29,7 @@ function ActiveJobsContent() {
   );
 
   if (jobs.data.items.length === 0) {
-    return <CardBody className="text-muted">No jobs running</CardBody>;
+    return <CardBody className="text-muted">{m.jobsNoneRunning()}</CardBody>;
   }
 
   return (
@@ -46,14 +47,14 @@ function ActiveJob({ job }: { job: JobDetails }) {
       <div className="flex flex-row items-center justify-between gap-4">
         <JobDetailsButton job={job} />
         <span className="shrink-0 font-mono text-data text-muted">
-          {prettyBytes(job.file.size)}
+          {formatBytes(job.file.size)}
         </span>
       </div>
       <JobFormats job={job} />
       <JobProgress value={job.progress} />
       <div className="flex flex-row items-center justify-between gap-4">
         <span className="text-muted">{job.worker?.name}</span>
-        <JobCancelButton job={job}>Cancel</JobCancelButton>
+        <JobCancelButton job={job}>{m.commonCancel()}</JobCancelButton>
       </div>
     </li>
   );
@@ -82,7 +83,7 @@ function ActiveJobsCard({ children, ...props }: ComponentProps<typeof Card>) {
   return (
     <Card {...props}>
       <CardHeader variant="toolbar">
-        <CardTitle>Active jobs</CardTitle>
+        <CardTitle>{m.jobsActive()}</CardTitle>
       </CardHeader>
       {children}
     </Card>

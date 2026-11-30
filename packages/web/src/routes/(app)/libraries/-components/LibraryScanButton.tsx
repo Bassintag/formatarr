@@ -6,6 +6,7 @@ import { Button } from "@/components/Button";
 import { waitForScan } from "@/lib/scan";
 import { failure, toasts } from "@/lib/toast";
 import { client } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 export function LibraryScanButton({
   library,
@@ -23,9 +24,9 @@ export function LibraryScanButton({
   function start() {
     toasts
       .promise(scan.mutateAsync(), {
-        loading: `Scanning ${library.name}…`,
-        success: `${library.name} scanned`,
-        error: failure(`Could not scan ${library.name}`),
+        loading: m.libraryScanning({ name: library.name }),
+        success: m.libraryScanned({ name: library.name }),
+        error: failure(m.libraryScanError({ name: library.name })),
       })
       .catch(noop);
   }

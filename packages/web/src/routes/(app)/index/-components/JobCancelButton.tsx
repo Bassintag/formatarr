@@ -1,4 +1,5 @@
 import type { JobDetails } from "@formatarr/contract";
+import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
@@ -12,6 +13,7 @@ import {
 import { usePopover } from "@/hooks/usePopover";
 import { getFileName } from "@/lib/file";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { invalidateJobs } from "../-lib/job";
 
 export function JobCancelButton({
@@ -21,7 +23,7 @@ export function JobCancelButton({
   const popover = usePopover();
   const cancel = useMutation(
     q.jobs.update.mutationOptions({
-      meta: { errorMessage: "Could not cancel the job" },
+      meta: { errorMessage: m.jobCancelError() },
       onSuccess() {
         popover.hide();
       },
@@ -41,20 +43,26 @@ export function JobCancelButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Cancel this job?</DialogHeader>
+        <DialogHeader>{m.jobCancelTitle()}</DialogHeader>
         <DialogBody>
           <p>
-            Progress on{" "}
-            <span className="font-mono text-data wrap-anywhere">
-              {getFileName(job.file)}
-            </span>{" "}
-            will be lost. The original file is not changed.
+            <ParaglideMessage
+              message={m.jobCancelBody}
+              inputs={{ name: getFileName(job.file) }}
+              markup={{
+                file: ({ children }) => (
+                  <span className="font-mono text-data wrap-anywhere">
+                    {children}
+                  </span>
+                ),
+              }}
+            />
           </p>
         </DialogBody>
         <DialogFooter>
-          <DialogClose>Keep job</DialogClose>
+          <DialogClose>{m.jobKeep()}</DialogClose>
           <Button variant="solid" disabled={cancel.isPending} onClick={confirm}>
-            Cancel job
+            {m.jobCancel()}
           </Button>
         </DialogFooter>
       </Dialog>

@@ -1,5 +1,6 @@
 import { ListJobsInputSchema } from "@formatarr/contract";
 import { createFileRoute } from "@tanstack/react-router";
+import { m } from "@/paraglide/messages.js";
 import { JobCounters } from "./-components/JobCounters";
 import { JobPanel } from "./-components/JobPanel";
 import { JobSections } from "./-components/JobSections";
@@ -16,7 +17,7 @@ function RouteComponent() {
   return (
     <>
       <header>
-        <h1 className="font-display text-title">Queue</h1>
+        <h1 className="font-display text-title">{m.navQueue()}</h1>
       </header>
       <main className="flex flex-col gap-6">
         <JobCounters />

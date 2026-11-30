@@ -1,12 +1,13 @@
 import type { RuleType } from "@formatarr/contract";
+import { m } from "@/paraglide/messages.js";
 
 export const ruleNames: Record<RuleType, string> = {
-  container: "Container",
-  videoCodec: "Video codec",
-  maxResolution: "Max resolution",
-  maxBitrate: "Max bitrate",
-  audioCodec: "Audio codec",
-  subtitleLanguages: "Subtitle languages",
+  container: m.ruleContainer(),
+  videoCodec: m.ruleVideoCodec(),
+  maxResolution: m.ruleMaxResolution(),
+  maxBitrate: m.ruleMaxBitrate(),
+  audioCodec: m.ruleAudioCodec(),
+  subtitleLanguages: m.ruleSubtitleLanguages(),
 };
 
 export function formatCodec(codec: string) {

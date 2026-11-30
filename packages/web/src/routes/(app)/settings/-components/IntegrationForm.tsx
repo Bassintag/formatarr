@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/Select";
 import { useAppForm } from "@/lib/form";
+import { m } from "@/paraglide/messages.js";
 import {
   IntegrationEditSchema,
   type IntegrationFormValues,
@@ -47,7 +48,7 @@ export function IntegrationForm({
         <DialogBody>
           <form.AppField name="type">
             {(field) => (
-              <field.Root label="Type">
+              <field.Root label={m.integrationType()}>
                 <field.Select items={typeItems}>
                   <SelectTrigger>
                     <SelectValue />
@@ -65,21 +66,21 @@ export function IntegrationForm({
           </form.AppField>
           <form.AppField name="name">
             {(field) => (
-              <field.Root label="Name">
+              <field.Root label={m.commonName()}>
                 <field.Input placeholder="Radarr" />
               </field.Root>
             )}
           </form.AppField>
           <form.AppField name="baseUrl">
             {(field) => (
-              <field.Root label="Base URL">
+              <field.Root label={m.integrationBaseUrl()}>
                 <field.Input type="url" placeholder="http://radarr:7878" />
               </field.Root>
             )}
           </form.AppField>
           <form.AppField name="apiKey">
             {(field) => (
-              <field.Root label="API key">
+              <field.Root label={m.apiKey()}>
                 <field.Input
                   type="password"
                   autoComplete="off"
@@ -87,18 +88,18 @@ export function IntegrationForm({
                 />
                 {integration && (
                   <FieldDescription>
-                    Leave empty to keep the current key
+                    {m.integrationKeepKeyHint()}
                   </FieldDescription>
                 )}
               </field.Root>
             )}
           </form.AppField>
           <form.AppField name="enabled">
-            {(field) => <field.SwitchField label="Enabled" />}
+            {(field) => <field.SwitchField label={m.commonEnabled()} />}
           </form.AppField>
         </DialogBody>
         <DialogFooter>
-          <DialogClose>Cancel</DialogClose>
+          <DialogClose>{m.commonCancel()}</DialogClose>
           <form.SubmitButton>{submitLabel}</form.SubmitButton>
         </DialogFooter>
       </form.Root>

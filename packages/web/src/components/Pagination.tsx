@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { cn } from "@/lib/cn";
+import { m } from "@/paraglide/messages.js";
 
 export function Pagination({
   page,
@@ -25,10 +26,10 @@ export function Pagination({
       <p className="text-muted">{children}</p>
       <div className="flex flex-row gap-2">
         <Button disabled={page === 0} onClick={() => onPageChange(page - 1)}>
-          Previous
+          {m.commonPrevious()}
         </Button>
         <Button disabled={!hasNext} onClick={() => onPageChange(page + 1)}>
-          Next
+          {m.commonNext()}
         </Button>
       </div>
     </div>

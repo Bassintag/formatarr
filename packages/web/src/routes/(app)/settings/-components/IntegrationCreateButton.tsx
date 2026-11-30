@@ -5,13 +5,14 @@ import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { IntegrationForm } from "./IntegrationForm";
 
 export function IntegrationCreateButton(props: ComponentProps<typeof Button>) {
   const popover = usePopover();
   const create = useMutation(
     q.integrations.create.mutationOptions({
-      meta: { errorMessage: "Could not add the integration" },
+      meta: { errorMessage: m.integrationCreateError() },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({ queryKey: q.integrations.key() });
@@ -23,9 +24,9 @@ export function IntegrationCreateButton(props: ComponentProps<typeof Button>) {
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Add integration</DialogHeader>
+        <DialogHeader>{m.integrationAdd()}</DialogHeader>
         <IntegrationForm
-          submitLabel="Add integration"
+          submitLabel={m.integrationAdd()}
           onSubmit={(value) => create.mutateAsync(value)}
         />
       </Dialog>

@@ -5,13 +5,14 @@ import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { LibraryForm } from "./LibraryForm";
 
 export function LibraryCreateButton(props: ComponentProps<typeof Button>) {
   const popover = usePopover();
   const create = useMutation(
     q.libraries.create.mutationOptions({
-      meta: { errorMessage: "Could not create the library" },
+      meta: { errorMessage: m.libraryCreateError() },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({
@@ -25,9 +26,9 @@ export function LibraryCreateButton(props: ComponentProps<typeof Button>) {
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Add library</DialogHeader>
+        <DialogHeader>{m.libraryAdd()}</DialogHeader>
         <LibraryForm
-          submitLabel="Create library"
+          submitLabel={m.libraryCreate()}
           onSubmit={(value) => create.mutateAsync(value)}
         />
       </Dialog>

@@ -8,6 +8,7 @@ import {
 } from "@/components/Placeholder";
 import { Skeleton } from "@/components/Skeleton";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { LibraryCard } from "./LibraryCard";
 
 export function LibraryList() {
@@ -26,10 +27,9 @@ function LibraryListContent() {
   if (libraries.data.length === 0) {
     return (
       <Placeholder>
-        <PlaceholderTitle>No libraries yet</PlaceholderTitle>
+        <PlaceholderTitle>{m.librariesEmptyTitle()}</PlaceholderTitle>
         <PlaceholderDescription>
-          Add a folder of media files, then choose the rules its files must
-          match.
+          {m.librariesEmptyDescription()}
         </PlaceholderDescription>
       </Placeholder>
     );

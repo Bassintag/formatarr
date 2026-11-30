@@ -1,5 +1,6 @@
 import { ListFilesInputSchema } from "@formatarr/contract";
 import { createFileRoute } from "@tanstack/react-router";
+import { m } from "@/paraglide/messages.js";
 import { FileFilters } from "./-components/FileFilters";
 import { FileList } from "./-components/FileList";
 
@@ -12,7 +13,7 @@ function RouteComponent() {
   return (
     <>
       <header>
-        <h1 className="font-display text-title">Files</h1>
+        <h1 className="font-display text-title">{m.navFiles()}</h1>
       </header>
       <main className="flex flex-col gap-6">
         <FileFilters />

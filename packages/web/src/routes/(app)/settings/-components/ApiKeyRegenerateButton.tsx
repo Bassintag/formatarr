@@ -11,12 +11,13 @@ import {
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 export function ApiKeyRegenerateButton(props: ComponentProps<typeof Button>) {
   const popover = usePopover();
   const regenerate = useMutation(
     q.settings.regenerateApiKey.mutationOptions({
-      meta: { errorMessage: "Could not regenerate the API key" },
+      meta: { errorMessage: m.apiKeyRegenerateError() },
       onSuccess() {
         popover.hide();
         return queryClient.invalidateQueries({ queryKey: q.settings.key() });
@@ -28,18 +29,16 @@ export function ApiKeyRegenerateButton(props: ComponentProps<typeof Button>) {
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Regenerate API key?</DialogHeader>
-        <DialogBody>
-          The current key stops working. Update every tool that uses it.
-        </DialogBody>
+        <DialogHeader>{m.apiKeyRegenerateTitle()}</DialogHeader>
+        <DialogBody>{m.apiKeyRegenerateBody()}</DialogBody>
         <DialogFooter>
-          <DialogClose>Keep key</DialogClose>
+          <DialogClose>{m.apiKeyKeep()}</DialogClose>
           <Button
             variant="solid"
             disabled={regenerate.isPending}
             onClick={() => regenerate.mutate()}
           >
-            Regenerate key
+            {m.apiKeyRegenerateConfirm()}
           </Button>
         </DialogFooter>
       </Dialog>

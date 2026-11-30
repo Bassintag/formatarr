@@ -1,5 +1,6 @@
 import type { Worker } from "@formatarr/contract";
 import { formatDistanceToNow } from "date-fns";
+import { m } from "@/paraglide/messages.js";
 
 // TODO: confirm the image name once published (#39, #40)
 const WORKER_IMAGE = "ghcr.io/bassintag/formatarr-worker";
@@ -16,8 +17,10 @@ export function getWorkerCommand(token: string) {
 
 export function getWorkerActivity({ status, runningJobs, lastSeenAt }: Worker) {
   const count = runningJobs.length;
-  if (count > 0) return `${count} ${count === 1 ? "job" : "jobs"} running`;
+  if (count > 0) return m.workerJobsRunning({ count });
   if (status === "online") return undefined;
-  if (!lastSeenAt) return "never seen";
-  return `seen ${formatDistanceToNow(lastSeenAt, { addSuffix: true })}`;
+  if (!lastSeenAt) return m.workerNeverSeen();
+  return m.workerSeen({
+    distance: formatDistanceToNow(lastSeenAt, { addSuffix: true }),
+  });
 }

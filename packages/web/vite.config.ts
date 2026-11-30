@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -17,6 +18,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       tanstackRouter({ target: "react", autoCodeSplitting: true }),
       react(),
+      paraglideVitePlugin({ project: "./project.inlang" }),
       tailwindcss(),
       mode === "development" && checker({ overlay: false, typescript: true }),
     ],

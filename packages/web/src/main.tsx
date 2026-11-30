@@ -6,6 +6,7 @@ import { Toaster } from "@/components/Toast";
 import { routeTree } from "@/routeTree.gen";
 import { useAuthStore } from "./hooks/useAuthStore";
 import "./index.css";
+import "./lib/locale";
 import { queryClient } from "./lib/query";
 
 declare module "@tanstack/react-router" {

@@ -12,6 +12,7 @@ import {
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 
 export function WorkerDeleteButton({
   worker,
@@ -20,7 +21,7 @@ export function WorkerDeleteButton({
   const popover = usePopover();
   const remove = useMutation(
     q.workers.remove.mutationOptions({
-      meta: { errorMessage: `Could not delete ${worker.name}` },
+      meta: { errorMessage: m.commonCouldNotDelete({ name: worker.name }) },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({ queryKey: q.workers.key() });
@@ -32,18 +33,18 @@ export function WorkerDeleteButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Delete {worker.name}?</DialogHeader>
-        <DialogBody>
-          Its token stops working. Its past jobs are kept.
-        </DialogBody>
+        <DialogHeader>
+          {m.commonDeleteTitle({ name: worker.name })}
+        </DialogHeader>
+        <DialogBody>{m.workerDeleteBody()}</DialogBody>
         <DialogFooter>
-          <DialogClose>Keep worker</DialogClose>
+          <DialogClose>{m.workerKeep()}</DialogClose>
           <Button
             variant="solid"
             disabled={remove.isPending}
             onClick={() => remove.mutate({ id: worker.id })}
           >
-            Delete worker
+            {m.workerDelete()}
           </Button>
         </DialogFooter>
       </Dialog>

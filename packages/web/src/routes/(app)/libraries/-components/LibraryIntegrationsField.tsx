@@ -3,12 +3,13 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/Skeleton";
 import { useTypedAppFormContext } from "@/lib/form";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { libraryFormOptions } from "../-lib/libraryForm";
 
 export function LibraryIntegrationsField() {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="font-display text-heading">Integrations</h3>
+      <h3 className="font-display text-heading">{m.commonIntegrations()}</h3>
       <Suspense fallback={<LibraryIntegrationsFieldSkeleton />}>
         <LibraryIntegrationsFieldContent />
       </Suspense>

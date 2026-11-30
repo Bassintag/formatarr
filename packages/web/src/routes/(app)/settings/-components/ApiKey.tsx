@@ -7,6 +7,7 @@ import { Field, FieldLabel } from "@/components/Field";
 import { Input } from "@/components/Input";
 import { Skeleton } from "@/components/Skeleton";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { ApiKeyRegenerateButton } from "./ApiKeyRegenerateButton";
 
 const rowClassName = "flex flex-row flex-wrap items-end gap-2";
@@ -15,7 +16,7 @@ export function ApiKey() {
   return (
     <Card>
       <CardHeader variant="toolbar">
-        <CardTitle>API key</CardTitle>
+        <CardTitle>{m.apiKey()}</CardTitle>
       </CardHeader>
       <CardBody>
         <Suspense fallback={<ApiKeySkeleton />}>
@@ -34,19 +35,19 @@ function ApiKeyContent() {
     <div className={rowClassName}>
       <div className="flex grow basis-70 flex-row items-end gap-2">
         <Field className="min-w-0 grow">
-          <FieldLabel>Key</FieldLabel>
+          <FieldLabel>{m.apiKeyField()}</FieldLabel>
           <Input value={apiKey} readOnly />
         </Field>
         <CopyButton
           size="icon"
           value={apiKey}
-          message="API key copied"
-          aria-label="Copy API key"
+          message={m.apiKeyCopied()}
+          aria-label={m.apiKeyCopy()}
         >
           <Copy strokeWidth={1.5} />
         </CopyButton>
       </div>
-      <ApiKeyRegenerateButton>Regenerate</ApiKeyRegenerateButton>
+      <ApiKeyRegenerateButton>{m.apiKeyRegenerate()}</ApiKeyRegenerateButton>
     </div>
   );
 }

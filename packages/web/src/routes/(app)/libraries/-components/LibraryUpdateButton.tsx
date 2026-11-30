@@ -6,6 +6,7 @@ import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { LibraryForm } from "./LibraryForm";
 
 export function LibraryUpdateButton({
@@ -15,7 +16,7 @@ export function LibraryUpdateButton({
   const popover = usePopover();
   const update = useMutation(
     q.libraries.update.mutationOptions({
-      meta: { errorMessage: `Could not save ${library.name}` },
+      meta: { errorMessage: m.commonCouldNotSave({ name: library.name }) },
       onSuccess() {
         popover.hide();
         queryClient.invalidateQueries({
@@ -29,10 +30,10 @@ export function LibraryUpdateButton({
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Edit library</DialogHeader>
+        <DialogHeader>{m.libraryEdit()}</DialogHeader>
         <LibraryForm
           defaultValues={{ ...library, scanCron: library.scanCron ?? "" }}
-          submitLabel="Edit library"
+          submitLabel={m.libraryEdit()}
           onSubmit={(value) => update.mutateAsync({ id: library.id, ...value })}
         />
       </Dialog>

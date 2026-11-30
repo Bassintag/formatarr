@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/Button";
 import { Status } from "@/components/Status";
 import { toasts } from "@/lib/toast";
+import { m } from "@/paraglide/messages.js";
 
 const statuses = {
   loading: "processing",
@@ -56,7 +57,7 @@ function ToastList() {
           </Status>
           <BaseToast.Close
             render={<Button size="icon" />}
-            aria-label="Close notification"
+            aria-label={m.toastClose()}
           >
             <X strokeWidth={1.5} />
           </BaseToast.Close>

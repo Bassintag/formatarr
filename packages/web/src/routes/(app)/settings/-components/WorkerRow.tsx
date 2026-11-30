@@ -1,5 +1,6 @@
 import type { Worker } from "@formatarr/contract";
 import { Status } from "@/components/Status";
+import { m } from "@/paraglide/messages.js";
 import { getWorkerActivity } from "../-lib/worker";
 import { WorkerDeleteButton } from "./WorkerDeleteButton";
 import { WorkerEnabledSwitch } from "./WorkerEnabledSwitch";
@@ -16,16 +17,22 @@ export function WorkerRow({ worker }: { worker: Worker }) {
         <p className="font-semibold wrap-anywhere">{worker.name}</p>
         <div className="flex flex-row flex-wrap items-center gap-2">
           <Status status={online ? "done" : "pending"}>
-            {online ? "Online" : "Offline"}
+            {online ? m.statusOnline() : m.statusOffline()}
           </Status>
           {activity && <span className="text-muted">· {activity}</span>}
         </div>
       </div>
       <WorkerEnabledSwitch worker={worker} />
       <div className="flex flex-row flex-wrap gap-2">
-        <WorkerRenameButton worker={worker}>Rename</WorkerRenameButton>
-        <WorkerTokenButton worker={worker}>New token</WorkerTokenButton>
-        <WorkerDeleteButton worker={worker}>Delete</WorkerDeleteButton>
+        <WorkerRenameButton worker={worker}>
+          {m.workerRename()}
+        </WorkerRenameButton>
+        <WorkerTokenButton worker={worker}>
+          {m.workerNewToken()}
+        </WorkerTokenButton>
+        <WorkerDeleteButton worker={worker}>
+          {m.commonDelete()}
+        </WorkerDeleteButton>
       </div>
     </div>
   );

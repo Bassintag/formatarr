@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { Status } from "@/components/Status";
 import { formatNumber } from "@/lib/format";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { jobStatuses } from "../-lib/job";
 
 const COUNTERS: JobStatus[] = ["running", "queued", "succeeded", "failed"];
@@ -22,7 +23,7 @@ function JobCountersContent() {
   const queue = useSuspenseQuery(q.queue.get.queryOptions());
 
   return (
-    <JobCounterGrid aria-label="Job counters">
+    <JobCounterGrid aria-label={m.jobsCounters()}>
       {COUNTERS.map((status) => (
         <Card key={status}>
           <CardBody className="flex flex-col gap-2">

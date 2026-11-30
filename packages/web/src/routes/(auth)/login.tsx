@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { LoginForm } from "./-components/LoginForm";
 
 export const Route = createFileRoute("/(auth)/login")({
@@ -20,8 +21,8 @@ function RouteComponent() {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <h2 className="font-display text-heading">Sign in</h2>
-        <p className="text-muted">Use the account of this server.</p>
+        <h2 className="font-display text-heading">{m.authSignInTitle()}</h2>
+        <p className="text-muted">{m.authSignInDescription()}</p>
       </div>
       <LoginForm />
     </>

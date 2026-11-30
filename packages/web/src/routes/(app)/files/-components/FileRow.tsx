@@ -1,9 +1,10 @@
 import type { File } from "@formatarr/contract";
 import { cva } from "class-variance-authority";
-import prettyBytes from "pretty-bytes";
 import { Format, FormatValue } from "@/components/Format";
 import { Status } from "@/components/Status";
 import { getFileName } from "@/lib/file";
+import { formatBytes } from "@/lib/format";
+import { m } from "@/paraglide/messages.js";
 import { statusLabels } from "../-lib/file";
 import { FileDetailsButton } from "./FileDetailsButton";
 import { FileIgnoreSwitch } from "./FileIgnoreSwitch";
@@ -40,16 +41,16 @@ export function FileRow({
           ))}
       </div>
       <span className="col-start-1 font-mono text-data desktop:col-auto">
-        {prettyBytes(file.size)}
+        {formatBytes(file.size)}
       </span>
       <div className="col-start-1 desktop:col-auto">
         <Status status={file.status}>{statusLabels[file.status]}</Status>
-        {file.ignored && <p className="text-muted">Ignored</p>}
+        {file.ignored && <p className="text-muted">{m.filesIgnored()}</p>}
       </div>
       <div className="col-start-2 row-span-2 row-start-3 flex h-11 items-center desktop:col-auto desktop:row-auto">
         <FileIgnoreSwitch
           file={file}
-          aria-label={`Ignore ${getFileName(file)}`}
+          aria-label={m.filesIgnoreNamed({ name: getFileName(file) })}
         />
       </div>
     </li>

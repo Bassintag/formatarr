@@ -5,6 +5,7 @@ import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
+import { m } from "@/paraglide/messages.js";
 import { WorkerForm } from "./WorkerForm";
 import { WorkerTokenDialog } from "./WorkerTokenDialog";
 
@@ -13,7 +14,7 @@ export function WorkerCreateButton(props: ComponentProps<typeof Button>) {
   const tokenPopover = usePopover();
   const create = useMutation(
     q.workers.create.mutationOptions({
-      meta: { errorMessage: "Could not add the worker" },
+      meta: { errorMessage: m.workerCreateError() },
       onSuccess() {
         popover.hide();
         tokenPopover.show();
@@ -26,9 +27,9 @@ export function WorkerCreateButton(props: ComponentProps<typeof Button>) {
     <>
       <Button popoverTarget={popover.id} {...props} />
       <Dialog id={popover.id}>
-        <DialogHeader>Add worker</DialogHeader>
+        <DialogHeader>{m.workerAdd()}</DialogHeader>
         <WorkerForm
-          submitLabel="Add worker"
+          submitLabel={m.workerAdd()}
           onSubmit={(value) => create.mutateAsync(value)}
         />
       </Dialog>
