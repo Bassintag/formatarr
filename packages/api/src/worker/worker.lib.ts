@@ -39,9 +39,7 @@ export function findWorker(
   id: WorkerId,
 ) {
   const worker = orThrow(
-    context.db.query.workers
-      .findFirst({ ...workerOptions, where: { id } })
-      .sync(),
+    context.db.query.workers.findFirst({ ...workerOptions, where: { id } }),
   );
   return withStatus(context, worker);
 }

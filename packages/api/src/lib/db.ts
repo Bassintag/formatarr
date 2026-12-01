@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import type { Page, Pagination } from "@formatarr/contract";
 import { ORPCError } from "@orpc/server";
-import { and, type SQL, sql } from "drizzle-orm";
+import { and, count, type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { relations } from "@/db/relations";
 
@@ -31,20 +31,30 @@ export type QueryOptions<
   TableT extends keyof ReturnType<typeof createDb>["query"],
 > = Parameters<ReturnType<typeof createDb>["query"][TableT]["findMany"]>[0];
 
-export function toPage<T>(items: T[], totals: { total: number }[]) {
-  const { total } = firstOrThrow(totals);
-  return { items, total } satisfies Page<T>;
+export type Where<TableT extends keyof ReturnType<typeof createDb>["query"]> =
+  NonNullable<QueryOptions<TableT>>["where"];
+
+export const totalOptions = { columns: {}, extras: { total: count() } };
+
+export function toPage<T>(
+  items: { sync(): T[] },
+  totals: { sync(): { total: number } | undefined },
+) {
+  const { total } = orThrow(totals);
+  return { items: items.sync(), total } satisfies Page<T>;
 }
 
-export function orThrow<T>(result: T | null | undefined) {
-  if (result == null) throw new ORPCError("NOT_FOUND");
-  return result;
+export function valueOrThrow<T>(value: T | null | undefined) {
+  if (value == null) throw new ORPCError("NOT_FOUND");
+  return value;
 }
 
-export function firstOrThrow<T>(rows: T[]) {
-  const [result] = rows;
-  if (result == null) throw new ORPCError("NOT_FOUND");
-  return result;
+export function orThrow<T>(query: { sync(): T | null | undefined }) {
+  return valueOrThrow(query.sync());
+}
+
+export function firstOrThrow<T>(query: { all(): T[] }) {
+  return valueOrThrow(query.all()[0]);
 }
 
 export function hasChanges(changes: Record<string, unknown>) {

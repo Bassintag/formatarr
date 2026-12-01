@@ -58,7 +58,7 @@ export async function scanLibrary(
 ): Promise<ScanResult> {
   const { db } = context;
   const library = orThrow(
-    db.query.libraries.findFirst({ where: { id: libraryId } }).sync(),
+    db.query.libraries.findFirst({ where: { id: libraryId } }),
   );
   await assertDirectory(library.path);
   const onDisk = await walkMedia(library.path);

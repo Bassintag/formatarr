@@ -28,3 +28,7 @@ export const jobDetailsOptions = {
     worker: { columns: { name: true } },
   },
 } satisfies QueryOptions<"jobs">;
+
+export const jobLogOptions = {
+  columns: { message: true, createdAt: true },
+} satisfies QueryOptions<"jobLogs">;

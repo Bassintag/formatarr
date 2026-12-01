@@ -27,7 +27,7 @@ export async function processTask(
   await mkdir(dir, { recursive: true });
   try {
     logger.info("Downloading source");
-    const source = await client.jobs.source({ id: job.id }, { signal });
+    const source = await client.jobs.getSource({ id: job.id }, { signal });
     await writeFile(sourcePath, source, { signal });
     if (Bun.file(sourcePath).size !== size) {
       throw new Error("downloaded size does not match the source");
@@ -36,7 +36,7 @@ export async function processTask(
     const output = Bun.file(outputPath);
     logger.info("Uploading result");
     await logger.flush();
-    return await client.jobs.result(
+    return await client.jobs.setResult(
       {
         params: { id: job.id },
         query: { size: output.size },

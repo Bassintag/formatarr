@@ -16,16 +16,16 @@ import {
 } from "@/worker/worker.lib";
 import { workerOptions } from "@/worker/worker.options";
 
-const userWorkers = orpc.workers.use(userAuth);
+const userBase = orpc.workers.use(userAuth);
 
-const list = userWorkers.list.handler(({ context }) => {
+const list = userBase.list.handler(({ context }) => {
   return context.db.query.workers
     .findMany({ ...workerOptions, orderBy: { id: "asc" } })
     .sync()
     .map((worker) => withStatus(context, worker));
 });
 
-const create = userWorkers.create.handler(({ context, input }) => {
+const create = userBase.create.handler(({ context, input }) => {
   const token = generateWorkerToken();
   const created = firstOrThrow(
     context.db
@@ -34,17 +34,16 @@ const create = userWorkers.create.handler(({ context, input }) => {
         name: input.name,
         tokenHash: hashWorkerToken(token),
       })
-      .returning({ id: workers.id })
-      .all(),
+      .returning({ id: workers.id }),
   );
   return { ...findWorker(context, created.id), token };
 });
 
-const get = userWorkers.get.handler(({ context, input }) => {
+const get = userBase.get.handler(({ context, input }) => {
   return findWorker(context, input.id);
 });
 
-const update = userWorkers.update.handler(async ({ context, input }) => {
+const update = userBase.update.handler(async ({ context, input }) => {
   const { id, ...changes } = input;
   if (hasChanges(changes)) {
     firstOrThrow(
@@ -52,15 +51,14 @@ const update = userWorkers.update.handler(async ({ context, input }) => {
         .update(workers)
         .set(changes)
         .where(eq(workers.id, id))
-        .returning({ id: workers.id })
-        .all(),
+        .returning({ id: workers.id }),
     );
     if (changes.enabled === false) await context.workers.close(id);
   }
   return findWorker(context, id);
 });
 
-const remove = userWorkers.remove.handler(async ({ context, input }) => {
+const remove = userBase.remove.handler(async ({ context, input }) => {
   const { maxRetries } = (await context.settings.read()).jobs;
   const interrupted = context.db.transaction((tx) => {
     const interrupted = interruptJobs(tx, {
@@ -72,8 +70,7 @@ const remove = userWorkers.remove.handler(async ({ context, input }) => {
       tx
         .delete(workers)
         .where(eq(workers.id, input.id))
-        .returning({ id: workers.id })
-        .all(),
+        .returning({ id: workers.id }),
     );
     return interrupted;
   });
@@ -82,7 +79,7 @@ const remove = userWorkers.remove.handler(async ({ context, input }) => {
   if (interrupted.length > 0) await dispatchTasks(context);
 });
 
-const regenerateToken = userWorkers.regenerateToken.handler(
+const regenerateToken = userBase.regenerateToken.handler(
   async ({ context, input }) => {
     const token = generateWorkerToken();
     firstOrThrow(
@@ -90,8 +87,7 @@ const regenerateToken = userWorkers.regenerateToken.handler(
         .update(workers)
         .set({ tokenHash: hashWorkerToken(token) })
         .where(eq(workers.id, input.id))
-        .returning({ id: workers.id })
-        .all(),
+        .returning({ id: workers.id }),
     );
     await context.workers.close(input.id);
     return { token };

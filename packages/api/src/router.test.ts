@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import { getAuthMeta } from "@formatarr/contract";
 import { type AnyMiddleware, type AnyProcedure, Procedure } from "@orpc/server";
-import { userAuth, userOrWorkerAuth, workerAuth } from "@/auth/auth.middleware";
+import { actorAuth, userAuth, workerAuth } from "@/auth/auth.middleware";
 import { router } from "@/router";
 
-const expected: Record<"user" | "worker" | "userOrWorker", AnyMiddleware> = {
+const expected: Record<"user" | "worker" | "actor", AnyMiddleware> = {
   user: userAuth,
   worker: workerAuth,
-  userOrWorker: userOrWorkerAuth,
+  actor: actorAuth,
 };
 const authMiddlewares = Object.values(expected);
 

@@ -2,16 +2,14 @@ import { userAuth } from "@/auth/auth.middleware";
 import { orThrow } from "@/lib/db";
 import { orpc } from "@/lib/orpc";
 
-const userScans = orpc.scans.use(userAuth);
+const userBase = orpc.scans.use(userAuth);
 
-const create = userScans.create.handler(({ context, input }) => {
+const create = userBase.create.handler(({ context, input }) => {
   orThrow(
-    context.db.query.libraries
-      .findFirst({
-        columns: { id: true },
-        where: { id: input.libraryId },
-      })
-      .sync(),
+    context.db.query.libraries.findFirst({
+      columns: { id: true },
+      where: { id: input.libraryId },
+    }),
   );
   void context.schedulers.scan.scan(input.libraryId);
 });

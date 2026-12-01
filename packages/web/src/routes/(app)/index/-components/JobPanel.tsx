@@ -46,7 +46,7 @@ function JobPanelContent({ id }: { id: JobId }) {
     useSuspenseQueries({
       queries: [
         q.jobs.get.queryOptions({ input: { id } }),
-        q.jobs.logs.queryOptions({ input: { id } }),
+        q.jobs.listLogs.queryOptions({ input: { id } }),
         q.settings.get.queryOptions(),
       ],
     });

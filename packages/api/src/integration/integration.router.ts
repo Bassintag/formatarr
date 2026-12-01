@@ -16,18 +16,16 @@ const list = userIntegrations.list.handler(({ context }) => {
 
 const create = userIntegrations.create.handler(({ context, input }) => {
   return firstOrThrow(
-    context.db.insert(integrations).values(input).returning().all(),
+    context.db.insert(integrations).values(input).returning(),
   );
 });
 
 const get = userIntegrations.get.handler(({ context, input }) => {
   return orThrow(
-    context.db.query.integrations
-      .findFirst({
-        ...integrationOptions,
-        where: { id: input.id },
-      })
-      .sync(),
+    context.db.query.integrations.findFirst({
+      ...integrationOptions,
+      where: { id: input.id },
+    }),
   );
 });
 
@@ -39,17 +37,14 @@ const update = userIntegrations.update.handler(({ context, input }) => {
         .update(integrations)
         .set(changes)
         .where(eq(integrations.id, id))
-        .returning({ id: integrations.id })
-        .all(),
+        .returning({ id: integrations.id }),
     );
   }
   return orThrow(
-    context.db.query.integrations
-      .findFirst({
-        ...integrationOptions,
-        where: { id },
-      })
-      .sync(),
+    context.db.query.integrations.findFirst({
+      ...integrationOptions,
+      where: { id },
+    }),
   );
 });
 
@@ -58,20 +53,17 @@ const remove = userIntegrations.remove.handler(({ context, input }) => {
     context.db
       .delete(integrations)
       .where(eq(integrations.id, input.id))
-      .returning({ id: integrations.id })
-      .all(),
+      .returning({ id: integrations.id }),
   );
 });
 
 const test = userIntegrations.test.handler(({ context, input }) => {
   return testConnection(
     orThrow(
-      context.db.query.integrations
-        .findFirst({
-          ...integrationOptions,
-          where: { id: input.id },
-        })
-        .sync(),
+      context.db.query.integrations.findFirst({
+        ...integrationOptions,
+        where: { id: input.id },
+      }),
     ),
   );
 });

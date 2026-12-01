@@ -63,6 +63,33 @@ describe("files", () => {
     expect(page.items.map((f) => f.path)).toEqual(["/c"]);
   });
 
+  test("list reports the filtered total", async () => {
+    const { call, seedLibrary, seedFile } = setup();
+    const library = seedLibrary("one");
+    seedFile(library, "/a", "done");
+    seedFile(library, "/b", "done");
+    seedFile(library, "/c", "pending");
+
+    const page = await call.files.list({
+      page: 0,
+      pageSize: 1,
+      status: "done",
+    });
+
+    expect(page.total).toBe(2);
+    expect(page.items.map((f) => f.path)).toEqual(["/a"]);
+  });
+
+  test("list past the last page is empty but keeps the total", async () => {
+    const { call, seedLibrary, seedFile } = setup();
+    const library = seedLibrary("one");
+    seedFile(library, "/a");
+
+    const page = await call.files.list({ page: 1, pageSize: 1 });
+
+    expect(page).toEqual({ items: [], total: 1 });
+  });
+
   test("get returns the file", async () => {
     const { call, seedLibrary, seedFile } = setup();
     const library = seedLibrary("one");

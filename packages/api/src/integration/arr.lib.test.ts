@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { rescanIntegrations } from "@/integration/arr.lib";
-import { listJobLogs } from "@/log/log.lib";
+import { jobLogOptions } from "@/job/job.options";
 import { createTestContext } from "@/testing/harness";
 import {
   seedFile,
@@ -17,7 +17,15 @@ function setup() {
   const library = seedLibrary(db, { path: "/media" });
   const file = seedFile(db, library.id, { path });
   const job = seedJob(db, file.id);
-  const logs = () => listJobLogs(db, job.id).map((log) => log.message);
+  const logs = () =>
+    db.query.jobLogs
+      .findMany({
+        ...jobLogOptions,
+        where: { jobId: job.id },
+        orderBy: { id: "asc" },
+      })
+      .sync()
+      .map((log) => log.message);
   return { context, db, library, file, job, logs };
 }
 

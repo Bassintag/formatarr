@@ -8,10 +8,9 @@ import type {
 } from "@formatarr/contract";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import type { Context } from "@/context";
-import { files, jobs, workers } from "@/db/schema";
+import { files, jobLogs, jobs, workers } from "@/db/schema";
 import { getJob, JOB_CHUNK_SIZE } from "@/job/job.lib";
 import { firstOrThrow, type Tx } from "@/lib/db";
-import { appendJobLog } from "@/log/log.lib";
 import { touchWorker } from "@/worker/worker.lib";
 import { MAX_RUNNING_JOBS } from "@/worker/worker.options";
 
@@ -86,11 +85,12 @@ export function claimTask(db: Context["db"], workerId: WorkerId) {
       .set({ status: "running", workerId, attempts, startedAt: new Date() })
       .where(eq(jobs.id, next.id))
       .run();
-    appendJobLog(
-      tx,
-      next.id,
-      `Attempt ${attempts} started on worker ${worker.name}`,
-    );
+    tx.insert(jobLogs)
+      .values({
+        jobId: next.id,
+        message: `Attempt ${attempts} started on worker ${worker.name}`,
+      })
+      .run();
     tx.update(files)
       .set({ status: "processing" })
       .where(eq(files.id, next.fileId))
@@ -130,11 +130,10 @@ export function applyJobChanges(
           eq(jobs.status, "running"),
         ),
       )
-      .returning({ fileId: jobs.fileId })
-      .all(),
+      .returning({ fileId: jobs.fileId }),
   );
   if (!status) return;
-  appendJobLog(tx, id, "Succeeded");
+  tx.insert(jobLogs).values({ jobId: id, message: "Succeeded" }).run();
   tx.update(files)
     .set({ status: "done" })
     .where(and(eq(files.id, job.fileId), eq(files.status, "processing")))
@@ -211,7 +210,7 @@ export function interruptJobs(
       .set({ status })
       .where(and(eq(files.id, job.fileId), eq(files.status, "processing")))
       .run();
-    appendJobLog(tx, job.id, reason);
+    tx.insert(jobLogs).values({ jobId: job.id, message: reason }).run();
     return { id: job.id, status };
   });
 }
