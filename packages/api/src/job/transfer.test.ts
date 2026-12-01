@@ -139,7 +139,7 @@ describe("jobs.source", () => {
   test("streams the source file", async () => {
     const { owner, job } = await setup();
 
-    const stream = await owner.call.jobs.source({ id: job.id });
+    const stream = await owner.call.jobs.getSource({ id: job.id });
 
     expect(await bytes(stream)).toEqual(source);
   });
@@ -148,7 +148,7 @@ describe("jobs.source", () => {
     const { owner, job, path } = await setup();
     await rm(path);
 
-    expect(owner.call.jobs.source({ id: job.id })).rejects.toMatchObject({
+    expect(owner.call.jobs.getSource({ id: job.id })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
   });
@@ -157,7 +157,7 @@ describe("jobs.source", () => {
     const { asWorker, job } = await setup();
 
     expect(
-      asWorker("other").call.jobs.source({ id: job.id }),
+      asWorker("other").call.jobs.getSource({ id: job.id }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
@@ -167,7 +167,7 @@ describe("jobs.result", () => {
     const { call, owner, job, file, path } = await setup();
     await chmod(path, 0o640);
 
-    const updated = await owner.call.jobs.result(upload(job.id));
+    const updated = await owner.call.jobs.setResult(upload(job.id));
 
     expect(updated).toMatchObject({
       status: "succeeded",
@@ -194,12 +194,12 @@ describe("jobs.result", () => {
       throw new Error("unreachable");
     }) as unknown as typeof fetch);
 
-    const updated = await owner.call.jobs.result(upload(job.id));
+    const updated = await owner.call.jobs.setResult(upload(job.id));
     await failed.promise;
     await new Promise(setImmediate);
 
     expect(updated.status).toBe("succeeded");
-    const logs = await call.jobs.logs({ id: job.id });
+    const logs = await call.jobs.listLogs({ id: job.id });
     expect(JSON.stringify(logs)).toContain("Rescan failed on arr: unreachable");
   });
 
@@ -209,7 +209,7 @@ describe("jobs.result", () => {
       container: "avi",
     });
 
-    await owner.call.jobs.result(upload(job.id));
+    await owner.call.jobs.setResult(upload(job.id));
 
     const target = join(root, "movie.mkv");
     expect(await readdir(root)).toEqual(["movie.mkv"]);
@@ -227,7 +227,7 @@ describe("jobs.result", () => {
     });
     spyOn(fs, "linkSync").mockImplementation(failing("EPERM"));
 
-    await owner.call.jobs.result(upload(job.id));
+    await owner.call.jobs.setResult(upload(job.id));
 
     expect(await readdir(root)).toEqual(["movie.mkv"]);
   });
@@ -244,7 +244,7 @@ describe("jobs.result", () => {
     }
 
     await expect(
-      state.owner.call.jobs.result(upload(state.job.id)),
+      state.owner.call.jobs.setResult(upload(state.job.id)),
     ).rejects.toMatchObject({ code: "CONFLICT" });
 
     expect(await Bun.file(target).text()).toBe("other");
@@ -257,7 +257,7 @@ describe("jobs.result", () => {
     seedFile(state.db, state.library.id, { path: target });
 
     await expect(
-      state.owner.call.jobs.result(upload(state.job.id)),
+      state.owner.call.jobs.setResult(upload(state.job.id)),
     ).rejects.toMatchObject({ code: "CONFLICT" });
 
     expect(await Bun.file(target).exists()).toBe(false);
@@ -277,7 +277,7 @@ describe("jobs.result", () => {
     const state = await setup({ probe });
 
     await expect(
-      state.owner.call.jobs.result(upload(state.job.id)),
+      state.owner.call.jobs.setResult(upload(state.job.id)),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
 
     await expectUntouched(state);
@@ -288,7 +288,7 @@ describe("jobs.result", () => {
     const body = during(() => Bun.write(path, "changed"));
 
     await expect(
-      owner.call.jobs.result({ ...upload(job.id), body }),
+      owner.call.jobs.setResult({ ...upload(job.id), body }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
 
     expect(await Bun.file(path).text()).toBe("changed");
@@ -301,7 +301,7 @@ describe("jobs.result", () => {
     const body = during(() => rm(path));
 
     await expect(
-      owner.call.jobs.result({ ...upload(job.id), body }),
+      owner.call.jobs.setResult({ ...upload(job.id), body }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
 
     expect(await readdir(root)).toEqual([]);
@@ -325,7 +325,7 @@ describe("jobs.result", () => {
     });
 
     await expect(
-      owner.call.jobs.result({ ...upload(job.id), body }),
+      owner.call.jobs.setResult({ ...upload(job.id), body }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
 
     await expectUntouched(state);
@@ -336,7 +336,7 @@ describe("jobs.result", () => {
     spyOn(fs, "renameSync").mockImplementation(failing("EIO"));
 
     await expect(
-      state.owner.call.jobs.result(upload(state.job.id)),
+      state.owner.call.jobs.setResult(upload(state.job.id)),
     ).rejects.toThrow();
 
     await expectUntouched(state);
@@ -350,7 +350,7 @@ describe("jobs.result", () => {
       name,
       container,
     });
-    await owner.call.jobs.result(upload(job.id));
+    await owner.call.jobs.setResult(upload(job.id));
 
     expect(await scanLibrary(context, library.id)).toEqual({
       created: 0,
@@ -369,7 +369,7 @@ describe("jobs.result", () => {
     const next = seedJob(db, file.id);
     const messages = context.workers.connect(owner.worker.id);
 
-    await owner.call.jobs.result(upload(job.id));
+    await owner.call.jobs.setResult(upload(job.id));
 
     expect((await messages?.next())?.value).toMatchObject({
       task: { job: { id: next.id } },
@@ -380,7 +380,7 @@ describe("jobs.result", () => {
     const { call, owner, job } = await setup();
 
     await expect(
-      owner.call.jobs.result(upload(job.id, output, output.length + 1)),
+      owner.call.jobs.setResult(upload(job.id, output, output.length + 1)),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
 
     expect(await partials()).toEqual([]);
@@ -391,7 +391,7 @@ describe("jobs.result", () => {
     const { asWorker, job } = await setup();
 
     await expect(
-      asWorker("other").call.jobs.result(upload(job.id)),
+      asWorker("other").call.jobs.setResult(upload(job.id)),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
 
     expect(await partials()).toEqual([]);
@@ -405,7 +405,9 @@ describe("jobs.result", () => {
       status: "failed",
     });
 
-    await expect(owner.call.jobs.result(upload(job.id))).rejects.toMatchObject({
+    await expect(
+      owner.call.jobs.setResult(upload(job.id)),
+    ).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
 
@@ -417,7 +419,7 @@ describe("jobs.result", () => {
     const body = during(() => call.jobs.remove({ id: job.id }));
 
     await expect(
-      owner.call.jobs.result({ ...upload(job.id), body }),
+      owner.call.jobs.setResult({ ...upload(job.id), body }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
 
     expect(await partials()).toEqual([]);
@@ -461,9 +463,9 @@ describe("transfers over HTTP", () => {
   test("downloads the source and uploads a result above the body limit", async () => {
     const { client, job, path } = await serve();
 
-    const downloaded = await client.jobs.source({ id: job.id });
+    const downloaded = await client.jobs.getSource({ id: job.id });
     expect(await bytes(downloaded)).toEqual(source);
-    const updated = await client.jobs.result(upload(job.id));
+    const updated = await client.jobs.setResult(upload(job.id));
 
     expect(updated.status).toBe("succeeded");
     expect(await Bun.file(path).bytes()).toEqual(output);

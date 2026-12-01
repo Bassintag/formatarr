@@ -57,7 +57,7 @@ function setup() {
   const result = mock(async () => {});
   const createLog = mock(async (_: JobLogCreate) => {});
   const client = {
-    jobs: { update, source, result, createLog },
+    jobs: { update, getSource: source, setResult: result, createLog },
   } as unknown as ApiClient;
   const transcoding = Promise.withResolvers<void>();
   const transcode = mock<Transcode>(async ({ outputPath }, { signal }) => {
@@ -164,7 +164,7 @@ describe("runJob", () => {
 
     await runJob({ client, workDir, transcode }, task, connection.signal);
 
-    expect(client.jobs.source).not.toHaveBeenCalled();
+    expect(client.jobs.getSource).not.toHaveBeenCalled();
   });
 
   test("reports a failure with the last progress", async () => {

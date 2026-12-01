@@ -15,11 +15,11 @@ test("health, setup and auth entry points are public", () => {
 });
 
 test("job updates accept a user or a worker", () => {
-  expect(getAuthMeta(contract.jobs.update)?.kind).toBe("userOrWorker");
+  expect(getAuthMeta(contract.jobs.update)?.kind).toBe("actor");
 });
 
 test("worker routes authenticate with a worker token", () => {
   expect(getAuthMeta(contract.tasks.stream)?.kind).toBe("worker");
-  expect(getAuthMeta(contract.jobs.source)?.kind).toBe("worker");
-  expect(getAuthMeta(contract.jobs.result)?.kind).toBe("worker");
+  expect(getAuthMeta(contract.jobs.getSource)?.kind).toBe("worker");
+  expect(getAuthMeta(contract.jobs.setResult)?.kind).toBe("worker");
 });

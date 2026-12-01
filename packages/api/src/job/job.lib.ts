@@ -11,10 +11,15 @@ import type {
 import { ORPCError } from "@orpc/server";
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Context } from "@/context";
-import { files, jobRules, jobs, rules as rulesTable } from "@/db/schema";
+import {
+  files,
+  jobLogs,
+  jobRules,
+  jobs,
+  rules as rulesTable,
+} from "@/db/schema";
 import { jobDetailsOptions, jobOptions } from "@/job/job.options";
 import { firstOrThrow, orThrow, type Tx } from "@/lib/db";
-import { appendJobLog } from "@/log/log.lib";
 import { probeFiles } from "@/probe/probe.lib";
 import { findUnmetRules } from "@/rules/rule.lib";
 import { announceJob, dispatchTasks, publishJobStatus } from "@/task/task.lib";
@@ -23,13 +28,13 @@ export const JOB_CHUNK_SIZE = 500;
 
 export function getJob(db: Context["db"] | Tx, id: JobId) {
   return orThrow(
-    db.query.jobs.findFirst({ ...jobOptions, where: { id } }).sync(),
+    db.query.jobs.findFirst({ ...jobOptions, where: { id } }),
   ) as Job;
 }
 
 export function getJobDetails(db: Context["db"], id: JobId) {
   return orThrow(
-    db.query.jobs.findFirst({ ...jobDetailsOptions, where: { id } }).sync(),
+    db.query.jobs.findFirst({ ...jobDetailsOptions, where: { id } }),
   ) as JobDetails;
 }
 
@@ -57,11 +62,10 @@ export async function cancelJob(
         .where(
           and(eq(jobs.id, id), inArray(jobs.status, ["queued", "running"])),
         )
-        .returning({ fileId: jobs.fileId })
-        .all(),
+        .returning({ fileId: jobs.fileId }),
     );
     releaseFile(tx, job.fileId);
-    appendJobLog(tx, id, "Cancelled");
+    tx.insert(jobLogs).values({ jobId: id, message: "Cancelled" }).run();
   });
   await announceJob(context, id, "cancelled");
   return getJob(context.db, id);
@@ -76,8 +80,7 @@ export async function removeJob(
       tx
         .delete(jobs)
         .where(eq(jobs.id, id))
-        .returning({ fileId: jobs.fileId, status: jobs.status })
-        .all(),
+        .returning({ fileId: jobs.fileId, status: jobs.status }),
     );
     if (job.status === "queued" || job.status === "running") {
       releaseFile(tx, job.fileId);
@@ -183,18 +186,16 @@ export async function createJob(
   const { db } = context;
   const file = db.transaction((tx) => {
     const file = orThrow(
-      tx.query.files
-        .findFirst({
-          columns: { mediaInfo: true },
-          with: {
-            jobs: {
-              columns: { id: true },
-              where: { status: { in: ["queued", "running"] } },
-            },
+      tx.query.files.findFirst({
+        columns: { mediaInfo: true },
+        with: {
+          jobs: {
+            columns: { id: true },
+            where: { status: { in: ["queued", "running"] } },
           },
-          where: { id: fileId },
-        })
-        .sync(),
+        },
+        where: { id: fileId },
+      }),
     );
     if (file.jobs.length > 0) {
       throw new ORPCError("CONFLICT", {

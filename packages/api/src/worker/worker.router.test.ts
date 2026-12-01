@@ -129,8 +129,7 @@ describe("running jobs", () => {
       db
         .insert(jobs)
         .values({ ...base, status: "running" })
-        .returning()
-        .all(),
+        .returning(),
     );
 
     const fetched = await call.workers.get({ id: worker.id });

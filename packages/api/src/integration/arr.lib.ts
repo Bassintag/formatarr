@@ -3,9 +3,8 @@ import { ORPCError } from "@orpc/server";
 import { trimEnd } from "es-toolkit";
 import { z } from "zod";
 import type { Context } from "@/context";
-import type { integrations } from "@/db/schema";
+import { type integrations, jobLogs } from "@/db/schema";
 import { integrationOptions } from "@/integration/integration.options";
-import { appendJobLog } from "@/log/log.lib";
 
 type Connection = Pick<
   typeof integrations.$inferSelect,
@@ -79,7 +78,9 @@ export async function rescanIntegrations(
         const { id, name } = integration;
         logger.warn({ err: error, jobId, integrationId: id }, "rescan failed");
         const reason = error instanceof Error ? error.message : String(error);
-        appendJobLog(db, jobId, `Rescan failed on ${name}: ${reason}`);
+        db.insert(jobLogs)
+          .values({ jobId, message: `Rescan failed on ${name}: ${reason}` })
+          .run();
       }
     }),
   );

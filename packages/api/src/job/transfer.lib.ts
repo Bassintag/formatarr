@@ -15,7 +15,7 @@ import {
   probeResult,
   targetPath,
 } from "@/job/replace.lib";
-import { orThrow, type Tx } from "@/lib/db";
+import { orThrow, type Tx, valueOrThrow } from "@/lib/db";
 import { announceJob, applyJobChanges } from "@/task/task.lib";
 
 type TransferContext = Pick<
@@ -33,36 +33,23 @@ type Result = {
 
 function runningJob(db: Context["db"] | Tx, workerId: WorkerId, id: JobId) {
   const job = orThrow(
-    db.query.jobs
-      .findFirst({
-        columns: { startedAt: true },
-        with: {
-          file: {
-            columns: {
-              id: true,
-              libraryId: true,
-              path: true,
-              size: true,
-              mediaInfo: true,
-            },
+    db.query.jobs.findFirst({
+      columns: { startedAt: true },
+      with: {
+        file: {
+          columns: {
+            id: true,
+            libraryId: true,
+            path: true,
+            size: true,
+            mediaInfo: true,
           },
         },
-        where: { id, workerId, status: "running" },
-      })
-      .sync(),
+      },
+      where: { id, workerId, status: "running" },
+    }),
   );
-  return { startedAt: job.startedAt, file: orThrow(job.file) };
-}
-
-export async function openSource(
-  context: Pick<Context, "db">,
-  workerId: WorkerId,
-  id: JobId,
-) {
-  const { file } = runningJob(context.db, workerId, id);
-  const source = Bun.file(file.path);
-  if (!(await source.exists())) throw new ORPCError("NOT_FOUND");
-  return source.stream();
+  return { startedAt: job.startedAt, file: valueOrThrow(job.file) };
 }
 
 function replaceSource(
@@ -81,7 +68,7 @@ function replaceSource(
     }
     const target = targetPath(
       file.path,
-      orThrow(file.mediaInfo).container,
+      valueOrThrow(file.mediaInfo).container,
       mediaInfo.container,
     );
     const occupant =

@@ -8,7 +8,7 @@ import {
 import { FileSchema } from "./file.contract";
 import { FileIdSchema, JobIdSchema, WorkerIdSchema } from "./ids";
 import { LibrarySchema } from "./library.contract";
-import { orpc, userOrWorkerMeta, workerMeta } from "./orpc";
+import { actorMeta, orpc, workerMeta } from "./orpc";
 import { RuleSchema } from "./rule.contract";
 import { WorkerSchema } from "./worker.contract";
 
@@ -96,21 +96,25 @@ export const jobsContract = orpc
       .route({ method: "GET", path: "/{id}" })
       .input(IdParamsSchema(JobIdSchema))
       .output(JobDetailsSchema),
-    logs: orpc
+    update: orpc
+      .meta(actorMeta)
+      .route({ method: "PATCH", path: "/{id}" })
+      .input(JobUpdateSchema)
+      .output(JobSchema),
+    remove: orpc
+      .route({ method: "DELETE", path: "/{id}" })
+      .input(IdParamsSchema(JobIdSchema))
+      .output(VoidSchema),
+    listLogs: orpc
       .route({ method: "GET", path: "/{id}/logs" })
       .input(IdParamsSchema(JobIdSchema))
       .output(z.array(JobLogSchema)),
     createLog: orpc
       .meta(workerMeta)
-      .route({ method: "POST", path: "/{id}/logs" })
+      .route({ method: "POST", path: "/{id}/logs", successStatus: 201 })
       .input(JobLogCreateSchema)
-      .output(JobLogSchema),
-    update: orpc
-      .meta(userOrWorkerMeta)
-      .route({ method: "PATCH", path: "/{id}" })
-      .input(JobUpdateSchema)
-      .output(JobSchema),
-    source: orpc
+      .output(VoidSchema),
+    getSource: orpc
       .meta(workerMeta)
       .route({
         method: "GET",
@@ -119,7 +123,7 @@ export const jobsContract = orpc
       })
       .input(IdParamsSchema(JobIdSchema))
       .output(z.instanceof(ReadableStream<Uint8Array>)),
-    result: orpc
+    setResult: orpc
       .meta(workerMeta)
       .route({
         method: "PUT",
@@ -129,8 +133,4 @@ export const jobsContract = orpc
       })
       .input(JobResultSchema)
       .output(JobSchema),
-    remove: orpc
-      .route({ method: "DELETE", path: "/{id}" })
-      .input(IdParamsSchema(JobIdSchema))
-      .output(VoidSchema),
   });

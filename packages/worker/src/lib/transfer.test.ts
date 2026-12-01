@@ -30,7 +30,9 @@ function setup({ rules = [] as Partial<Rule>[], size = 6 } = {}) {
     uploads.push({ id: params.id, size: query.size, content });
   });
   const source = mock(async () => new Blob(["source"]).stream());
-  const client = { jobs: { source, result } } as unknown as ApiClient;
+  const client = {
+    jobs: { getSource: source, setResult: result },
+  } as unknown as ApiClient;
   const transcode = mock(async ({ sourcePath, outputPath }: TranscodeInput) => {
     const content = await Bun.file(sourcePath).text();
     await Bun.write(outputPath, `${content} converted`);

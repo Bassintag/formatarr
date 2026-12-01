@@ -71,7 +71,7 @@ export const workerAuth = base.middleware(({ context, next }) => {
   return next({ context: { worker } });
 });
 
-export const userOrWorkerAuth = base.middleware(async ({ context, next }) => {
+export const actorAuth = base.middleware(async ({ context, next }) => {
   const actor = await findActor(context);
   if (!actor) throw new ORPCError("UNAUTHORIZED");
   return next({ context: { actor } });

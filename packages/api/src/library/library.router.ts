@@ -15,15 +15,15 @@ import {
 import { libraryOptions } from "@/library/library.options";
 import { dispatchTasks } from "@/task/task.lib";
 
-const userLibraries = orpc.libraries.use(userAuth);
+const userBase = orpc.libraries.use(userAuth);
 
-const list = userLibraries.list.handler(({ context }) => {
+const list = userBase.list.handler(({ context }) => {
   return context.db.query.libraries
     .findMany({ ...libraryOptions, orderBy: { id: "asc" } })
     .sync() as Library[];
 });
 
-const create = userLibraries.create.handler(async ({ context, input }) => {
+const create = userBase.create.handler(async ({ context, input }) => {
   await assertDirectory(input.path);
   assertCron(input.scanCron);
   const { integrations, rules, ...values } = input;
@@ -38,33 +38,30 @@ const create = userLibraries.create.handler(async ({ context, input }) => {
     return row;
   });
   const created = orThrow(
-    context.db.query.libraries
-      .findFirst({ ...libraryOptions, where: { id } })
-      .sync(),
+    context.db.query.libraries.findFirst({ ...libraryOptions, where: { id } }),
   ) as Library;
   context.schedulers.scan.update(created);
   return created;
 });
 
-const get = userLibraries.get.handler(({ context, input }) => {
+const get = userBase.get.handler(({ context, input }) => {
   return orThrow(
-    context.db.query.libraries
-      .findFirst({
-        ...libraryOptions,
-        where: { id: input.id },
-      })
-      .sync(),
+    context.db.query.libraries.findFirst({
+      ...libraryOptions,
+      where: { id: input.id },
+    }),
   ) as Library;
 });
 
-const update = userLibraries.update.handler(async ({ context, input }) => {
+const update = userBase.update.handler(async ({ context, input }) => {
   const { id, integrations, rules, ...changes } = input;
   if (changes.path !== undefined) await assertDirectory(changes.path);
   assertCron(changes.scanCron);
   orThrow(
-    context.db.query.libraries
-      .findFirst({ columns: { id: true }, where: { id } })
-      .sync(),
+    context.db.query.libraries.findFirst({
+      columns: { id: true },
+      where: { id },
+    }),
   );
   context.db.transaction((tx) => {
     if (hasChanges(changes)) {
@@ -82,32 +79,28 @@ const update = userLibraries.update.handler(async ({ context, input }) => {
   }
   if (changes.enabled) await dispatchTasks(context);
   const updated = orThrow(
-    context.db.query.libraries
-      .findFirst({ ...libraryOptions, where: { id } })
-      .sync(),
+    context.db.query.libraries.findFirst({ ...libraryOptions, where: { id } }),
   ) as Library;
   context.schedulers.scan.update(updated);
   return updated;
 });
 
-const createPreview = userLibraries.createPreview.handler(
-  ({ context, input }) => {
-    orThrow(
-      context.db.query.libraries
-        .findFirst({ columns: { id: true }, where: { id: input.id } })
-        .sync(),
-    );
-    return previewRules(context.db, input.id, input.rules);
-  },
-);
+const createPreview = userBase.createPreview.handler(({ context, input }) => {
+  orThrow(
+    context.db.query.libraries.findFirst({
+      columns: { id: true },
+      where: { id: input.id },
+    }),
+  );
+  return previewRules(context.db, input.id, input.rules);
+});
 
-const remove = userLibraries.remove.handler(async ({ context, input }) => {
+const remove = userBase.remove.handler(async ({ context, input }) => {
   const removed = firstOrThrow(
     context.db
       .delete(libraries)
       .where(eq(libraries.id, input.id))
-      .returning({ id: libraries.id })
-      .all(),
+      .returning({ id: libraries.id }),
   );
   context.schedulers.scan.remove(removed.id);
   await dispatchTasks(context);

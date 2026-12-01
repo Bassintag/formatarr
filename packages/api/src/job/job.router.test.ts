@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import type { Rule } from "@formatarr/contract";
+import type { JobStatus, Rule } from "@formatarr/contract";
 import { jobs } from "@/db/schema";
 import { firstOrThrow } from "@/lib/db";
+import { claimTask } from "@/task/task.lib";
 import { createTestCaller } from "@/testing/harness";
 import {
   sampleMediaInfo,
@@ -87,6 +88,38 @@ describe("jobs", () => {
     expect(page.items).toHaveLength(1);
   });
 
+  test("list reports the filtered total", async () => {
+    const { call, db, seedBase } = setup();
+    const { seedFile } = seedBase();
+    const file = seedFile("/a");
+    db.insert(jobs)
+      .values([
+        { fileId: file.id, status: "failed" },
+        { fileId: file.id, status: "failed" },
+        { fileId: file.id, status: "succeeded" },
+      ])
+      .run();
+
+    const page = await call.jobs.list({
+      page: 0,
+      pageSize: 1,
+      status: ["failed"],
+    });
+
+    expect(page.total).toBe(2);
+    expect(page.items).toHaveLength(1);
+  });
+
+  test("list past the last page is empty but keeps the total", async () => {
+    const { call, db, seedBase } = setup();
+    const { seedFile } = seedBase();
+    seedJob(db, seedFile("/a").id);
+
+    const page = await call.jobs.list({ page: 1, pageSize: 1 });
+
+    expect(page).toEqual({ items: [], total: 1 });
+  });
+
   test("get returns the job", async () => {
     const { call, db, seedBase } = setup();
     const { library, seedFile } = seedBase();
@@ -121,7 +154,7 @@ describe("jobs", () => {
     const { seedFile } = seedBase();
     const file = seedFile("/a");
     const job = firstOrThrow(
-      db.insert(jobs).values({ fileId: file.id }).returning().all(),
+      db.insert(jobs).values({ fileId: file.id }).returning(),
     );
 
     await call.jobs.remove({ id: job.id });
@@ -269,7 +302,7 @@ describe("jobs.update", () => {
     expect(await call.files.get({ id: file.id })).toMatchObject({
       status: "queued",
     });
-    expect(await call.jobs.logs({ id: job.id })).toEqual([
+    expect(await call.jobs.listLogs({ id: job.id })).toEqual([
       { message: "boom", createdAt: expect.any(Date) },
     ]);
   });
@@ -378,7 +411,7 @@ describe("jobs.update", () => {
     expect(await call.files.get({ id: file.id })).toMatchObject({
       status: "pending",
     });
-    expect(await call.jobs.logs({ id: job.id })).toEqual([
+    expect(await call.jobs.listLogs({ id: job.id })).toEqual([
       { message: "Cancelled", createdAt: expect.any(Date) },
     ]);
     expect(
@@ -500,5 +533,112 @@ describe("jobs.create", () => {
     await expect(call.jobs.create({ fileId: unknownId })).rejects.toMatchObject(
       { code: "NOT_FOUND" },
     );
+  });
+});
+
+function setupLogs(status: JobStatus = "queued") {
+  const { call, context, db } = createTestCaller();
+  const asWorker = (token: string) => {
+    const worker = seedWorker(db, {
+      name: token,
+      tokenHash: hashWorkerToken(token),
+    });
+    const request = new Request("http://localhost", {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    return { worker, call: createTestCaller({ ...context, request }).call };
+  };
+  const owner = asWorker("owner");
+  const library = seedLibrary(db);
+  const file = seedFile(db, library.id, {
+    status: "queued",
+    mediaInfo: sampleMediaInfo,
+  });
+  const job = seedJob(db, file.id, [], {
+    status,
+    workerId: status === "queued" ? null : owner.worker.id,
+  });
+  const messages = async () =>
+    (await call.jobs.listLogs({ id: job.id })).map((log) => log.message);
+  return { call, db, job, owner, asWorker, messages };
+}
+
+describe("jobs.logs", () => {
+  test("a missing job is not found", async () => {
+    const { call } = setupLogs();
+
+    await expect(call.jobs.listLogs({ id: unknownId })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
+  test("keeps the history of every attempt", async () => {
+    const { call, db, job, owner, messages } = setupLogs();
+    await call.settings.update({ jobs: { maxRetries: 1 } });
+
+    for (const error of ["first", "second"]) {
+      claimTask(db, owner.worker.id);
+      await owner.call.jobs.update({
+        id: job.id,
+        progress: 0,
+        status: "failed",
+        error,
+      });
+    }
+
+    expect(await messages()).toEqual([
+      "Attempt 1 started on worker owner",
+      "first",
+      "Attempt 2 started on worker owner",
+      "second",
+    ]);
+    expect(await call.jobs.get({ id: job.id })).toMatchObject({
+      status: "failed",
+      attempts: 2,
+    });
+  });
+});
+
+describe("jobs.createLog", () => {
+  test("appends a line to the running job", async () => {
+    const { job, owner, messages } = setupLogs("running");
+
+    await owner.call.jobs.createLog({ id: job.id, message: "hello" });
+
+    expect(await messages()).toEqual(["hello"]);
+  });
+
+  test("rejects another worker", async () => {
+    const { job, asWorker, messages } = setupLogs("running");
+
+    await expect(
+      asWorker("other").call.jobs.createLog({ id: job.id, message: "hello" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    expect(await messages()).toEqual([]);
+  });
+
+  test("rejects a finished job", async () => {
+    const { job, owner } = setupLogs("failed");
+
+    await expect(
+      owner.call.jobs.createLog({ id: job.id, message: "hello" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  test("rejects an empty message", async () => {
+    const { job, owner } = setupLogs("running");
+
+    await expect(
+      owner.call.jobs.createLog({ id: job.id, message: "" }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  test("rejects user credentials", async () => {
+    const { call, job } = setupLogs("running");
+
+    await expect(
+      call.jobs.createLog({ id: job.id, message: "hello" }),
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 });

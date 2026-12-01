@@ -4,9 +4,9 @@ import { userAuth } from "@/auth/auth.middleware";
 import { jobs } from "@/db/schema";
 import { orpc } from "@/lib/orpc";
 
-const userQueue = orpc.queue.use(userAuth);
+const userBase = orpc.queue.use(userAuth);
 
-const get = userQueue.get.handler(({ context }) => {
+const get = userBase.get.handler(({ context }) => {
   const rows = context.db
     .select({ status: jobs.status, total: count() })
     .from(jobs)

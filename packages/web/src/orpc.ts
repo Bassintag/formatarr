@@ -54,7 +54,7 @@ export const client: ContractRouterClient<
       const headers = new Headers();
       const procedure = getProcedureContractOrThrow(contract, path);
       const auth = getAuthMeta(procedure);
-      if (auth?.kind === "user" || auth?.kind === "userOrWorker") {
+      if (auth?.kind === "user" || auth?.kind === "actor") {
         const accessToken = await getAccessToken();
         if (accessToken) {
           headers.set("authorization", `Bearer ${accessToken}`);
