@@ -5,10 +5,10 @@ import { interruptJobs } from "@/job/job.status";
 import { createDb } from "@/lib/db";
 import { createEnv } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
-import { createSettings } from "@/lib/settings";
 import { createWorkers } from "@/lib/workers";
 import { createProbeRunner } from "@/probe/probe.lib";
 import { createScanScheduler } from "@/scan/scan.scheduler";
+import { createSettings } from "@/settings/settings";
 import { expireJobs } from "@/task/task.lib";
 
 const EXPIRY_INTERVAL_MS = 5000;
