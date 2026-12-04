@@ -8,7 +8,8 @@ import { eq } from "drizzle-orm";
 import type { Context } from "@/context";
 import { files } from "@/db/schema";
 import { rescanIntegrations } from "@/integration/arr.lib";
-import { getJob } from "@/job/job.lib";
+import { getJob } from "@/job/job.query";
+import { applyJobChanges } from "@/job/job.status";
 import {
   placeResult,
   preparePartial,
@@ -16,7 +17,7 @@ import {
   targetPath,
 } from "@/job/replace.lib";
 import { orThrow, type Tx, valueOrThrow } from "@/lib/db";
-import { announceJob, applyJobChanges } from "@/task/task.lib";
+import { announceJob } from "@/task/task.lib";
 
 type TransferContext = Pick<
   Context,

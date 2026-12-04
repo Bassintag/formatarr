@@ -20,22 +20,12 @@ import {
   rules as rulesTable,
 } from "@/db/schema";
 import { jobDetailsOptions, jobOptions } from "@/job/job.options";
+import { getJob } from "@/job/job.query";
+import { publishJobStatus } from "@/job/job.status";
 import { firstOrThrow, orThrow, type Tx } from "@/lib/db";
 import { probeFiles } from "@/probe/probe.lib";
 import { findUnmetRules } from "@/rules/rule.lib";
-import { announceJob, dispatchTasks, publishJobStatus } from "@/task/task.lib";
-
-export function getJob(db: Context["db"] | Tx, id: JobId) {
-  return orThrow(
-    db.query.jobs.findFirst({ ...jobOptions, where: { id } }),
-  ) as Job;
-}
-
-export function getJobDetails(db: Context["db"], id: JobId) {
-  return orThrow(
-    db.query.jobs.findFirst({ ...jobDetailsOptions, where: { id } }),
-  ) as JobDetails;
-}
+import { announceJob, dispatchTasks } from "@/task/task.lib";
 
 function releaseFile(tx: Tx, fileId: FileId) {
   tx.update(files)

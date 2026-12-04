@@ -3,12 +3,12 @@ import { basename } from "node:path";
 import type { AppEvent, WorkerId } from "@formatarr/contract";
 import { eq } from "drizzle-orm";
 import { files, jobs, workers } from "@/db/schema";
+import { cancelJobs, interruptJobs } from "@/job/job.status";
 import {
-  cancelJobs,
   claimTask,
+  disconnectWorker,
   dispatchTasks,
   expireJobs,
-  interruptJobs,
 } from "@/task/task.lib";
 import { createTestContext } from "@/testing/harness";
 import {
@@ -19,7 +19,6 @@ import {
   seedRule,
   seedWorker,
 } from "@/testing/seed";
-import { disconnectWorker } from "@/worker/worker.lib";
 
 function setup() {
   const context = createTestContext();

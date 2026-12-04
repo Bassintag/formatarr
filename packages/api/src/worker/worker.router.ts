@@ -1,13 +1,10 @@
 import { eq } from "drizzle-orm";
 import { userAuth } from "@/auth/auth.middleware";
 import { workers } from "@/db/schema";
+import { interruptJobs, publishJobStatus } from "@/job/job.status";
 import { firstOrThrow, hasChanges } from "@/lib/db";
 import { orpc } from "@/lib/orpc";
-import {
-  dispatchTasks,
-  interruptJobs,
-  publishJobStatus,
-} from "@/task/task.lib";
+import { dispatchTasks } from "@/task/task.lib";
 import {
   findWorker,
   generateWorkerToken,

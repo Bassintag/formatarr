@@ -18,8 +18,8 @@ import { createORPCClient } from "@orpc/client";
 import { OpenAPILink } from "@orpc/openapi/fetch";
 import { createFetchHandler } from "@/app";
 import { files, jobs } from "@/db/schema";
+import { interruptJobs } from "@/job/job.status";
 import { scanLibrary } from "@/scan/scan.lib";
-import { interruptJobs } from "@/task/task.lib";
 import { createTestCaller } from "@/testing/harness";
 import {
   sampleMediaInfo,

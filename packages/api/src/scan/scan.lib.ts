@@ -6,10 +6,11 @@ import { chunk } from "es-toolkit";
 import type { Context } from "@/context";
 import { files } from "@/db/schema";
 import { createJobsForFiles } from "@/job/job.lib";
+import { cancelJobs, publishJobStatus } from "@/job/job.status";
 import { orThrow } from "@/lib/db";
 import { assertDirectory } from "@/library/library.lib";
 import { probeFiles } from "@/probe/probe.lib";
-import { cancelJobs, dispatchTasks, publishJobStatus } from "@/task/task.lib";
+import { dispatchTasks } from "@/task/task.lib";
 
 const MEDIA_EXTENSIONS = new Set([
   ".mkv",

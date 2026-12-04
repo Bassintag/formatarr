@@ -5,14 +5,9 @@ import { ORPCError } from "@orpc/server";
 import { EmptyFilter, sql } from "drizzle-orm";
 import { actorAuth, userAuth, workerAuth } from "@/auth/auth.middleware";
 import { jobLogs } from "@/db/schema";
-import {
-  cancelJob,
-  createJob,
-  getJob,
-  getJobDetails,
-  removeJob,
-} from "@/job/job.lib";
+import { cancelJob, createJob, removeJob } from "@/job/job.lib";
 import { jobDetailsOptions, jobLogOptions } from "@/job/job.options";
+import { getJob, getJobDetails } from "@/job/job.query";
 import { receiveResult } from "@/job/transfer.lib";
 import {
   orThrow,
