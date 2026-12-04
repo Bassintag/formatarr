@@ -2,6 +2,7 @@ import type { AppEvent } from "@formatarr/contract";
 import { MemoryPublisher } from "@orpc/publisher/memory";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { interruptJobs } from "@/job/job.status";
+import { removeOrphanedPartials } from "@/job/transfer.lib";
 import { createDb } from "@/lib/db";
 import { createEnv } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
@@ -42,6 +43,7 @@ export async function createContext() {
       countAttempt: false,
     }),
   );
+  await removeOrphanedPartials(context);
   setInterval(() => {
     expireJobs(context).catch((err) =>
       context.logger.error({ err }, "job expiry failed"),

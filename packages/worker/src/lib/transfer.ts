@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import type { ApiClient, Task } from "@formatarr/contract";
 import type { Transcode, TranscodeOptions } from "@/lib/ffmpeg/run";
@@ -10,6 +10,15 @@ function outputExtension({ job, fileName }: Task) {
     (rule) => rule.enabled && rule.type === "container",
   );
   return container ? `.${container.value}` : extname(fileName);
+}
+
+export async function cleanWorkDir(workDir: string) {
+  const entries = await readdir(workDir).catch(() => []);
+  await Promise.all(
+    entries
+      .filter((name) => name.startsWith("job-"))
+      .map((name) => rm(join(workDir, name), { recursive: true, force: true })),
+  );
 }
 
 export async function processTask(

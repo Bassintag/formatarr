@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import type { ApiClient, JobResult, Rule, Task } from "@formatarr/contract";
 import type { TranscodeInput } from "@/lib/ffmpeg/command";
 import type { TranscodeOptions } from "@/lib/ffmpeg/run";
-import { processTask } from "@/lib/transfer";
+import { cleanWorkDir, processTask } from "@/lib/transfer";
 
 let workDir: string;
 
@@ -117,5 +117,21 @@ describe("processTask", () => {
 
     expect(result).not.toHaveBeenCalled();
     expect(await readdir(workDir)).toEqual([]);
+  });
+});
+
+describe("cleanWorkDir", () => {
+  test("removes the job folders left behind and keeps the rest", async () => {
+    await mkdir(join(workDir, "job-3"));
+    await Bun.write(join(workDir, "job-3", "source.mkv"), "left");
+    await Bun.write(join(workDir, "keep.txt"), "keep");
+
+    await cleanWorkDir(workDir);
+
+    expect(await readdir(workDir)).toEqual(["keep.txt"]);
+  });
+
+  test("ignores a missing work directory", async () => {
+    await cleanWorkDir(join(workDir, "missing"));
   });
 });
