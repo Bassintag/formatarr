@@ -6,8 +6,7 @@ import {
   TEXT_SUBTITLE_CODECS,
 } from "@/lib/ffmpeg/codecs";
 import { type Accelerators, videoEncoder } from "@/lib/ffmpeg/encoders";
-import { createPlan, type Plan } from "@/lib/ffmpeg/plan";
-import { applyRule } from "@/lib/ffmpeg/translators";
+import { applyRule, createPlan, type Plan } from "@/lib/ffmpeg/plan";
 
 const TARGET_BITRATE_RATIO = 0.9;
 

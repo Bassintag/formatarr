@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { MediaInfo } from "@formatarr/contract";
-import { createPlan } from "@/lib/ffmpeg/plan";
-import { translators } from "@/lib/ffmpeg/translators";
+import type { MediaInfo, RuleValue } from "@formatarr/contract";
+import { applyRule, createPlan } from "@/lib/ffmpeg/plan";
 
 const mediaInfo: MediaInfo = {
   container: "mkv",
@@ -21,7 +20,7 @@ const mediaInfo: MediaInfo = {
 
 const plan = createPlan(mediaInfo);
 
-describe("translators", () => {
+describe("plan", () => {
   test("the initial plan copies everything", () => {
     expect(plan).toMatchObject({
       container: "mkv",
@@ -32,30 +31,38 @@ describe("translators", () => {
   });
 
   test("container", () => {
-    expect(translators.container(plan, "mp4").container).toBe("mp4");
+    expect(applyRule(plan, { type: "container", value: "mp4" }).container).toBe(
+      "mp4",
+    );
   });
 
   test("videoCodec", () => {
-    expect(translators.videoCodec(plan, "hevc").video).toEqual({
+    expect(
+      applyRule(plan, { type: "videoCodec", value: "hevc" }).video,
+    ).toEqual({
       codec: "hevc",
     });
   });
 
   test("maxResolution", () => {
-    expect(translators.maxResolution(plan, 720).video).toEqual({ height: 720 });
+    expect(
+      applyRule(plan, { type: "maxResolution", value: 720 }).video,
+    ).toEqual({ height: 720 });
   });
 
   test("maxBitrate", () => {
-    expect(translators.maxBitrate(plan, 3000).video).toEqual({
+    expect(applyRule(plan, { type: "maxBitrate", value: 3000 }).video).toEqual({
       maxBitrate: 3000,
     });
   });
 
-  test("video translators merge their settings", () => {
-    const merged = translators.maxBitrate(
-      translators.maxResolution(translators.videoCodec(plan, "av1"), 720),
-      3000,
-    );
+  test("video rules merge their settings", () => {
+    const rules: RuleValue[] = [
+      { type: "videoCodec", value: "av1" },
+      { type: "maxResolution", value: 720 },
+      { type: "maxBitrate", value: 3000 },
+    ];
+    const merged = rules.reduce(applyRule, plan);
     expect(merged.video).toEqual({
       codec: "av1",
       height: 720,
@@ -64,21 +71,24 @@ describe("translators", () => {
   });
 
   test("audioCodec targets only the tracks with another codec", () => {
-    const { audio } = translators.audioCodec(plan, "aac");
+    const { audio } = applyRule(plan, { type: "audioCodec", value: "aac" });
 
     expect(audio.map((track) => track.target)).toEqual([undefined, "aac"]);
   });
 
   test("subtitleLanguages keeps the allowed and untagged tracks", () => {
-    const { subtitles } = translators.subtitleLanguages(plan, ["fre"]);
+    const { subtitles } = applyRule(plan, {
+      type: "subtitleLanguages",
+      value: ["fre"],
+    });
 
     expect(subtitles.map((track) => track.index)).toEqual([1, 2]);
   });
 
-  test("translators leave the given plan untouched", () => {
-    translators.videoCodec(plan, "hevc");
-    translators.audioCodec(plan, "opus");
-    translators.subtitleLanguages(plan, []);
+  test("rules leave the given plan untouched", () => {
+    applyRule(plan, { type: "videoCodec", value: "hevc" });
+    applyRule(plan, { type: "audioCodec", value: "opus" });
+    applyRule(plan, { type: "subtitleLanguages", value: [] });
 
     expect(plan).toEqual(createPlan(mediaInfo));
   });
