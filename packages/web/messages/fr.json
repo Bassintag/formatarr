@@ -34,6 +34,10 @@
     }
   ],
 
+  "errorDescription": "La requête a échoué. Réessayez, et consultez les logs de l'API si le problème persiste.",
+  "errorRetry": "Réessayer",
+  "errorTitle": "Une erreur est survenue",
+
   "navFiles": "Fichiers",
   "navLibraries": "Bibliothèques",
   "navLogout": "Se déconnecter",

@@ -34,6 +34,10 @@
     }
   ],
 
+  "errorDescription": "The request failed. Try again, and check the API logs if it keeps happening.",
+  "errorRetry": "Try again",
+  "errorTitle": "Something went wrong",
+
   "navFiles": "Files",
   "navLibraries": "Libraries",
   "navLogout": "Log out",

@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode, useEffect } from "react";
 import { type Container, createRoot } from "react-dom/client";
+import { ErrorPage } from "@/components/ErrorPage";
 import { Toaster } from "@/components/Toast";
 import { routeTree } from "@/routeTree.gen";
 import { useAuthStore } from "./hooks/useAuthStore";
@@ -17,6 +18,7 @@ declare module "@tanstack/react-router" {
 
 const router = createRouter({
   routeTree,
+  defaultErrorComponent: ErrorPage,
   context: { authenticated: useAuthStore.getState().tokens != null },
 });
 
