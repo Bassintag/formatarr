@@ -22,7 +22,7 @@ export function Sidebar() {
   const popover = usePopover();
 
   return (
-    <div className="sticky top-0 flex flex-col gap-2 border-r border-line bg-surface max-desktop:pb-2 desktop:fixed desktop:bottom-0 desktop:left-0 desktop:w-(--sidebar-w) desktop:gap-4">
+    <div className="sticky top-0 z-10 flex flex-col gap-2 border-r border-line bg-surface max-desktop:pb-2 desktop:fixed desktop:bottom-0 desktop:left-0 desktop:w-(--sidebar-w) desktop:gap-4">
       <Mire />
       <div className="flex-row items-center justify-between px-4 max-desktop:flex">
         <Route.Link to="/" className="font-display text-title">
