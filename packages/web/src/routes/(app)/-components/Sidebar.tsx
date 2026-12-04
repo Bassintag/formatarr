@@ -13,6 +13,7 @@ import { Mire } from "@/components/Mire";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { usePopover } from "@/hooks/usePopover";
 import { m } from "@/paraglide/messages.js";
+import { SidebarWorkers } from "./SidebarWorkers";
 
 const Route = getRouteApi("/(app)");
 
@@ -61,13 +62,13 @@ export function Sidebar() {
             {m.navSettings()}
           </SidebarLink>
         </SidebarContext>
-        <Button
-          className="mt-2 w-full desktop:mt-auto"
-          onClick={() => useAuthStore.getState().clear()}
-        >
-          <LogOutIcon />
-          {m.navLogout()}
-        </Button>
+        <div className="mt-2 flex flex-row items-center justify-between gap-4 border-t border-line pt-2 desktop:mt-auto desktop:flex-col desktop:items-stretch desktop:border-t-0 desktop:p-2">
+          <SidebarWorkers onNavigate={popover.hide} />
+          <Button onClick={() => useAuthStore.getState().clear()}>
+            <LogOutIcon />
+            {m.navLogout()}
+          </Button>
+        </div>
       </nav>
     </div>
   );

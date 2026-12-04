@@ -307,5 +307,6 @@
   "workerTokenRegenerateTitle": "New token for {name}?",
   "workersEmptyDescription": "Add a worker to start converting files.",
   "workersEmptyTitle": "No workers yet",
+  "workersOnline": "{online} of {total} online",
   "workersTitle": "Workers"
 }

@@ -307,5 +307,6 @@
   "workerTokenRegenerateTitle": "Nouveau token pour {name} ?",
   "workersEmptyDescription": "Ajoutez un worker pour commencer à convertir des fichiers.",
   "workersEmptyTitle": "Aucun worker",
+  "workersOnline": "{online} sur {total} en ligne",
   "workersTitle": "Workers"
 }
