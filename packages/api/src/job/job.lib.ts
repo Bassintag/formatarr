@@ -1,7 +1,5 @@
 import type {
   FileId,
-  Job,
-  JobDetails,
   JobId,
   LibraryId,
   MediaInfo,
@@ -19,7 +17,6 @@ import {
   jobs,
   rules as rulesTable,
 } from "@/db/schema";
-import { jobDetailsOptions, jobOptions } from "@/job/job.options";
 import { getJob } from "@/job/job.query";
 import { publishJobStatus } from "@/job/job.status";
 import { firstOrThrow, orThrow, type Tx } from "@/lib/db";

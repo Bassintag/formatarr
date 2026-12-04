@@ -1,6 +1,7 @@
 {
   "name": "formatarr",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "workspaces": {
     "packages": [

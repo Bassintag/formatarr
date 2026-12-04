@@ -1,6 +1,7 @@
 {
   "name": "@formatarr/api",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "bun --env-file=../../.env --watch --no-clear-screen src/index.ts | pino-pretty",

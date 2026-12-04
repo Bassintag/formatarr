@@ -134,3 +134,7 @@ Each library has its own rules, all optional:
 2. Enable the integration on each library it manages.
 
 Radarr and Sonarr must see your files under the same paths as Formatarr.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
