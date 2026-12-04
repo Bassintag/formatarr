@@ -1,13 +1,22 @@
 import fsp from "node:fs/promises";
 import type {
   IntegrationId,
+  Library,
   LibraryId,
   LibraryRule,
 } from "@formatarr/contract";
 import { ORPCError } from "@orpc/server";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
+import type { Context } from "@/context";
 import { integrations, libraryIntegrations, rules } from "@/db/schema";
-import type { Tx } from "@/lib/db";
+import { orThrow, type Tx } from "@/lib/db";
+import { libraryOptions } from "@/library/library.options";
+
+export function findLibrary(context: Pick<Context, "db">, id: LibraryId) {
+  return orThrow(
+    context.db.query.libraries.findFirst({ ...libraryOptions, where: { id } }),
+  ) as Library;
+}
 
 export async function assertDirectory(path: string) {
   const info = await fsp.stat(path).catch(() => null);
