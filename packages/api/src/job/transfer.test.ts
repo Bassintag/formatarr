@@ -9,7 +9,7 @@ import {
 } from "bun:test";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
-import { chmod, mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -19,8 +19,9 @@ import { OpenAPILink } from "@orpc/openapi/fetch";
 import { createFetchHandler } from "@/app";
 import { files, jobs } from "@/db/schema";
 import { interruptJobs } from "@/job/job.status";
+import { removeOrphanedPartials } from "@/job/transfer.lib";
 import { scanLibrary } from "@/scan/scan.lib";
-import { createTestCaller } from "@/testing/harness";
+import { createTestCaller, createTestContext } from "@/testing/harness";
 import {
   sampleMediaInfo,
   seedFile,
@@ -517,5 +518,28 @@ describe("transfers over HTTP", () => {
     await until(async () => (await partials()).length === 0);
 
     expect((await call.jobs.get({ id: job.id })).status).toBe("running");
+  });
+});
+
+describe("removeOrphanedPartials", () => {
+  test("removes the partial files left in the libraries", async () => {
+    const context = createTestContext();
+    seedLibrary(context.db, { path: root });
+    await mkdir(join(root, "Movie"));
+    await Bun.write(join(root, "Movie", ".formatarr-4-abc.part"), "partial");
+    await Bun.write(join(root, ".formatarr-5-def.part"), "partial");
+    await Bun.write(join(root, "Movie", "Movie.mkv"), "movie");
+
+    await removeOrphanedPartials(context);
+
+    expect(await readdir(join(root, "Movie"))).toEqual(["Movie.mkv"]);
+    expect(await readdir(root)).toEqual(["Movie"]);
+  });
+
+  test("skips a library that is not accessible", async () => {
+    const context = createTestContext();
+    seedLibrary(context.db, { path: join(root, "missing") });
+
+    await removeOrphanedPartials(context);
   });
 });

@@ -103,6 +103,27 @@ function replaceSource(
 
 const DURATION_TOLERANCE = 1;
 
+export async function removeOrphanedPartials({
+  db,
+  logger,
+}: Pick<Context, "db" | "logger">) {
+  const glob = new Bun.Glob("**/.formatarr-*.part");
+  for (const { path } of db.query.libraries.findMany().sync()) {
+    try {
+      for await (const partial of glob.scan({
+        cwd: path,
+        absolute: true,
+        dot: true,
+      })) {
+        await rm(partial, { force: true });
+        logger.info({ path: partial }, "orphaned partial file removed");
+      }
+    } catch (err) {
+      logger.error({ err, path }, "orphaned partial files cleanup failed");
+    }
+  }
+}
+
 export async function receiveResult(
   context: TransferContext,
   workerId: WorkerId,

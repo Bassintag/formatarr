@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
-import { createSettings } from "@/lib/settings";
+import { createSettings } from "@/settings/settings";
 import { mockFileSystem } from "@/testing/memory-fs";
 
 const dataDir = "/data";
