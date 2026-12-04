@@ -130,6 +130,7 @@ export function useEvents() {
     consumeEventIterator(
       client.events.stream(undefined, {
         signal: controller.signal,
+        context: { retry: Infinity },
       }),
       { onEvent },
     );
