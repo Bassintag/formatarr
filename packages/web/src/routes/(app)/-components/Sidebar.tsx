@@ -3,12 +3,14 @@ import {
   FileIcon,
   FolderIcon,
   ListIcon,
+  LogOutIcon,
   MenuIcon,
   SettingsIcon,
 } from "lucide-react";
 import { type ComponentProps, createContext, use } from "react";
 import { Button } from "@/components/Button";
 import { Mire } from "@/components/Mire";
+import { useAuthStore } from "@/hooks/useAuthStore";
 import { usePopover } from "@/hooks/usePopover";
 import { m } from "@/paraglide/messages.js";
 
@@ -39,7 +41,7 @@ export function Sidebar() {
       <nav
         id={popover.id}
         popover="auto"
-        className="inset-x-0 top-16.5 w-auto flex-col gap-1 border-b border-line bg-surface p-2 text-fg open:flex desktop:static desktop:flex desktop:border-b-0 desktop:py-0"
+        className="inset-x-0 top-16.5 w-auto flex-col gap-1 border-b border-line bg-surface p-2 text-fg open:flex desktop:static desktop:flex desktop:grow desktop:border-b-0 desktop:pt-0"
       >
         <SidebarContext value={popover}>
           <SidebarLink to="/">
@@ -59,6 +61,13 @@ export function Sidebar() {
             {m.navSettings()}
           </SidebarLink>
         </SidebarContext>
+        <Button
+          className="mt-2 w-full desktop:mt-auto"
+          onClick={() => useAuthStore.getState().clear()}
+        >
+          <LogOutIcon />
+          {m.navLogout()}
+        </Button>
       </nav>
     </div>
   );
