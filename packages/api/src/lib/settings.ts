@@ -7,6 +7,7 @@ import {
   type Config,
   ConfigSchema,
   type ConfigUpdate,
+  mergeConfig,
 } from "@/settings/config.schema";
 
 export function createSettings(dataDir: string) {
@@ -38,10 +39,7 @@ export function createSettings(dataDir: string) {
 
   async function update(patch: ConfigUpdate) {
     const current = await load();
-    const next = ConfigSchema.parse({
-      auth: { ...current.auth, ...patch.auth },
-      jobs: { ...current.jobs, ...patch.jobs },
-    });
+    const next = mergeConfig(current, patch);
     await write(next);
     load.cache.clear();
     return next;

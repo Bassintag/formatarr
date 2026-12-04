@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { MediaInfo, RuleValue } from "@formatarr/contract";
-import { findUnmetRules, isRuleSatisified } from "@/rules/rule.lib";
+import { findUnmetRules, isRuleSatisfied } from "@/rules/rule.lib";
 
 const richMedia: MediaInfo = {
   container: "mkv",
@@ -15,9 +15,9 @@ const richMedia: MediaInfo = {
 };
 
 const ok = (rule: RuleValue, info: MediaInfo = richMedia) =>
-  isRuleSatisified(rule, info);
+  isRuleSatisfied(rule, info);
 
-describe("isRuleSatisified", () => {
+describe("isRuleSatisfied", () => {
   test("container", () => {
     expect(ok({ type: "container", value: "mkv" })).toBe(true);
     expect(ok({ type: "container", value: "mp4" })).toBe(false);

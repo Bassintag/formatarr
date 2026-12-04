@@ -170,7 +170,10 @@ export async function createJobsForFiles(
     }
   });
 
-  await publishJobStatus(events, createdJobs, "queued");
+  await publishJobStatus(
+    events,
+    createdJobs.map((id) => ({ id, status: "queued" })),
+  );
   if (createdJobs.length > 0) await dispatchTasks(context);
 
   return createdJobs;
@@ -238,7 +241,10 @@ export async function reevaluateLibrary(
     };
   });
 
-  await publishJobStatus(context.events, cancelled, "cancelled");
+  await publishJobStatus(
+    context.events,
+    cancelled.map((id) => ({ id, status: "cancelled" })),
+  );
   return createJobsForFiles(context, ids);
 }
 

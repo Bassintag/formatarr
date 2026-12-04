@@ -36,20 +36,10 @@ type Interruption = {
 
 export async function publishJobStatus(
   events: Context["events"],
-  ids: JobId[],
-  status: JobStatus,
+  updates: { id: JobId; status: JobStatus }[],
 ) {
-  for (const id of ids) {
+  for (const { id, status } of updates) {
     await events.publish("event", { type: "job.status", id, status });
-  }
-}
-
-export async function publishInterrupted(
-  events: Context["events"],
-  interrupted: { id: JobId; status: JobStatus }[],
-) {
-  for (const { id, status } of interrupted) {
-    await publishJobStatus(events, [id], status);
   }
 }
 
@@ -110,8 +100,7 @@ export async function dispatchTasks(context: TaskContext) {
   const tasks = context.workers.dispatch((id) => claimTask(context.db, id));
   await publishJobStatus(
     context.events,
-    tasks.map((task) => task.job.id),
-    "running",
+    tasks.map((task) => ({ id: task.job.id, status: "running" })),
   );
 }
 
@@ -147,7 +136,7 @@ export async function announceJob(
   id: JobId,
   status: JobStatus,
 ) {
-  await publishJobStatus(context.events, [id], status);
+  await publishJobStatus(context.events, [{ id, status }]);
   await dispatchTasks(context);
 }
 
@@ -164,7 +153,7 @@ export async function updateJob(
     return interruptJobs(tx, { id, reason: error, maxRetries });
   });
   if (interrupted) {
-    await publishInterrupted(context.events, interrupted);
+    await publishJobStatus(context.events, interrupted);
     await dispatchTasks(context);
   } else {
     await context.events.publish("event", {
@@ -252,7 +241,7 @@ export async function expireJobs(
     context.workers.disconnect(workerId);
     await context.workers.close(workerId);
   }
-  await publishInterrupted(
+  await publishJobStatus(
     context.events,
     expired.flatMap((job) => job.interrupted),
   );

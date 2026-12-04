@@ -8,7 +8,7 @@ import { orThrow, type Tx } from "@/lib/db";
 import {
   dispatchTasks,
   interruptJobs,
-  publishInterrupted,
+  publishJobStatus,
 } from "@/task/task.lib";
 import { workerOptions } from "@/worker/worker.options";
 
@@ -78,7 +78,7 @@ export async function disconnectWorker(
       countAttempt: false,
     });
   });
-  await publishInterrupted(context.events, interrupted);
+  await publishJobStatus(context.events, interrupted);
   await context.events.publish("event", { type: "worker.disconnected", id });
   await dispatchTasks(context);
 }

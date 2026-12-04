@@ -111,7 +111,10 @@ export async function scanLibrary(
     }
   });
 
-  await publishJobStatus(context.events, cancelled, "cancelled");
+  await publishJobStatus(
+    context.events,
+    cancelled.map((id) => ({ id, status: "cancelled" })),
+  );
   if (deleted.length > 0 || cancelled.length > 0) await dispatchTasks(context);
 
   await probeFiles(context, [...created, ...updated]);

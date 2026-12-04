@@ -6,7 +6,7 @@ import { orpc } from "@/lib/orpc";
 import {
   dispatchTasks,
   interruptJobs,
-  publishInterrupted,
+  publishJobStatus,
 } from "@/task/task.lib";
 import {
   findWorker,
@@ -76,7 +76,7 @@ const remove = userBase.remove.handler(async ({ context, input }) => {
     return interrupted;
   });
   await context.workers.close(input.id);
-  await publishInterrupted(context.events, interrupted);
+  await publishJobStatus(context.events, interrupted);
   if (interrupted.length > 0) await dispatchTasks(context);
 });
 

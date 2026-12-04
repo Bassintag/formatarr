@@ -6,7 +6,7 @@ function onlyAllowed(tracks: { language: string | null }[], allowed: string[]) {
   );
 }
 
-export function isRuleSatisified(
+export function isRuleSatisfied(
   rule: RuleValue,
   mediaInfo: MediaInfo,
 ): boolean {
@@ -30,5 +30,5 @@ export function findUnmetRules<R extends RuleValue>(
   rules: R[],
   mediaInfo: MediaInfo,
 ): R[] {
-  return rules.filter((rule) => !isRuleSatisified(rule, mediaInfo));
+  return rules.filter((rule) => !isRuleSatisfied(rule, mediaInfo));
 }
