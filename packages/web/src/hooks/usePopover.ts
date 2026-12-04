@@ -15,9 +15,5 @@ export function usePopover() {
     getElement()?.hidePopover();
   }
 
-  function toggle() {
-    getElement()?.togglePopover();
-  }
-
-  return { id, getElement, show, hide, toggle };
+  return { id, getElement, show, hide };
 }

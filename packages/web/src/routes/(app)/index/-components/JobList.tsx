@@ -65,7 +65,8 @@ function JobListContent({
       </JobListCard>
       <Pagination
         page={search.page}
-        hasNext={search.page + 1 < pageCount}
+        total={total}
+        pageSize={PAGE_SIZE}
         onPageChange={goToPage}
       >
         {m.jobsPage({

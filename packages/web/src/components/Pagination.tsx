@@ -5,14 +5,16 @@ import { m } from "@/paraglide/messages.js";
 
 export function Pagination({
   page,
-  hasNext,
+  total,
+  pageSize,
   onPageChange,
   className,
   children,
   ...props
 }: ComponentProps<"div"> & {
   page: number;
-  hasNext: boolean;
+  total: number;
+  pageSize: number;
   onPageChange: (page: number) => void;
 }) {
   return (
@@ -28,7 +30,10 @@ export function Pagination({
         <Button disabled={page === 0} onClick={() => onPageChange(page - 1)}>
           {m.commonPrevious()}
         </Button>
-        <Button disabled={!hasNext} onClick={() => onPageChange(page + 1)}>
+        <Button
+          disabled={(page + 1) * pageSize >= total}
+          onClick={() => onPageChange(page + 1)}
+        >
           {m.commonNext()}
         </Button>
       </div>
