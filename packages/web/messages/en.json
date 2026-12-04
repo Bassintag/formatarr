@@ -34,8 +34,13 @@
     }
   ],
 
+  "errorDescription": "The request failed. Try again, and check the API logs if it keeps happening.",
+  "errorRetry": "Try again",
+  "errorTitle": "Something went wrong",
+
   "navFiles": "Files",
   "navLibraries": "Libraries",
+  "navLogout": "Log out",
   "navMenu": "Menu",
   "navQueue": "Queue",
   "navSettings": "Settings",
@@ -205,6 +210,12 @@
   "libraryKeep": "Keep library",
   "libraryManualScan": "Manual scan",
   "libraryPath": "Folder path",
+  "libraryRuleAudioCodec": "Audio {value}",
+  "libraryRuleContainer": "Container {value}",
+  "libraryRuleMaxBitrate": "Max {value}",
+  "libraryRuleMaxResolution": "Max {value}",
+  "libraryRuleSubtitleLanguages": "Subtitles {value}",
+  "libraryRuleVideoCodec": "Video {value}",
   "libraryScan": "Scan",
   "libraryScanError": "Could not scan {name}",
   "libraryScanned": "{name} scanned",
@@ -296,5 +307,6 @@
   "workerTokenRegenerateTitle": "New token for {name}?",
   "workersEmptyDescription": "Add a worker to start converting files.",
   "workersEmptyTitle": "No workers yet",
+  "workersOnline": "{online} of {total} online",
   "workersTitle": "Workers"
 }

@@ -93,7 +93,8 @@ function FileListContent({
       </Card>
       <Pagination
         page={search.page}
-        hasNext={offset + items.length < total}
+        total={total}
+        pageSize={PAGE_SIZE}
         onPageChange={goToPage}
       >
         {m.filesRange({

@@ -34,8 +34,13 @@
     }
   ],
 
+  "errorDescription": "La requête a échoué. Réessayez, et consultez les logs de l'API si le problème persiste.",
+  "errorRetry": "Réessayer",
+  "errorTitle": "Une erreur est survenue",
+
   "navFiles": "Fichiers",
   "navLibraries": "Bibliothèques",
+  "navLogout": "Se déconnecter",
   "navMenu": "Menu",
   "navQueue": "File d'attente",
   "navSettings": "Paramètres",
@@ -205,6 +210,12 @@
   "libraryKeep": "Garder la bibliothèque",
   "libraryManualScan": "Scan manuel",
   "libraryPath": "Chemin du dossier",
+  "libraryRuleAudioCodec": "Audio {value}",
+  "libraryRuleContainer": "Conteneur {value}",
+  "libraryRuleMaxBitrate": "Max {value}",
+  "libraryRuleMaxResolution": "Max {value}",
+  "libraryRuleSubtitleLanguages": "Sous-titres {value}",
+  "libraryRuleVideoCodec": "Vidéo {value}",
   "libraryScan": "Scanner",
   "libraryScanError": "Impossible de scanner {name}",
   "libraryScanned": "Scan de {name} terminé",
@@ -296,5 +307,6 @@
   "workerTokenRegenerateTitle": "Nouveau token pour {name} ?",
   "workersEmptyDescription": "Ajoutez un worker pour commencer à convertir des fichiers.",
   "workersEmptyTitle": "Aucun worker",
+  "workersOnline": "{online} sur {total} en ligne",
   "workersTitle": "Workers"
 }

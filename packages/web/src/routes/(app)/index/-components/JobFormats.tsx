@@ -1,6 +1,7 @@
 import type { JobDetails, Rule } from "@formatarr/contract";
 import { Format, FormatTarget, FormatValue } from "@/components/Format";
-import { getRuleSource, getRuleTarget } from "../-lib/job";
+import { getRuleTarget } from "@/lib/rule";
+import { getRuleSource } from "../-lib/job";
 
 export function JobFormats({ job }: { job: JobDetails }) {
   return (

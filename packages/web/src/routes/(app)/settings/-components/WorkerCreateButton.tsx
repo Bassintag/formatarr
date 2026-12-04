@@ -3,7 +3,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { WorkerForm } from "./WorkerForm";
@@ -14,11 +13,13 @@ export function WorkerCreateButton(props: ComponentProps<typeof Button>) {
   const tokenPopover = usePopover();
   const create = useMutation(
     q.workers.create.mutationOptions({
-      meta: { errorMessage: m.workerCreateError() },
+      meta: {
+        errorMessage: m.workerCreateError(),
+        invalidates: [q.workers.key()],
+      },
       onSuccess() {
         popover.hide();
         tokenPopover.show();
-        queryClient.invalidateQueries({ queryKey: q.workers.key() });
       },
     }),
   );

@@ -32,7 +32,11 @@ export function FileFilters() {
   const handleSearch = useDebouncedCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
       navigate({
-        search: (prev) => ({ ...prev, search: e.target.value }),
+        search: (prev) => ({
+          ...prev,
+          search: e.target.value,
+          page: undefined,
+        }),
         replace: true,
       });
     },
@@ -58,6 +62,7 @@ export function FileFilters() {
               search: (prev) => ({
                 ...prev,
                 libraryId: libraryId ?? undefined,
+                page: undefined,
               }),
               replace: true,
             });
@@ -70,7 +75,11 @@ export function FileFilters() {
           defaultValue={status}
           onValueChange={(status) => {
             navigate({
-              search: (prev) => ({ ...prev, status: status ?? undefined }),
+              search: (prev) => ({
+                ...prev,
+                status: status ?? undefined,
+                page: undefined,
+              }),
               replace: true,
             });
           }}

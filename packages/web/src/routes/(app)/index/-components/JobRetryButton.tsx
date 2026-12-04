@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
-import { invalidateJobs } from "../-lib/job";
 
 export function JobRetryButton({
   job,
@@ -12,8 +11,10 @@ export function JobRetryButton({
 }: ComponentProps<typeof Button> & { job: JobDetails }) {
   const retry = useMutation(
     q.jobs.create.mutationOptions({
-      meta: { errorMessage: m.jobRetryError() },
-      onSettled: invalidateJobs,
+      meta: {
+        errorMessage: m.jobRetryError(),
+        invalidates: [q.jobs.key(), q.queue.key()],
+      },
     }),
   );
 

@@ -9,9 +9,7 @@ import {
 import { uniq } from "es-toolkit";
 import { create } from "zustand";
 import { formatBitrate } from "@/lib/format";
-import { queryClient } from "@/lib/query";
-import { formatCodec } from "@/lib/rule";
-import { q } from "@/orpc";
+import { formatCodec, formatLanguages } from "@/lib/rule";
 import { m } from "@/paraglide/messages.js";
 
 export const jobStatuses: Record<
@@ -30,32 +28,6 @@ export const QueueStatusSchema = JobStatusSchema.exclude(["running"]);
 export const useSelectedJob = create<{ id?: JobId }>(() => ({}));
 
 export const JOB_PANEL_ID = "job-panel";
-
-export function invalidateJobs() {
-  return Promise.all([
-    queryClient.invalidateQueries({ queryKey: q.jobs.key() }),
-    queryClient.invalidateQueries({ queryKey: q.queue.key() }),
-  ]);
-}
-
-function formatLanguages(languages: string[]) {
-  return languages.join(", ") || m.commonNone();
-}
-
-export function getRuleTarget(rule: RuleValue) {
-  switch (rule.type) {
-    case "container":
-    case "videoCodec":
-    case "audioCodec":
-      return formatCodec(rule.value);
-    case "maxResolution":
-      return `${rule.value}p`;
-    case "maxBitrate":
-      return formatBitrate(rule.value);
-    case "subtitleLanguages":
-      return formatLanguages(rule.value);
-  }
-}
 
 export function getRuleSource(rule: RuleValue, mediaInfo: MediaInfo) {
   switch (rule.type) {

@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { WorkerForm } from "./WorkerForm";
@@ -16,10 +15,12 @@ export function WorkerRenameButton({
   const popover = usePopover();
   const update = useMutation(
     q.workers.update.mutationOptions({
-      meta: { errorMessage: m.workerRenameError({ name: worker.name }) },
+      meta: {
+        errorMessage: m.workerRenameError({ name: worker.name }),
+        invalidates: [q.workers.key()],
+      },
       onSuccess() {
         popover.hide();
-        return queryClient.invalidateQueries({ queryKey: q.workers.key() });
       },
     }),
   );
