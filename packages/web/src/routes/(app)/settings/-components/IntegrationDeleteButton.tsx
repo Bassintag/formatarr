@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { integrationTypeLabels } from "../-lib/integrationForm";
@@ -18,11 +17,10 @@ export function IntegrationDeleteButton({
     q.integrations.remove.mutationOptions({
       meta: {
         errorMessage: m.commonCouldNotDelete({ name: integration.name }),
+        invalidates: [q.integrations.key(), q.libraries.key()],
       },
       onSuccess() {
         popover.hide();
-        queryClient.invalidateQueries({ queryKey: q.integrations.key() });
-        queryClient.invalidateQueries({ queryKey: q.libraries.key() });
       },
     }),
   );

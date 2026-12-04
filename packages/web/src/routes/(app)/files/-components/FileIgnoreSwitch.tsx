@@ -3,7 +3,6 @@ import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { Switch } from "@/components/Switch";
 import { getFileName } from "@/lib/file";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 
@@ -15,9 +14,7 @@ export function FileIgnoreSwitch({
     q.files.update.mutationOptions({
       meta: {
         errorMessage: m.commonCouldNotUpdate({ name: getFileName(file) }),
-      },
-      onSuccess() {
-        return queryClient.invalidateQueries({ queryKey: q.files.key() });
+        invalidates: [q.files.key()],
       },
     }),
   );

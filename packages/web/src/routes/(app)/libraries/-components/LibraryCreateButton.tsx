@@ -3,7 +3,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { LibraryForm } from "./LibraryForm";
@@ -12,12 +11,12 @@ export function LibraryCreateButton(props: ComponentProps<typeof Button>) {
   const popover = usePopover();
   const create = useMutation(
     q.libraries.create.mutationOptions({
-      meta: { errorMessage: m.libraryCreateError() },
+      meta: {
+        errorMessage: m.libraryCreateError(),
+        invalidates: [q.libraries.key()],
+      },
       onSuccess() {
         popover.hide();
-        queryClient.invalidateQueries({
-          queryKey: q.libraries.list.key(),
-        });
       },
     }),
   );

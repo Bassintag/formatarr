@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { LibraryForm } from "./LibraryForm";
@@ -16,12 +15,12 @@ export function LibraryUpdateButton({
   const popover = usePopover();
   const update = useMutation(
     q.libraries.update.mutationOptions({
-      meta: { errorMessage: m.commonCouldNotSave({ name: library.name }) },
+      meta: {
+        errorMessage: m.commonCouldNotSave({ name: library.name }),
+        invalidates: [q.libraries.key()],
+      },
       onSuccess() {
         popover.hide();
-        queryClient.invalidateQueries({
-          queryKey: q.libraries.list.key(),
-        });
       },
     }),
   );

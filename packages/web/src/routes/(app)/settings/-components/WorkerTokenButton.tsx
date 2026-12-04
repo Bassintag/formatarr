@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { WorkerTokenDialog } from "./WorkerTokenDialog";
@@ -17,11 +16,13 @@ export function WorkerTokenButton({
   const tokenPopover = usePopover();
   const regenerate = useMutation(
     q.workers.regenerateToken.mutationOptions({
-      meta: { errorMessage: m.workerTokenError({ name: worker.name }) },
+      meta: {
+        errorMessage: m.workerTokenError({ name: worker.name }),
+        invalidates: [q.workers.key()],
+      },
       onSuccess() {
         popover.hide();
         tokenPopover.show();
-        queryClient.invalidateQueries({ queryKey: q.workers.key() });
       },
     }),
   );

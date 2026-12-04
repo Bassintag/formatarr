@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogHeader } from "@/components/Dialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { IntegrationForm } from "./IntegrationForm";
@@ -18,12 +17,10 @@ export function IntegrationUpdateButton({
     q.integrations.update.mutationOptions({
       meta: {
         errorMessage: m.commonCouldNotSave({ name: integration.name }),
+        invalidates: [q.integrations.key()],
       },
       onSuccess() {
         popover.hide();
-        return queryClient.invalidateQueries({
-          queryKey: q.integrations.key(),
-        });
       },
     }),
   );

@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { getLibraryTotal } from "../-lib/library";
@@ -18,12 +17,12 @@ export function LibraryDeleteButton({
   const popover = usePopover();
   const remove = useMutation(
     q.libraries.remove.mutationOptions({
-      meta: { errorMessage: m.commonCouldNotDelete({ name: library.name }) },
+      meta: {
+        errorMessage: m.commonCouldNotDelete({ name: library.name }),
+        invalidates: [q.libraries.key()],
+      },
       onSuccess() {
         popover.hide();
-        queryClient.invalidateQueries({
-          queryKey: q.libraries.list.key(),
-        });
       },
     }),
   );

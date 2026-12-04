@@ -8,7 +8,6 @@ import { usePopover } from "@/hooks/usePopover";
 import { getFileName } from "@/lib/file";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
-import { invalidateJobs } from "../-lib/job";
 
 export function JobCancelButton({
   job,
@@ -17,11 +16,13 @@ export function JobCancelButton({
   const popover = usePopover();
   const cancel = useMutation(
     q.jobs.update.mutationOptions({
-      meta: { errorMessage: m.jobCancelError() },
+      meta: {
+        errorMessage: m.jobCancelError(),
+        invalidates: [q.jobs.key(), q.queue.key()],
+      },
       onSuccess() {
         popover.hide();
       },
-      onSettled: invalidateJobs,
     }),
   );
 

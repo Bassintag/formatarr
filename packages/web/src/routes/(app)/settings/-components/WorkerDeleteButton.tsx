@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { usePopover } from "@/hooks/usePopover";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 
@@ -15,10 +14,12 @@ export function WorkerDeleteButton({
   const popover = usePopover();
   const remove = useMutation(
     q.workers.remove.mutationOptions({
-      meta: { errorMessage: m.commonCouldNotDelete({ name: worker.name }) },
+      meta: {
+        errorMessage: m.commonCouldNotDelete({ name: worker.name }),
+        invalidates: [q.workers.key()],
+      },
       onSuccess() {
         popover.hide();
-        queryClient.invalidateQueries({ queryKey: q.workers.key() });
       },
     }),
   );

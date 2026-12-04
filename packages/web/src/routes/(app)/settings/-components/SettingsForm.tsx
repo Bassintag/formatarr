@@ -9,7 +9,6 @@ import {
 } from "@/components/Card";
 import { Skeleton } from "@/components/Skeleton";
 import { useAppForm } from "@/lib/form";
-import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
 import { settingsFormOptions } from "../-lib/settingsForm";
@@ -37,9 +36,7 @@ function SettingsFormContent() {
       meta: {
         successMessage: m.settingsSaved(),
         errorMessage: m.settingsSaveError(),
-      },
-      onSuccess() {
-        return queryClient.invalidateQueries({ queryKey: q.settings.key() });
+        invalidates: [q.settings.key()],
       },
     }),
   );
