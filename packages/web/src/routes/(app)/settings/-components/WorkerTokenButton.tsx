@@ -2,13 +2,7 @@ import type { Worker } from "@formatarr/contract";
 import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
-import {
-  Dialog,
-  DialogBody,
-  DialogClose,
-  DialogFooter,
-  DialogHeader,
-} from "@/components/Dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
@@ -35,22 +29,16 @@ export function WorkerTokenButton({
   return (
     <>
       <Button popoverTarget={popover.id} {...props} />
-      <Dialog id={popover.id}>
-        <DialogHeader>
-          {m.workerTokenRegenerateTitle({ name: worker.name })}
-        </DialogHeader>
-        <DialogBody>{m.workerTokenRegenerateBody()}</DialogBody>
-        <DialogFooter>
-          <DialogClose>{m.workerTokenKeep()}</DialogClose>
-          <Button
-            variant="solid"
-            disabled={regenerate.isPending}
-            onClick={() => regenerate.mutate({ id: worker.id })}
-          >
-            {m.workerTokenCreate()}
-          </Button>
-        </DialogFooter>
-      </Dialog>
+      <ConfirmDialog
+        id={popover.id}
+        title={m.workerTokenRegenerateTitle({ name: worker.name })}
+        cancelLabel={m.workerTokenKeep()}
+        confirmLabel={m.workerTokenCreate()}
+        pending={regenerate.isPending}
+        onConfirm={() => regenerate.mutate({ id: worker.id })}
+      >
+        {m.workerTokenRegenerateBody()}
+      </ConfirmDialog>
       <WorkerTokenDialog id={tokenPopover.id} token={regenerate.data?.token} />
     </>
   );

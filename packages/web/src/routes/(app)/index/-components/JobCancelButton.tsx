@@ -3,13 +3,7 @@ import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
-import {
-  Dialog,
-  DialogBody,
-  DialogClose,
-  DialogFooter,
-  DialogHeader,
-} from "@/components/Dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { usePopover } from "@/hooks/usePopover";
 import { getFileName } from "@/lib/file";
 import { q } from "@/orpc";
@@ -42,30 +36,28 @@ export function JobCancelButton({
   return (
     <>
       <Button popoverTarget={popover.id} {...props} />
-      <Dialog id={popover.id}>
-        <DialogHeader>{m.jobCancelTitle()}</DialogHeader>
-        <DialogBody>
-          <p>
-            <ParaglideMessage
-              message={m.jobCancelBody}
-              inputs={{ name: getFileName(job.file) }}
-              markup={{
-                file: ({ children }) => (
-                  <span className="font-mono text-data wrap-anywhere">
-                    {children}
-                  </span>
-                ),
-              }}
-            />
-          </p>
-        </DialogBody>
-        <DialogFooter>
-          <DialogClose>{m.jobKeep()}</DialogClose>
-          <Button variant="solid" disabled={cancel.isPending} onClick={confirm}>
-            {m.jobCancel()}
-          </Button>
-        </DialogFooter>
-      </Dialog>
+      <ConfirmDialog
+        id={popover.id}
+        title={m.jobCancelTitle()}
+        cancelLabel={m.jobKeep()}
+        confirmLabel={m.jobCancel()}
+        pending={cancel.isPending}
+        onConfirm={confirm}
+      >
+        <p>
+          <ParaglideMessage
+            message={m.jobCancelBody}
+            inputs={{ name: getFileName(job.file) }}
+            markup={{
+              file: ({ children }) => (
+                <span className="font-mono text-data wrap-anywhere">
+                  {children}
+                </span>
+              ),
+            }}
+          />
+        </p>
+      </ConfirmDialog>
     </>
   );
 }

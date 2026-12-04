@@ -2,13 +2,7 @@ import type { Worker } from "@formatarr/contract";
 import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
-import {
-  Dialog,
-  DialogBody,
-  DialogClose,
-  DialogFooter,
-  DialogHeader,
-} from "@/components/Dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
@@ -32,22 +26,16 @@ export function WorkerDeleteButton({
   return (
     <>
       <Button popoverTarget={popover.id} {...props} />
-      <Dialog id={popover.id}>
-        <DialogHeader>
-          {m.commonDeleteTitle({ name: worker.name })}
-        </DialogHeader>
-        <DialogBody>{m.workerDeleteBody()}</DialogBody>
-        <DialogFooter>
-          <DialogClose>{m.workerKeep()}</DialogClose>
-          <Button
-            variant="solid"
-            disabled={remove.isPending}
-            onClick={() => remove.mutate({ id: worker.id })}
-          >
-            {m.workerDelete()}
-          </Button>
-        </DialogFooter>
-      </Dialog>
+      <ConfirmDialog
+        id={popover.id}
+        title={m.commonDeleteTitle({ name: worker.name })}
+        cancelLabel={m.workerKeep()}
+        confirmLabel={m.workerDelete()}
+        pending={remove.isPending}
+        onConfirm={() => remove.mutate({ id: worker.id })}
+      >
+        {m.workerDeleteBody()}
+      </ConfirmDialog>
     </>
   );
 }

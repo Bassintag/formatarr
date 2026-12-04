@@ -1,13 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { Button } from "@/components/Button";
-import {
-  Dialog,
-  DialogBody,
-  DialogClose,
-  DialogFooter,
-  DialogHeader,
-} from "@/components/Dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { usePopover } from "@/hooks/usePopover";
 import { queryClient } from "@/lib/query";
 import { q } from "@/orpc";
@@ -28,20 +22,16 @@ export function ApiKeyRegenerateButton(props: ComponentProps<typeof Button>) {
   return (
     <>
       <Button popoverTarget={popover.id} {...props} />
-      <Dialog id={popover.id}>
-        <DialogHeader>{m.apiKeyRegenerateTitle()}</DialogHeader>
-        <DialogBody>{m.apiKeyRegenerateBody()}</DialogBody>
-        <DialogFooter>
-          <DialogClose>{m.apiKeyKeep()}</DialogClose>
-          <Button
-            variant="solid"
-            disabled={regenerate.isPending}
-            onClick={() => regenerate.mutate()}
-          >
-            {m.apiKeyRegenerateConfirm()}
-          </Button>
-        </DialogFooter>
-      </Dialog>
+      <ConfirmDialog
+        id={popover.id}
+        title={m.apiKeyRegenerateTitle()}
+        cancelLabel={m.apiKeyKeep()}
+        confirmLabel={m.apiKeyRegenerateConfirm()}
+        pending={regenerate.isPending}
+        onConfirm={() => regenerate.mutate()}
+      >
+        {m.apiKeyRegenerateBody()}
+      </ConfirmDialog>
     </>
   );
 }
