@@ -8,7 +8,6 @@ import { orpc } from "@/lib/orpc";
 import {
   assertCron,
   assertDirectory,
-  previewRules,
   setIntegrations,
   setRules,
 } from "@/library/library.lib";
@@ -85,16 +84,6 @@ const update = userBase.update.handler(async ({ context, input }) => {
   return updated;
 });
 
-const createPreview = userBase.createPreview.handler(({ context, input }) => {
-  orThrow(
-    context.db.query.libraries.findFirst({
-      columns: { id: true },
-      where: { id: input.id },
-    }),
-  );
-  return previewRules(context.db, input.id, input.rules);
-});
-
 const remove = userBase.remove.handler(async ({ context, input }) => {
   const removed = firstOrThrow(
     context.db
@@ -112,5 +101,4 @@ export const librariesRouter = orpc.libraries.router({
   get,
   update,
   remove,
-  createPreview,
 });
