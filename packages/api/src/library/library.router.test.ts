@@ -535,6 +535,67 @@ describe("libraries rules", () => {
     expect(jobCount()).toBe(0);
   });
 
+  test("update cancels queued jobs whose file now satisfies the rules", async () => {
+    const { call, db, library, file, statusOf } = harness();
+    const old = seedRule(db, library, { type: "container", value: "mkv" });
+    const id = file("queued");
+    const job = seedJob(db, id, [old.id]);
+
+    await call.libraries.update({
+      id: library,
+      rules: [{ enabled: true, type: "container", value: "mp4" }],
+    });
+
+    expect(
+      db.select().from(jobs).where(eq(jobs.id, job.id)).get(),
+    ).toMatchObject({ status: "cancelled" });
+    expect(statusOf(id)).toBe("done");
+  });
+
+  test("update replaces the rules of queued jobs when the unmet set changes", async () => {
+    const { call, db, library, file, statusOf } = harness();
+    const container = seedRule(db, library, {
+      type: "container",
+      value: "mkv",
+    });
+    const id = file("queued");
+    const job = seedJob(db, id, [container.id]);
+
+    const updated = await call.libraries.update({
+      id: library,
+      rules: [
+        { enabled: true, type: "container", value: "mp4" },
+        sample.videoCodec,
+      ],
+    });
+
+    const videoCodec = updated.rules.find((r) => r.type === "videoCodec");
+    expect(
+      db.select().from(jobRules).where(eq(jobRules.jobId, job.id)).all(),
+    ).toMatchObject([{ ruleId: videoCodec?.id }]);
+    expect(
+      db.select().from(jobs).where(eq(jobs.id, job.id)).get()?.status,
+    ).toBe("queued");
+    expect(statusOf(id)).toBe("queued");
+  });
+
+  test("update leaves running jobs untouched", async () => {
+    const { call, db, library, file, statusOf } = harness();
+    const old = seedRule(db, library, { type: "container", value: "mkv" });
+    const id = file("processing");
+    const job = seedJob(db, id, [old.id], { status: "running" });
+
+    await call.libraries.update({
+      id: library,
+      rules: [{ enabled: true, type: "container", value: "mp4" }],
+    });
+
+    expect(
+      db.select().from(jobs).where(eq(jobs.id, job.id)).get()?.status,
+    ).toBe("running");
+    expect(statusOf(id)).toBe("processing");
+  });
+
   test("other libraries are not re-evaluated", async () => {
     const { call, db, library } = harness();
     const other = seedLibrary(db, { name: "other" }).id;
