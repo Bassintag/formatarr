@@ -2,8 +2,9 @@ import { eq } from "drizzle-orm";
 import { userAuth } from "@/auth/auth.middleware";
 import { integrations } from "@/db/schema";
 import { testConnection } from "@/integration/arr.lib";
+import { findIntegration } from "@/integration/integration.lib";
 import { integrationOptions } from "@/integration/integration.options";
-import { firstOrThrow, hasChanges, orThrow } from "@/lib/db";
+import { firstOrThrow, hasChanges } from "@/lib/db";
 import { orpc } from "@/lib/orpc";
 
 const userIntegrations = orpc.integrations.use(userAuth);
@@ -21,12 +22,7 @@ const create = userIntegrations.create.handler(({ context, input }) => {
 });
 
 const get = userIntegrations.get.handler(({ context, input }) => {
-  return orThrow(
-    context.db.query.integrations.findFirst({
-      ...integrationOptions,
-      where: { id: input.id },
-    }),
-  );
+  return findIntegration(context, input.id);
 });
 
 const update = userIntegrations.update.handler(({ context, input }) => {
@@ -40,12 +36,7 @@ const update = userIntegrations.update.handler(({ context, input }) => {
         .returning({ id: integrations.id }),
     );
   }
-  return orThrow(
-    context.db.query.integrations.findFirst({
-      ...integrationOptions,
-      where: { id },
-    }),
-  );
+  return findIntegration(context, id);
 });
 
 const remove = userIntegrations.remove.handler(({ context, input }) => {
@@ -58,14 +49,7 @@ const remove = userIntegrations.remove.handler(({ context, input }) => {
 });
 
 const test = userIntegrations.test.handler(({ context, input }) => {
-  return testConnection(
-    orThrow(
-      context.db.query.integrations.findFirst({
-        ...integrationOptions,
-        where: { id: input.id },
-      }),
-    ),
-  );
+  return testConnection(findIntegration(context, input.id));
 });
 
 export const integrationsRouter = orpc.integrations.router({

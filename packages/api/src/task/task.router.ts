@@ -1,7 +1,10 @@
 import { workerAuth } from "@/auth/auth.middleware";
 import { orpc } from "@/lib/orpc";
-import { dispatchTasks } from "@/task/task.lib";
-import { connectWorker, disconnectWorker } from "@/worker/worker.lib";
+import {
+  connectWorker,
+  disconnectWorker,
+  dispatchTasks,
+} from "@/task/task.lib";
 
 const workerBase = orpc.tasks.use(workerAuth);
 

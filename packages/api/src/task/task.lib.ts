@@ -1,55 +1,31 @@
 import { basename } from "node:path";
 import type {
-  FileId,
   JobId,
   JobStatus,
   JobUpdate,
   WorkerId,
 } from "@formatarr/contract";
-import { and, eq, inArray, lt } from "drizzle-orm";
+import { ORPCError } from "@orpc/server";
+import { and, eq, lt } from "drizzle-orm";
 import type { Context } from "@/context";
 import { files, jobLogs, jobs, workers } from "@/db/schema";
-import { getJob, JOB_CHUNK_SIZE } from "@/job/job.lib";
-import { firstOrThrow, type Tx } from "@/lib/db";
+import { getJob } from "@/job/job.query";
+import {
+  applyJobChanges,
+  interruptJobs,
+  publishJobStatus,
+} from "@/job/job.status";
 import { touchWorker } from "@/worker/worker.lib";
 import { MAX_RUNNING_JOBS } from "@/worker/worker.options";
 
 type TaskContext = Pick<Context, "db" | "events" | "workers">;
 
+type WorkerContext = TaskContext;
+
 type JobReport = Omit<JobUpdate, "progress" | "status"> & {
   progress: number;
   status?: Extract<JobStatus, "failed">;
 };
-
-type JobChanges = Pick<JobReport, "id" | "progress"> & {
-  status?: Extract<JobStatus, "succeeded">;
-};
-
-type Interruption = {
-  reason: string;
-  maxRetries: number;
-  workerId?: WorkerId;
-  id?: JobId;
-};
-
-export async function publishJobStatus(
-  events: Context["events"],
-  ids: JobId[],
-  status: JobStatus,
-) {
-  for (const id of ids) {
-    await events.publish("event", { type: "job.status", id, status });
-  }
-}
-
-export async function publishInterrupted(
-  events: Context["events"],
-  interrupted: { id: JobId; status: JobStatus }[],
-) {
-  for (const { id, status } of interrupted) {
-    await publishJobStatus(events, [id], status);
-  }
-}
 
 export function claimTask(db: Context["db"], workerId: WorkerId) {
   return db.transaction((tx) => {
@@ -108,36 +84,8 @@ export async function dispatchTasks(context: TaskContext) {
   const tasks = context.workers.dispatch((id) => claimTask(context.db, id));
   await publishJobStatus(
     context.events,
-    tasks.map((task) => task.job.id),
-    "running",
+    tasks.map((task) => ({ id: task.job.id, status: "running" })),
   );
-}
-
-export function applyJobChanges(
-  tx: Tx,
-  workerId: WorkerId,
-  { id, ...changes }: JobChanges,
-) {
-  const { status } = changes;
-  const job = firstOrThrow(
-    tx
-      .update(jobs)
-      .set({ ...changes, finishedAt: status && new Date() })
-      .where(
-        and(
-          eq(jobs.id, id),
-          eq(jobs.workerId, workerId),
-          eq(jobs.status, "running"),
-        ),
-      )
-      .returning({ fileId: jobs.fileId }),
-  );
-  if (!status) return;
-  tx.insert(jobLogs).values({ jobId: id, message: "Succeeded" }).run();
-  tx.update(files)
-    .set({ status: "done" })
-    .where(and(eq(files.id, job.fileId), eq(files.status, "processing")))
-    .run();
 }
 
 export async function announceJob(
@@ -145,7 +93,7 @@ export async function announceJob(
   id: JobId,
   status: JobStatus,
 ) {
-  await publishJobStatus(context.events, [id], status);
+  await publishJobStatus(context.events, [{ id, status }]);
   await dispatchTasks(context);
 }
 
@@ -162,7 +110,7 @@ export async function updateJob(
     return interruptJobs(tx, { id, reason: error, maxRetries });
   });
   if (interrupted) {
-    await publishInterrupted(context.events, interrupted);
+    await publishJobStatus(context.events, interrupted);
     await dispatchTasks(context);
   } else {
     await context.events.publish("event", {
@@ -172,47 +120,6 @@ export async function updateJob(
     });
   }
   return getJob(context.db, id);
-}
-
-export function interruptJobs(
-  tx: Tx,
-  { reason, maxRetries, workerId, id }: Interruption,
-) {
-  const running = tx
-    .select({ id: jobs.id, fileId: jobs.fileId, attempts: jobs.attempts })
-    .from(jobs)
-    .where(
-      and(
-        eq(jobs.status, "running"),
-        workerId ? eq(jobs.workerId, workerId) : undefined,
-        id ? eq(jobs.id, id) : undefined,
-      ),
-    )
-    .all();
-  return running.map((job) => {
-    const status: Extract<JobStatus, "queued" | "failed"> =
-      job.attempts > maxRetries ? "failed" : "queued";
-    tx.update(jobs)
-      .set(
-        status === "failed"
-          ? { status, error: reason, finishedAt: new Date() }
-          : {
-              status,
-              workerId: null,
-              progress: 0,
-              error: null,
-              startedAt: null,
-            },
-      )
-      .where(eq(jobs.id, job.id))
-      .run();
-    tx.update(files)
-      .set({ status })
-      .where(and(eq(files.id, job.fileId), eq(files.status, "processing")))
-      .run();
-    tx.insert(jobLogs).values({ jobId: job.id, message: reason }).run();
-    return { id: job.id, status };
-  });
 }
 
 export async function expireJobs(
@@ -247,28 +154,41 @@ export async function expireJobs(
     context.workers.disconnect(workerId);
     await context.workers.close(workerId);
   }
-  await publishInterrupted(
+  await publishJobStatus(
     context.events,
     expired.flatMap((job) => job.interrupted),
   );
   await dispatchTasks(context);
 }
 
-export function cancelJobs(tx: Tx, fileIds: FileId[]) {
-  const cancelled: JobId[] = [];
-  for (let start = 0; start < fileIds.length; start += JOB_CHUNK_SIZE) {
-    const chunk = tx
-      .update(jobs)
-      .set({ status: "cancelled", finishedAt: new Date() })
-      .where(
-        and(
-          inArray(jobs.fileId, fileIds.slice(start, start + JOB_CHUNK_SIZE)),
-          inArray(jobs.status, ["queued", "running"]),
-        ),
-      )
-      .returning({ id: jobs.id })
-      .all();
-    cancelled.push(...chunk.map((job) => job.id));
-  }
-  return cancelled;
+export async function connectWorker(
+  context: WorkerContext,
+  id: WorkerId,
+  signal?: AbortSignal,
+) {
+  const messages = context.workers.connect(id, signal);
+  if (!messages) throw new ORPCError("CONFLICT");
+  touchWorker(context.db, id);
+  await context.events.publish("event", { type: "worker.connected", id });
+  return messages;
+}
+
+export async function disconnectWorker(
+  context: WorkerContext & Pick<Context, "settings">,
+  id: WorkerId,
+) {
+  context.workers.disconnect(id);
+  const { maxRetries } = (await context.settings.read()).jobs;
+  const interrupted = context.db.transaction((tx) => {
+    touchWorker(tx, id);
+    return interruptJobs(tx, {
+      workerId: id,
+      reason: "Worker disconnected",
+      maxRetries,
+      countAttempt: false,
+    });
+  });
+  await publishJobStatus(context.events, interrupted);
+  await context.events.publish("event", { type: "worker.disconnected", id });
+  await dispatchTasks(context);
 }

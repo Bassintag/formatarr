@@ -8,7 +8,7 @@ import { orpc } from "@/lib/orpc";
 import {
   assertCron,
   assertDirectory,
-  previewRules,
+  findLibrary,
   setIntegrations,
   setRules,
 } from "@/library/library.lib";
@@ -37,20 +37,13 @@ const create = userBase.create.handler(async ({ context, input }) => {
     if (rules !== undefined) setRules(tx, row.id, rules);
     return row;
   });
-  const created = orThrow(
-    context.db.query.libraries.findFirst({ ...libraryOptions, where: { id } }),
-  ) as Library;
+  const created = findLibrary(context, id);
   context.schedulers.scan.update(created);
   return created;
 });
 
 const get = userBase.get.handler(({ context, input }) => {
-  return orThrow(
-    context.db.query.libraries.findFirst({
-      ...libraryOptions,
-      where: { id: input.id },
-    }),
-  ) as Library;
+  return findLibrary(context, input.id);
 });
 
 const update = userBase.update.handler(async ({ context, input }) => {
@@ -78,21 +71,9 @@ const update = userBase.update.handler(async ({ context, input }) => {
     await reevaluateLibrary(context, id);
   }
   if (changes.enabled) await dispatchTasks(context);
-  const updated = orThrow(
-    context.db.query.libraries.findFirst({ ...libraryOptions, where: { id } }),
-  ) as Library;
+  const updated = findLibrary(context, id);
   context.schedulers.scan.update(updated);
   return updated;
-});
-
-const createPreview = userBase.createPreview.handler(({ context, input }) => {
-  orThrow(
-    context.db.query.libraries.findFirst({
-      columns: { id: true },
-      where: { id: input.id },
-    }),
-  );
-  return previewRules(context.db, input.id, input.rules);
 });
 
 const remove = userBase.remove.handler(async ({ context, input }) => {
@@ -112,5 +93,4 @@ export const librariesRouter = orpc.libraries.router({
   get,
   update,
   remove,
-  createPreview,
 });

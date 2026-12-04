@@ -2,13 +2,15 @@ import fs from "node:fs";
 import { extname } from "node:path";
 import type { FileId, JobId, LibraryId } from "@formatarr/contract";
 import { and, eq, inArray } from "drizzle-orm";
+import { chunk } from "es-toolkit";
 import type { Context } from "@/context";
 import { files } from "@/db/schema";
 import { createJobsForFiles } from "@/job/job.lib";
+import { cancelJobs, publishJobStatus } from "@/job/job.status";
 import { orThrow } from "@/lib/db";
 import { assertDirectory } from "@/library/library.lib";
 import { probeFiles } from "@/probe/probe.lib";
-import { cancelJobs, dispatchTasks, publishJobStatus } from "@/task/task.lib";
+import { dispatchTasks } from "@/task/task.lib";
 
 const MEDIA_EXTENSIONS = new Set([
   ".mkv",
@@ -24,8 +26,6 @@ const MEDIA_EXTENSIONS = new Set([
   ".mpg",
   ".mpeg",
 ]);
-
-const DELETE_CHUNK_SIZE = 500;
 
 type ScanContext = Pick<
   Context,
@@ -93,14 +93,9 @@ export async function scanLibrary(
 
     cancelled = cancelJobs(tx, updated);
 
-    for (let start = 0; start < deleted.length; start += DELETE_CHUNK_SIZE) {
+    for (const part of chunk(deleted, 500)) {
       tx.delete(files)
-        .where(
-          and(
-            eq(files.libraryId, libraryId),
-            inArray(files.id, deleted.slice(start, start + DELETE_CHUNK_SIZE)),
-          ),
-        )
+        .where(and(eq(files.libraryId, libraryId), inArray(files.id, part)))
         .run();
     }
 
@@ -117,7 +112,10 @@ export async function scanLibrary(
     }
   });
 
-  await publishJobStatus(context.events, cancelled, "cancelled");
+  await publishJobStatus(
+    context.events,
+    cancelled.map((id) => ({ id, status: "cancelled" })),
+  );
   if (deleted.length > 0 || cancelled.length > 0) await dispatchTasks(context);
 
   await probeFiles(context, [...created, ...updated]);

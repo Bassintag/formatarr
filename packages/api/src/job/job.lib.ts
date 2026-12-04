@@ -10,6 +10,7 @@ import type {
 } from "@formatarr/contract";
 import { ORPCError } from "@orpc/server";
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
+import { chunk } from "es-toolkit";
 import type { Context } from "@/context";
 import {
   files,
@@ -19,24 +20,12 @@ import {
   rules as rulesTable,
 } from "@/db/schema";
 import { jobDetailsOptions, jobOptions } from "@/job/job.options";
+import { getJob } from "@/job/job.query";
+import { publishJobStatus } from "@/job/job.status";
 import { firstOrThrow, orThrow, type Tx } from "@/lib/db";
 import { probeFiles } from "@/probe/probe.lib";
 import { findUnmetRules } from "@/rules/rule.lib";
-import { announceJob, dispatchTasks, publishJobStatus } from "@/task/task.lib";
-
-export const JOB_CHUNK_SIZE = 500;
-
-export function getJob(db: Context["db"] | Tx, id: JobId) {
-  return orThrow(
-    db.query.jobs.findFirst({ ...jobOptions, where: { id } }),
-  ) as Job;
-}
-
-export function getJobDetails(db: Context["db"], id: JobId) {
-  return orThrow(
-    db.query.jobs.findFirst({ ...jobDetailsOptions, where: { id } }),
-  ) as JobDetails;
-}
+import { announceJob, dispatchTasks } from "@/task/task.lib";
 
 function releaseFile(tx: Tx, fileId: FileId) {
   tx.update(files)
@@ -98,6 +87,21 @@ export function evaluableFiles(table: typeof files, libraryId: LibraryId) {
   );
 }
 
+function selectEnabledRules(tx: Tx, libraryId: LibraryId) {
+  return tx
+    .select({
+      id: rulesTable.id,
+      type: rulesTable.type,
+      value: rulesTable.value,
+    })
+    .from(rulesTable)
+    .where(
+      and(eq(rulesTable.libraryId, libraryId), eq(rulesTable.enabled, true)),
+    )
+    .orderBy(asc(rulesTable.id))
+    .all() as (RuleValue & { id: RuleId })[];
+}
+
 export async function createJobsForFiles(
   context: Pick<Context, "db" | "events" | "logger" | "workers">,
   ids: FileId[],
@@ -107,7 +111,7 @@ export async function createJobsForFiles(
   const rulesByLibrary = new Map<LibraryId, (RuleValue & { id: RuleId })[]>();
 
   db.transaction((tx) => {
-    for (let start = 0; start < ids.length; start += JOB_CHUNK_SIZE) {
+    for (const part of chunk(ids, 500)) {
       const candidates = tx
         .select({
           id: files.id,
@@ -117,7 +121,7 @@ export async function createJobsForFiles(
         .from(files)
         .where(
           and(
-            inArray(files.id, ids.slice(start, start + JOB_CHUNK_SIZE)),
+            inArray(files.id, part),
             eq(files.status, "pending"),
             eq(files.ignored, false),
             isNotNull(files.mediaInfo),
@@ -128,21 +132,7 @@ export async function createJobsForFiles(
       for (const file of candidates) {
         let rules = rulesByLibrary.get(file.libraryId);
         if (!rules) {
-          rules = tx
-            .select({
-              id: rulesTable.id,
-              type: rulesTable.type,
-              value: rulesTable.value,
-            })
-            .from(rulesTable)
-            .where(
-              and(
-                eq(rulesTable.libraryId, file.libraryId),
-                eq(rulesTable.enabled, true),
-              ),
-            )
-            .orderBy(asc(rulesTable.id))
-            .all() as (RuleValue & { id: RuleId })[];
+          rules = selectEnabledRules(tx, file.libraryId);
           rulesByLibrary.set(file.libraryId, rules);
         }
         const unmet = findUnmetRules(rules, file.mediaInfo as MediaInfo);
@@ -170,7 +160,10 @@ export async function createJobsForFiles(
     }
   });
 
-  await publishJobStatus(events, createdJobs, "queued");
+  await publishJobStatus(
+    events,
+    createdJobs.map((id) => ({ id, status: "queued" })),
+  );
   if (createdJobs.length > 0) await dispatchTasks(context);
 
   return createdJobs;
@@ -222,23 +215,78 @@ export async function reevaluateLibrary(
   context: Pick<Context, "db" | "events" | "logger" | "workers">,
   libraryId: LibraryId,
 ) {
-  const ids = context.db.transaction((tx) => {
+  const { ids, cancelled } = context.db.transaction((tx) => {
     const candidates = tx
-      .select({ id: files.id, status: files.status })
+      .select({ id: files.id })
       .from(files)
       .where(evaluableFiles(files, libraryId))
       .all();
-    const reset = candidates
-      .filter((file) => file.status === "done")
-      .map((file) => file.id);
-    for (let start = 0; start < reset.length; start += JOB_CHUNK_SIZE) {
-      tx.update(files)
-        .set({ status: "pending" })
-        .where(inArray(files.id, reset.slice(start, start + JOB_CHUNK_SIZE)))
-        .run();
-    }
-    return candidates.map((file) => file.id);
+    tx.update(files)
+      .set({ status: "pending" })
+      .where(and(evaluableFiles(files, libraryId), eq(files.status, "done")))
+      .run();
+    return {
+      ids: candidates.map((file) => file.id),
+      cancelled: revalidateQueuedJobs(tx, libraryId),
+    };
   });
 
+  await publishJobStatus(
+    context.events,
+    cancelled.map((id) => ({ id, status: "cancelled" })),
+  );
   return createJobsForFiles(context, ids);
+}
+
+function revalidateQueuedJobs(tx: Tx, libraryId: LibraryId) {
+  const cancelled: JobId[] = [];
+  const rules = selectEnabledRules(tx, libraryId);
+  const queued = tx
+    .select({
+      id: jobs.id,
+      fileId: jobs.fileId,
+      mediaInfo: files.mediaInfo,
+    })
+    .from(jobs)
+    .innerJoin(files, eq(files.id, jobs.fileId))
+    .where(and(eq(files.libraryId, libraryId), eq(jobs.status, "queued")))
+    .all();
+
+  for (const job of queued) {
+    if (!job.mediaInfo) continue;
+    const unmet = findUnmetRules(rules, job.mediaInfo as MediaInfo);
+    if (unmet.length === 0) {
+      tx.update(jobs)
+        .set({ status: "cancelled", finishedAt: new Date() })
+        .where(eq(jobs.id, job.id))
+        .run();
+      tx.update(files)
+        .set({ status: "done" })
+        .where(eq(files.id, job.fileId))
+        .run();
+      tx.insert(jobLogs)
+        .values({ jobId: job.id, message: "Cancelled: rules satisfied" })
+        .run();
+      cancelled.push(job.id);
+      continue;
+    }
+    const current = tx
+      .select({ ruleId: jobRules.ruleId })
+      .from(jobRules)
+      .where(eq(jobRules.jobId, job.id))
+      .all()
+      .map((row) => row.ruleId);
+    const next = unmet.map((rule) => rule.id);
+    if (
+      current.length === next.length &&
+      next.every((id) => current.includes(id))
+    ) {
+      continue;
+    }
+    tx.delete(jobRules).where(eq(jobRules.jobId, job.id)).run();
+    tx.insert(jobRules)
+      .values(next.map((ruleId) => ({ jobId: job.id, ruleId })))
+      .run();
+  }
+  return cancelled;
 }

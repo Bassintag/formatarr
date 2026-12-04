@@ -7,7 +7,7 @@ import { EnvSchema } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
 import { createWorkers } from "@/lib/workers";
 import { router } from "@/router";
-import { ConfigSchema } from "@/settings/config.schema";
+import { ConfigSchema, mergeConfig } from "@/settings/config.schema";
 
 export type TestContext = RequestContext;
 
@@ -42,10 +42,7 @@ export function createTestContext(
     settings: {
       read: async () => config,
       update: async (patch) => {
-        config = ConfigSchema.parse({
-          auth: { ...config.auth, ...patch.auth },
-          jobs: { ...config.jobs, ...patch.jobs },
-        });
+        config = mergeConfig(config, patch);
         return config;
       },
     },

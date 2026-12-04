@@ -1,6 +1,7 @@
 import type { AppEvent } from "@formatarr/contract";
 import { MemoryPublisher } from "@orpc/publisher/memory";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+import { interruptJobs } from "@/job/job.status";
 import { createDb } from "@/lib/db";
 import { createEnv } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
@@ -8,7 +9,7 @@ import { createSettings } from "@/lib/settings";
 import { createWorkers } from "@/lib/workers";
 import { createProbeRunner } from "@/probe/probe.lib";
 import { createScanScheduler } from "@/scan/scan.scheduler";
-import { expireJobs, interruptJobs } from "@/task/task.lib";
+import { expireJobs } from "@/task/task.lib";
 
 const EXPIRY_INTERVAL_MS = 5000;
 
@@ -35,7 +36,11 @@ export async function createContext() {
   });
   const { maxRetries } = (await context.settings.read()).jobs;
   context.db.transaction((tx) =>
-    interruptJobs(tx, { reason: "API restarted", maxRetries }),
+    interruptJobs(tx, {
+      reason: "API restarted",
+      maxRetries,
+      countAttempt: false,
+    }),
   );
   setInterval(() => {
     expireJobs(context).catch((err) =>

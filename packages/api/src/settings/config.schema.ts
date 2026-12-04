@@ -32,3 +32,10 @@ export type ConfigUpdate = {
   auth?: Partial<Config["auth"]>;
   jobs?: Partial<Config["jobs"]>;
 };
+
+export function mergeConfig(current: Config, patch: ConfigUpdate) {
+  return ConfigSchema.parse({
+    auth: { ...current.auth, ...patch.auth },
+    jobs: { ...current.jobs, ...patch.jobs },
+  });
+}

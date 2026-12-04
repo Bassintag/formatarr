@@ -3,12 +3,12 @@ import { basename } from "node:path";
 import type { AppEvent, WorkerId } from "@formatarr/contract";
 import { eq } from "drizzle-orm";
 import { files, jobs, workers } from "@/db/schema";
+import { cancelJobs, interruptJobs } from "@/job/job.status";
 import {
-  cancelJobs,
   claimTask,
+  disconnectWorker,
   dispatchTasks,
   expireJobs,
-  interruptJobs,
 } from "@/task/task.lib";
 import { createTestContext } from "@/testing/harness";
 import {
@@ -19,7 +19,6 @@ import {
   seedRule,
   seedWorker,
 } from "@/testing/seed";
-import { disconnectWorker } from "@/worker/worker.lib";
 
 function setup() {
   const context = createTestContext();
@@ -222,15 +221,26 @@ describe("interruptJobs", () => {
     expect(fileRow(file.id)?.status).toBe("failed");
   });
 
-  test("limits the retries of a worker that keeps disconnecting", async () => {
+  test("does not count an interruption as an attempt", () => {
+    const { db, worker, assign, jobRow } = setup();
+    const { job } = assign(worker.id, "running", { attempts: 3 });
+
+    db.transaction((tx) =>
+      interruptJobs(tx, { ...interruption, countAttempt: false }),
+    );
+
+    expect(jobRow(job.id)).toMatchObject({ status: "queued", attempts: 2 });
+  });
+
+  test("never fails a worker that keeps disconnecting", async () => {
     const { context, worker, queue, connect, jobRow } = setup();
     const { job } = queue();
 
-    for (const status of ["queued", "queued", "failed"] as const) {
+    for (let i = 0; i < 4; i++) {
       connect(worker.id);
       await dispatchTasks(context);
       await disconnectWorker(context, worker.id);
-      expect(jobRow(job.id)?.status).toBe(status);
+      expect(jobRow(job.id)).toMatchObject({ status: "queued", attempts: 0 });
     }
   });
 });
