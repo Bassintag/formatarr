@@ -10,6 +10,7 @@ import type {
 } from "@formatarr/contract";
 import { ORPCError } from "@orpc/server";
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
+import { chunk } from "es-toolkit";
 import type { Context } from "@/context";
 import {
   files,
@@ -23,8 +24,6 @@ import { firstOrThrow, orThrow, type Tx } from "@/lib/db";
 import { probeFiles } from "@/probe/probe.lib";
 import { findUnmetRules } from "@/rules/rule.lib";
 import { announceJob, dispatchTasks, publishJobStatus } from "@/task/task.lib";
-
-export const JOB_CHUNK_SIZE = 500;
 
 export function getJob(db: Context["db"] | Tx, id: JobId) {
   return orThrow(
@@ -122,7 +121,7 @@ export async function createJobsForFiles(
   const rulesByLibrary = new Map<LibraryId, (RuleValue & { id: RuleId })[]>();
 
   db.transaction((tx) => {
-    for (let start = 0; start < ids.length; start += JOB_CHUNK_SIZE) {
+    for (const part of chunk(ids, 500)) {
       const candidates = tx
         .select({
           id: files.id,
@@ -132,7 +131,7 @@ export async function createJobsForFiles(
         .from(files)
         .where(
           and(
-            inArray(files.id, ids.slice(start, start + JOB_CHUNK_SIZE)),
+            inArray(files.id, part),
             eq(files.status, "pending"),
             eq(files.ignored, false),
             isNotNull(files.mediaInfo),
@@ -225,19 +224,14 @@ export async function reevaluateLibrary(
 ) {
   const { ids, cancelled } = context.db.transaction((tx) => {
     const candidates = tx
-      .select({ id: files.id, status: files.status })
+      .select({ id: files.id })
       .from(files)
       .where(evaluableFiles(files, libraryId))
       .all();
-    const reset = candidates
-      .filter((file) => file.status === "done")
-      .map((file) => file.id);
-    for (let start = 0; start < reset.length; start += JOB_CHUNK_SIZE) {
-      tx.update(files)
-        .set({ status: "pending" })
-        .where(inArray(files.id, reset.slice(start, start + JOB_CHUNK_SIZE)))
-        .run();
-    }
+    tx.update(files)
+      .set({ status: "pending" })
+      .where(and(evaluableFiles(files, libraryId), eq(files.status, "done")))
+      .run();
     return {
       ids: candidates.map((file) => file.id),
       cancelled: revalidateQueuedJobs(tx, libraryId),

@@ -4,7 +4,7 @@ import {
   MediaInfoSchema,
 } from "@formatarr/contract";
 import { eq, inArray } from "drizzle-orm";
-import { Semaphore } from "es-toolkit";
+import { chunk, Semaphore } from "es-toolkit";
 import { z } from "zod";
 import type { Context } from "@/context";
 import { files } from "@/db/schema";
@@ -35,8 +35,6 @@ const RawProbeSchema = z.object({
 });
 
 type RawStream = z.infer<typeof RawStreamSchema>;
-
-const PROBE_CHUNK_SIZE = 500;
 
 export function createProbeRunner(ffprobePath: string): ProbeRunner {
   return async (path) => {
@@ -135,11 +133,11 @@ export async function probeFiles(context: ProbeContext, ids: FileId[]) {
     }
   };
 
-  for (let start = 0; start < ids.length; start += PROBE_CHUNK_SIZE) {
+  for (const part of chunk(ids, 500)) {
     const rows = db
       .select({ id: files.id, path: files.path })
       .from(files)
-      .where(inArray(files.id, ids.slice(start, start + PROBE_CHUNK_SIZE)))
+      .where(inArray(files.id, part))
       .all();
     await Promise.all(rows.map(probeOne));
   }

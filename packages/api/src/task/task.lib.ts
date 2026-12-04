@@ -7,9 +7,10 @@ import type {
   WorkerId,
 } from "@formatarr/contract";
 import { and, eq, inArray, lt } from "drizzle-orm";
+import { chunk } from "es-toolkit";
 import type { Context } from "@/context";
 import { files, jobLogs, jobs, workers } from "@/db/schema";
-import { getJob, JOB_CHUNK_SIZE } from "@/job/job.lib";
+import { getJob } from "@/job/job.lib";
 import { firstOrThrow, type Tx } from "@/lib/db";
 import { touchWorker } from "@/worker/worker.lib";
 import { MAX_RUNNING_JOBS } from "@/worker/worker.options";
@@ -260,19 +261,19 @@ export async function expireJobs(
 
 export function cancelJobs(tx: Tx, fileIds: FileId[]) {
   const cancelled: JobId[] = [];
-  for (let start = 0; start < fileIds.length; start += JOB_CHUNK_SIZE) {
-    const chunk = tx
+  for (const part of chunk(fileIds, 500)) {
+    const updated = tx
       .update(jobs)
       .set({ status: "cancelled", finishedAt: new Date() })
       .where(
         and(
-          inArray(jobs.fileId, fileIds.slice(start, start + JOB_CHUNK_SIZE)),
+          inArray(jobs.fileId, part),
           inArray(jobs.status, ["queued", "running"]),
         ),
       )
       .returning({ id: jobs.id })
       .all();
-    cancelled.push(...chunk.map((job) => job.id));
+    cancelled.push(...updated.map((job) => job.id));
   }
   return cancelled;
 }
