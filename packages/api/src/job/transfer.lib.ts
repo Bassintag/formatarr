@@ -100,6 +100,8 @@ function replaceSource(
   }
 }
 
+const DURATION_TOLERANCE = 1;
+
 export async function receiveResult(
   context: TransferContext,
   workerId: WorkerId,
@@ -122,6 +124,12 @@ export async function receiveResult(
       });
     }
     const mediaInfo = await probeResult(context.probe, partial);
+    const expected = valueOrThrow(file.mediaInfo).durationSeconds;
+    if (Math.abs(mediaInfo.durationSeconds - expected) > DURATION_TOLERANCE) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "Output duration does not match the source",
+      });
+    }
     await preparePartial(file.path, partial);
     replaceSource(context, workerId, {
       id,

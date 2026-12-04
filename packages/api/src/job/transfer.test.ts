@@ -387,6 +387,25 @@ describe("jobs.result", () => {
     expect((await call.jobs.get({ id: job.id })).status).toBe("running");
   });
 
+  test("rejects an output whose duration differs from the source", async () => {
+    const state = await setup({
+      probe: async () => ({
+        format: {
+          format_name: "matroska,webm",
+          duration: "60",
+          bit_rate: "1000",
+        },
+        streams: [{ codec_type: "video", codec_name: "hevc" }],
+      }),
+    });
+
+    await expect(
+      state.owner.call.jobs.setResult(upload(state.job.id)),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    await expectUntouched(state);
+  });
+
   test("rejects another worker", async () => {
     const { asWorker, job } = await setup();
 
