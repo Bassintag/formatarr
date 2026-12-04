@@ -3,7 +3,8 @@ pre-commit:
   jobs:
     - name: biome
       glob: "*.{ts,tsx,js,json,jsonc,css}"
-      run: bunx biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
     - name: typecheck
       glob: "*.{ts,tsx}"
       run: bun run typecheck
