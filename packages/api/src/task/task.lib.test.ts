@@ -222,15 +222,26 @@ describe("interruptJobs", () => {
     expect(fileRow(file.id)?.status).toBe("failed");
   });
 
-  test("limits the retries of a worker that keeps disconnecting", async () => {
+  test("does not count an interruption as an attempt", () => {
+    const { db, worker, assign, jobRow } = setup();
+    const { job } = assign(worker.id, "running", { attempts: 3 });
+
+    db.transaction((tx) =>
+      interruptJobs(tx, { ...interruption, countAttempt: false }),
+    );
+
+    expect(jobRow(job.id)).toMatchObject({ status: "queued", attempts: 2 });
+  });
+
+  test("never fails a worker that keeps disconnecting", async () => {
     const { context, worker, queue, connect, jobRow } = setup();
     const { job } = queue();
 
-    for (const status of ["queued", "queued", "failed"] as const) {
+    for (let i = 0; i < 4; i++) {
       connect(worker.id);
       await dispatchTasks(context);
       await disconnectWorker(context, worker.id);
-      expect(jobRow(job.id)?.status).toBe(status);
+      expect(jobRow(job.id)).toMatchObject({ status: "queued", attempts: 0 });
     }
   });
 });

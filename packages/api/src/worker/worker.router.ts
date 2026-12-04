@@ -65,6 +65,7 @@ const remove = userBase.remove.handler(async ({ context, input }) => {
       workerId: input.id,
       reason: "Worker removed",
       maxRetries,
+      countAttempt: false,
     });
     firstOrThrow(
       tx

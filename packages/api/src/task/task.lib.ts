@@ -30,6 +30,7 @@ type Interruption = {
   maxRetries: number;
   workerId?: WorkerId;
   id?: JobId;
+  countAttempt?: boolean;
 };
 
 export async function publishJobStatus(
@@ -176,7 +177,7 @@ export async function updateJob(
 
 export function interruptJobs(
   tx: Tx,
-  { reason, maxRetries, workerId, id }: Interruption,
+  { reason, maxRetries, workerId, id, countAttempt = true }: Interruption,
 ) {
   const running = tx
     .select({ id: jobs.id, fileId: jobs.fileId, attempts: jobs.attempts })
@@ -191,13 +192,16 @@ export function interruptJobs(
     .all();
   return running.map((job) => {
     const status: Extract<JobStatus, "queued" | "failed"> =
-      job.attempts > maxRetries ? "failed" : "queued";
+      countAttempt && job.attempts > maxRetries ? "failed" : "queued";
     tx.update(jobs)
       .set(
         status === "failed"
           ? { status, error: reason, finishedAt: new Date() }
           : {
               status,
+              attempts: countAttempt
+                ? job.attempts
+                : Math.max(job.attempts - 1, 0),
               workerId: null,
               progress: 0,
               error: null,

@@ -75,6 +75,7 @@ export async function disconnectWorker(
       workerId: id,
       reason: "Worker disconnected",
       maxRetries,
+      countAttempt: false,
     });
   });
   await publishInterrupted(context.events, interrupted);

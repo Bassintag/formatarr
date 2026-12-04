@@ -35,7 +35,11 @@ export async function createContext() {
   });
   const { maxRetries } = (await context.settings.read()).jobs;
   context.db.transaction((tx) =>
-    interruptJobs(tx, { reason: "API restarted", maxRetries }),
+    interruptJobs(tx, {
+      reason: "API restarted",
+      maxRetries,
+      countAttempt: false,
+    }),
   );
   setInterval(() => {
     expireJobs(context).catch((err) =>
