@@ -9,7 +9,7 @@ import { createWorkers } from "@/lib/workers";
 import { router } from "@/router";
 import { ConfigSchema, mergeConfig } from "@/settings/config.schema";
 
-export type TestContext = RequestContext;
+type TestContext = RequestContext;
 
 export const noopScanScheduler: TestContext["schedulers"]["scan"] = {
   scan: async () => {},

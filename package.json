@@ -27,7 +27,8 @@
     "build": "bun run --filter '*' build",
     "test": "bun test --parallel --no-isolate",
     "typecheck": "bun run --filter @formatarr/web i18n && bun check --no-script",
-    "check": "biome check . && bun run typecheck",
+    "fallow": "fallow dead-code && fallow dupes && fallow health --complexity",
+    "check": "biome check . && bun run typecheck && bun run fallow",
     "format": "biome check --write .",
     "db:generate": "bun run --filter @formatarr/api db:generate",
     "db:migrate": "bun run --filter @formatarr/api db:migrate",
@@ -38,6 +39,7 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@types/bun": "catalog:",
+    "fallow": "^3.53.0",
     "lefthook": "2.2.4",
     "typescript": "catalog:"
   }

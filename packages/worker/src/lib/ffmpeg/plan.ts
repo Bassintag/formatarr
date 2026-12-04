@@ -7,13 +7,13 @@ import type {
 
 type SourceTrack<T> = T & { index: number };
 
-export type AudioTrack = SourceTrack<MediaInfo["audio"][number]> & {
+type AudioTrack = SourceTrack<MediaInfo["audio"][number]> & {
   target?: AudioCodec;
 };
 
-export type SubtitleTrack = SourceTrack<MediaInfo["subtitles"][number]>;
+type SubtitleTrack = SourceTrack<MediaInfo["subtitles"][number]>;
 
-export type VideoSettings = {
+type VideoSettings = {
   codec?: VideoCodec;
   height?: number;
   maxBitrate?: number;

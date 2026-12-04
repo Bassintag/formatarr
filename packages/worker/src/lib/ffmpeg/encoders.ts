@@ -2,7 +2,7 @@ import { type VideoCodec, VideoCodecSchema } from "@formatarr/contract";
 import { VIDEO_ENCODERS } from "@/lib/ffmpeg/codecs";
 
 const ACCELERATORS = ["nvenc", "qsv", "vaapi"] as const;
-export type Accelerator = (typeof ACCELERATORS)[number];
+type Accelerator = (typeof ACCELERATORS)[number];
 export type Accelerators = Partial<Record<VideoCodec, Accelerator>>;
 
 type VideoEncoder = {

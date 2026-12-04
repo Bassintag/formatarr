@@ -8,10 +8,8 @@ import { workers } from "@/db/schema";
 import { hashWorkerToken } from "@/worker/worker.lib";
 
 type AuthUser = { username: string };
-export type AuthWorker = { id: WorkerId };
-export type Actor =
-  | ({ kind: "user" } & AuthUser)
-  | ({ kind: "worker" } & AuthWorker);
+type AuthWorker = { id: WorkerId };
+type Actor = ({ kind: "user" } & AuthUser) | ({ kind: "worker" } & AuthWorker);
 
 const base = os.$context<RequestContext>();
 

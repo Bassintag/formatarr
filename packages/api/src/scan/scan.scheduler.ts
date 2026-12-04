@@ -98,5 +98,3 @@ export async function createScanScheduler(
 
   return { scan, update, remove };
 }
-
-export type ScanScheduler = Awaited<ReturnType<typeof createScanScheduler>>;

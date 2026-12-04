@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import type { Page, Pagination } from "@formatarr/contract";
 import { ORPCError } from "@orpc/server";
-import { and, count, type SQL, sql } from "drizzle-orm";
+import { count } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { relations } from "@/db/relations";
 
@@ -59,8 +59,4 @@ export function firstOrThrow<T>(query: { all(): T[] }) {
 
 export function hasChanges(changes: Record<string, unknown>) {
   return Object.values(changes).some((value) => value !== undefined);
-}
-
-export function buildWhere(conditions: (SQL | undefined)[]) {
-  return and(...conditions) ?? sql`true`;
 }
