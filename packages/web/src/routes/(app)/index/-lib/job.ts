@@ -9,7 +9,7 @@ import {
 import { uniq } from "es-toolkit";
 import { create } from "zustand";
 import { formatBitrate } from "@/lib/format";
-import { formatCodec } from "@/lib/rule";
+import { formatCodec, formatLanguages } from "@/lib/rule";
 import { m } from "@/paraglide/messages.js";
 
 export const jobStatuses: Record<
@@ -28,25 +28,6 @@ export const QueueStatusSchema = JobStatusSchema.exclude(["running"]);
 export const useSelectedJob = create<{ id?: JobId }>(() => ({}));
 
 export const JOB_PANEL_ID = "job-panel";
-
-function formatLanguages(languages: string[]) {
-  return languages.join(", ") || m.commonNone();
-}
-
-export function getRuleTarget(rule: RuleValue) {
-  switch (rule.type) {
-    case "container":
-    case "videoCodec":
-    case "audioCodec":
-      return formatCodec(rule.value);
-    case "maxResolution":
-      return `${rule.value}p`;
-    case "maxBitrate":
-      return formatBitrate(rule.value);
-    case "subtitleLanguages":
-      return formatLanguages(rule.value);
-  }
-}
 
 export function getRuleSource(rule: RuleValue, mediaInfo: MediaInfo) {
   switch (rule.type) {

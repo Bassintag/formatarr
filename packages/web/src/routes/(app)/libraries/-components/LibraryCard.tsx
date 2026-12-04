@@ -1,8 +1,10 @@
 import type { Library } from "@formatarr/contract";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/Card";
 import { Distribution, DistributionSegment } from "@/components/Distribution";
+import { Format, FormatValue } from "@/components/Format";
 import { Status } from "@/components/Status";
 import { formatNumber } from "@/lib/format";
+import { formatRule } from "@/lib/rule";
 import { m } from "@/paraglide/messages.js";
 import { getLibraryTotal } from "../-lib/library";
 import { LibraryDeleteButton } from "./LibraryDeleteButton";
@@ -11,6 +13,7 @@ import { LibraryUpdateButton } from "./LibraryUpdateButton";
 
 export function LibraryCard({ library }: { library: Library }) {
   const total = getLibraryTotal(library);
+  const rules = library.rules.filter((rule) => rule.enabled);
   let label: string;
   if (library.scanCron) {
     label = m.libraryScansOn({ cron: library.scanCron });
@@ -47,6 +50,20 @@ export function LibraryCard({ library }: { library: Library }) {
             {m.commonFilesCount({ count: total })}
           </p>
         </div>
+        {rules.length > 0 && (
+          <ul
+            aria-label={m.rulesTitle()}
+            className="flex flex-row flex-wrap gap-2"
+          >
+            {rules.map((rule) => (
+              <li key={rule.id}>
+                <Format>
+                  <FormatValue>{formatRule(rule)}</FormatValue>
+                </Format>
+              </li>
+            ))}
+          </ul>
+        )}
         <Distribution aria-label={m.libraryFileStatuses()}>
           <DistributionSegment
             status="pending"
