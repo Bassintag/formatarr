@@ -9,6 +9,7 @@ type SourceTrack<T> = T & { index: number };
 
 type AudioTrack = SourceTrack<MediaInfo["audio"][number]> & {
   target?: AudioCodec;
+  targetChannels?: number;
 };
 
 type SubtitleTrack = SourceTrack<MediaInfo["subtitles"][number]>;
@@ -53,6 +54,15 @@ export function applyRule(plan: Plan, rule: RuleValue): Plan {
         ...plan,
         audio: plan.audio.map((track) =>
           track.codec === rule.value ? track : { ...track, target: rule.value },
+        ),
+      };
+    case "audioChannels":
+      return {
+        ...plan,
+        audio: plan.audio.map((track) =>
+          track.channels > rule.value
+            ? { ...track, targetChannels: rule.value }
+            : track,
         ),
       };
     case "subtitleLanguages":

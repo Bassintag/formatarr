@@ -21,6 +21,8 @@ export function isRuleSatisfied(
       return mediaInfo.video.bitrate <= rule.value;
     case "audioCodec":
       return mediaInfo.audio.every((track) => track.codec === rule.value);
+    case "audioChannels":
+      return mediaInfo.audio.every((track) => track.channels <= rule.value);
     case "subtitleLanguages":
       return onlyAllowed(mediaInfo.subtitles, rule.value);
   }

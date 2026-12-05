@@ -8,6 +8,7 @@ export const ruleNames: Record<RuleType, string> = {
   maxResolution: m.ruleMaxResolution(),
   maxBitrate: m.ruleMaxBitrate(),
   audioCodec: m.ruleAudioCodec(),
+  audioChannels: m.ruleAudioChannels(),
   subtitleLanguages: m.ruleSubtitleLanguages(),
 };
 
@@ -15,39 +16,61 @@ export function formatCodec(codec: string) {
   return codec === "opus" ? "Opus" : codec.toUpperCase();
 }
 
+const CHANNEL_LAYOUTS: Record<number, string> = {
+  1: "Mono",
+  2: "Stereo",
+  6: "5.1",
+  8: "7.1",
+};
+
+export function formatChannels(channels: number) {
+  return CHANNEL_LAYOUTS[channels] ?? `${channels}ch`;
+}
+
 export function formatLanguages(languages: string[]) {
   return languages.join(", ") || m.commonNone();
 }
 
-export function getRuleTarget(rule: RuleValue) {
-  switch (rule.type) {
-    case "container":
-    case "videoCodec":
-    case "audioCodec":
-      return formatCodec(rule.value);
-    case "maxResolution":
-      return `${rule.value}p`;
-    case "maxBitrate":
-      return formatBitrate(rule.value);
-    case "subtitleLanguages":
-      return formatLanguages(rule.value);
-  }
+export type RuleHandlers<A extends unknown[], R> = {
+  [T in RuleType]: (
+    value: Extract<RuleValue, { type: T }>["value"],
+    ...args: A
+  ) => R;
+};
+
+export function dispatchRule<A extends unknown[], R>(
+  handlers: RuleHandlers<A, R>,
+  rule: RuleValue,
+  ...args: A
+): R {
+  const handler = handlers[rule.type] as (value: unknown, ...args: A) => R;
+  return handler(rule.value, ...args);
 }
 
+const ruleTargets: RuleHandlers<[], string> = {
+  container: formatCodec,
+  videoCodec: formatCodec,
+  audioCodec: formatCodec,
+  audioChannels: formatChannels,
+  maxResolution: (value) => `${value}p`,
+  maxBitrate: formatBitrate,
+  subtitleLanguages: formatLanguages,
+};
+
+export function getRuleTarget(rule: RuleValue) {
+  return dispatchRule(ruleTargets, rule);
+}
+
+const ruleLabels: Record<RuleType, (params: { value: string }) => string> = {
+  container: m.libraryRuleContainer,
+  videoCodec: m.libraryRuleVideoCodec,
+  audioCodec: m.libraryRuleAudioCodec,
+  audioChannels: m.libraryRuleAudioChannels,
+  maxResolution: m.libraryRuleMaxResolution,
+  maxBitrate: m.libraryRuleMaxBitrate,
+  subtitleLanguages: m.libraryRuleSubtitleLanguages,
+};
+
 export function formatRule(rule: RuleValue) {
-  const value = getRuleTarget(rule);
-  switch (rule.type) {
-    case "container":
-      return m.libraryRuleContainer({ value });
-    case "videoCodec":
-      return m.libraryRuleVideoCodec({ value });
-    case "audioCodec":
-      return m.libraryRuleAudioCodec({ value });
-    case "maxResolution":
-      return m.libraryRuleMaxResolution({ value });
-    case "maxBitrate":
-      return m.libraryRuleMaxBitrate({ value });
-    case "subtitleLanguages":
-      return m.libraryRuleSubtitleLanguages({ value });
-  }
+  return ruleLabels[rule.type]({ value: getRuleTarget(rule) });
 }

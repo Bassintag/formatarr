@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/Select";
 import { withForm } from "@/lib/form";
-import { formatCodec, ruleNames } from "@/lib/rule";
+import { formatChannels, formatCodec, ruleNames } from "@/lib/rule";
 import { m } from "@/paraglide/messages.js";
 import { libraryFormOptions } from "../-lib/libraryForm";
 
@@ -46,6 +46,13 @@ const rules: Record<
   audioCodec: {
     hint: m.ruleAudioCodecHint(),
     items: toItems(AudioCodecSchema.options),
+  },
+  audioChannels: {
+    hint: m.ruleAudioChannelsHint(),
+    items: [1, 2, 6, 8].map((value) => ({
+      value,
+      label: formatChannels(value),
+    })),
   },
   subtitleLanguages: {
     hint: m.ruleSubtitleLanguagesHint(),

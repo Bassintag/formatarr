@@ -81,6 +81,8 @@
   "durationMinutes": "{count} min",
   "durationSeconds": "{count} s",
 
+  "ruleAudioChannels": "Audio channels",
+  "ruleAudioChannelsHint": "Downmix tracks with more channels",
   "ruleAudioCodec": "Audio codec",
   "ruleAudioCodecHint": "Convert other tracks",
   "ruleContainer": "Container",
@@ -210,6 +212,7 @@
   "libraryKeep": "Keep library",
   "libraryManualScan": "Manual scan",
   "libraryPath": "Folder path",
+  "libraryRuleAudioChannels": "Audio {value}",
   "libraryRuleAudioCodec": "Audio {value}",
   "libraryRuleContainer": "Container {value}",
   "libraryRuleMaxBitrate": "Max {value}",

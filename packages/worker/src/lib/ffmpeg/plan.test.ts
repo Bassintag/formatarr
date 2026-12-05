@@ -76,6 +76,12 @@ describe("plan", () => {
     expect(audio.map((track) => track.target)).toEqual([undefined, "aac"]);
   });
 
+  test("audioChannels targets only the tracks with more channels", () => {
+    const { audio } = applyRule(plan, { type: "audioChannels", value: 2 });
+
+    expect(audio.map((track) => track.targetChannels)).toEqual([undefined, 2]);
+  });
+
   test("subtitleLanguages keeps the allowed and untagged tracks", () => {
     const { subtitles } = applyRule(plan, {
       type: "subtitleLanguages",
@@ -88,6 +94,7 @@ describe("plan", () => {
   test("rules leave the given plan untouched", () => {
     applyRule(plan, { type: "videoCodec", value: "hevc" });
     applyRule(plan, { type: "audioCodec", value: "opus" });
+    applyRule(plan, { type: "audioChannels", value: 1 });
     applyRule(plan, { type: "subtitleLanguages", value: [] });
 
     expect(plan).toEqual(createPlan(mediaInfo));

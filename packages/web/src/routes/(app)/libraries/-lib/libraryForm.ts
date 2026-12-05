@@ -19,6 +19,7 @@ const defaultValues: LibraryFormValues = {
     { type: "maxResolution", enabled: false, value: 1080 },
     { type: "maxBitrate", enabled: false, value: 10_000_000 },
     { type: "audioCodec", enabled: false, value: "eac3" },
+    { type: "audioChannels", enabled: false, value: 2 },
     { type: "subtitleLanguages", enabled: false, value: [] },
   ],
 };

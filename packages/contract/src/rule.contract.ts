@@ -26,6 +26,7 @@ export const RuleTypeSchema = z.enum([
   "maxResolution",
   "maxBitrate",
   "audioCodec",
+  "audioChannels",
   "subtitleLanguages",
 ]);
 export type RuleType = z.infer<typeof RuleTypeSchema>;
@@ -36,6 +37,7 @@ export const RuleValueSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("maxResolution"), value: PositiveIntSchema }),
   z.object({ type: z.literal("maxBitrate"), value: PositiveIntSchema }),
   z.object({ type: z.literal("audioCodec"), value: AudioCodecSchema }),
+  z.object({ type: z.literal("audioChannels"), value: PositiveIntSchema }),
   z.object({ type: z.literal("subtitleLanguages"), value: LanguagesSchema }),
 ]);
 export type RuleValue = z.infer<typeof RuleValueSchema>;

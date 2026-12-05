@@ -262,6 +262,37 @@ describe("buildFfmpegArgs", () => {
       expect(option(args, "-filter:a:1")).toStartWith("aformat=");
     });
 
+    test("downmixes only the tracks with more channels", () => {
+      const args = build([{ type: "audioChannels", value: 2 }], { audio });
+
+      expect(args).not.toContain("-c:a:0");
+      expect(args).not.toContain("-ac:a:0");
+      expect(option(args, "-c:a:1")).toBe("aac");
+      expect(option(args, "-ac:a:1")).toBe("2");
+    });
+
+    test("keeps the source codec when downmixing", () => {
+      const args = build([{ type: "audioChannels", value: 2 }], {
+        audio: [{ codec: "ac3", language: "eng", channels: 6 }],
+      });
+
+      expect(option(args, "-c:a:0")).toBe("ac3");
+      expect(option(args, "-ac:a:0")).toBe("2");
+    });
+
+    test("combines the channels with the codec", () => {
+      const args = build(
+        [
+          { type: "audioChannels", value: 2 },
+          { type: "audioCodec", value: "mp3" },
+        ],
+        { audio },
+      );
+
+      expect(option(args, "-c:a:1")).toBe("libmp3lame");
+      expect(option(args, "-ac:a:1")).toBe("2");
+    });
+
     test("converts to aac the tracks mp4 cannot hold", () => {
       const args = build([{ type: "container", value: "mp4" }], { audio });
 
