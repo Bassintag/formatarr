@@ -1,8 +1,8 @@
 import type { Worker } from "@formatarr/contract";
 import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
-import { Button } from "@/components/Button";
-import { Dialog, DialogHeader } from "@/components/Dialog";
+import type { Button } from "@/components/Button";
+import { PopoverButton } from "@/components/PopoverButton";
 import { usePopover } from "@/hooks/usePopover";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
@@ -26,16 +26,17 @@ export function WorkerRenameButton({
   );
 
   return (
-    <>
-      <Button popoverTarget={popover.id} {...props} />
-      <Dialog id={popover.id}>
-        <DialogHeader>{m.workerRenameTitle()}</DialogHeader>
+    <PopoverButton
+      dialog={popover}
+      dialogTitle={m.workerRenameTitle()}
+      dialogContent={
         <WorkerForm
           defaultValues={{ name: worker.name }}
           submitLabel={m.workerRenameTitle()}
           onSubmit={(value) => update.mutateAsync({ id: worker.id, ...value })}
         />
-      </Dialog>
-    </>
+      }
+      {...props}
+    />
   );
 }

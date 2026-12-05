@@ -1,30 +1,21 @@
 import { X } from "lucide-react";
-import { type ComponentProps, use, useState } from "react";
-import { DialogClose, DialogContext } from "@/components/Dialog";
+import { type ComponentProps, use } from "react";
+import { DialogClose, DialogContext, DialogRoot } from "@/components/Dialog";
 import { cn } from "@/lib/cn";
 import { m } from "@/paraglide/messages.js";
 
 export function Panel({
   className,
-  id,
   ...props
-}: Omit<ComponentProps<"dialog">, "ref"> & { id: string }) {
-  const [element, setElement] = useState<HTMLDialogElement | null>(null);
-
+}: ComponentProps<typeof DialogRoot>) {
   return (
-    <DialogContext value={{ id, element }}>
-      <dialog
-        ref={setElement}
-        id={id}
-        popover="auto"
-        aria-labelledby={`${id}-title`}
-        className={cn(
-          "inset-y-0 right-0 left-auto h-dvh max-h-none w-full max-w-120 flex-col overflow-hidden border-l border-line bg-surface text-fg backdrop:bg-canvas/85 open:flex",
-          className,
-        )}
-        {...props}
-      />
-    </DialogContext>
+    <DialogRoot
+      className={cn(
+        "inset-y-0 right-0 left-auto h-dvh max-h-none w-full max-w-120 flex-col overflow-hidden border-l border-line bg-surface text-fg backdrop:bg-canvas/85 open:flex",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

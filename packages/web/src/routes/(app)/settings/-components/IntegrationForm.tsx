@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/Select";
-import { useAppForm } from "@/lib/form";
+import { submitThenReset, useAppForm } from "@/lib/form";
 import { m } from "@/paraglide/messages.js";
 import {
   IntegrationEditSchema,
@@ -36,10 +36,7 @@ export function IntegrationForm({
       defaultValues: { ...integration, apiKey: "" },
       validators: { onSubmit: IntegrationEditSchema },
     }),
-    async onSubmit({ value, formApi }) {
-      await onSubmit(value);
-      formApi.reset();
-    },
+    onSubmit: submitThenReset(onSubmit),
   });
 
   return (
