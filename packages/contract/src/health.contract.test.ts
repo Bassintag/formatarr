@@ -3,7 +3,8 @@ import { HealthSchema } from "./health.contract";
 
 test("HealthSchema accepts a valid payload", () => {
   expect(
-    HealthSchema.safeParse({ status: "ok", time: new Date() }).success,
+    HealthSchema.safeParse({ status: "ok", time: new Date(), version: "0.1.0" })
+      .success,
   ).toBe(true);
 });
 
