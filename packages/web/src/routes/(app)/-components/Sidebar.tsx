@@ -13,6 +13,7 @@ import { Mire } from "@/components/Mire";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { usePopover } from "@/hooks/usePopover";
 import { m } from "@/paraglide/messages.js";
+import { SidebarVersion } from "./SidebarVersion";
 import { SidebarWorkers } from "./SidebarWorkers";
 
 const Route = getRouteApi("/(app)");
@@ -68,6 +69,7 @@ export function Sidebar() {
             <LogOutIcon />
             {m.navLogout()}
           </Button>
+          <SidebarVersion />
         </div>
       </nav>
     </div>

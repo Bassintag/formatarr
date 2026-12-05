@@ -4,6 +4,7 @@ import { orpc, publicMeta } from "./orpc";
 export const HealthSchema = z.object({
   status: z.literal("ok"),
   time: z.date(),
+  version: z.string(),
 });
 export type Health = z.infer<typeof HealthSchema>;
 

@@ -1,3 +1,4 @@
+import { VERSION } from "@formatarr/contract/version";
 import { createFetchHandler } from "@/app";
 import { createContext } from "@/context";
 
@@ -10,4 +11,4 @@ const server = Bun.serve({
   fetch: createFetchHandler(context),
 });
 
-context.logger.info(`api listening on ${server.url}`);
+context.logger.info(`api ${VERSION} listening on ${server.url}`);
