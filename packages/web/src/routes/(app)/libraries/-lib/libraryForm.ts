@@ -24,6 +24,14 @@ const defaultValues: LibraryFormValues = {
   ],
 };
 
+export function withDefaultRules(
+  rules: LibraryFormValues["rules"],
+): LibraryFormValues["rules"] {
+  return defaultValues.rules.map(
+    (rule) => rules.find(({ type }) => type === rule.type) ?? rule,
+  );
+}
+
 export const libraryFormOptions = formOptions({
   defaultValues,
   validators: {

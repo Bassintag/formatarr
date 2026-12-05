@@ -6,6 +6,7 @@ import { PopoverButton } from "@/components/PopoverButton";
 import { usePopover } from "@/hooks/usePopover";
 import { q } from "@/orpc";
 import { m } from "@/paraglide/messages.js";
+import { withDefaultRules } from "../-lib/libraryForm";
 import { LibraryForm } from "./LibraryForm";
 
 export function LibraryUpdateButton({
@@ -31,7 +32,11 @@ export function LibraryUpdateButton({
       dialogTitle={m.libraryEdit()}
       dialogContent={
         <LibraryForm
-          defaultValues={{ ...library, scanCron: library.scanCron ?? "" }}
+          defaultValues={{
+            ...library,
+            scanCron: library.scanCron ?? "",
+            rules: withDefaultRules(library.rules),
+          }}
           submitLabel={m.libraryEdit()}
           onSubmit={(value) => update.mutateAsync({ id: library.id, ...value })}
         />
