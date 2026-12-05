@@ -1,0 +1,6 @@
+{
+  "ignoreDependencies": ["@inlang/plugin-message-format"],
+  "ignorePatterns": ["packages/web/project.inlang/paraglide.config.ts"],
+  "duplicates": { "threshold": 2 },
+  "health": { "maxCrap": 60 }
+}

@@ -1,6 +1,6 @@
 import { useSelector } from "@tanstack/react-form";
 import type { ComponentProps } from "react";
-import { useFormContext } from "@/lib/form";
+import { useFormContext } from "@/lib/formContext";
 import { Button } from "../Button";
 
 export function FormSubmitButton(props: ComponentProps<typeof Button>) {

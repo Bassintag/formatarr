@@ -14,7 +14,7 @@ import { expireJobs } from "@/task/task.lib";
 
 const EXPIRY_INTERVAL_MS = 5000;
 
-export function createPrimitiveContext() {
+function createPrimitiveContext() {
   const env = createEnv();
 
   return {

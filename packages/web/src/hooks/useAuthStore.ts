@@ -2,7 +2,7 @@ import type { Tokens } from "@formatarr/contract";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export interface AuthState {
+interface AuthState {
   tokens?: Tokens;
   setTokens(tokens: Tokens): void;
   clear(): void;

@@ -75,7 +75,7 @@ export async function removeJob(
   await dispatchTasks(context);
 }
 
-export function evaluableFiles(table: typeof files, libraryId: LibraryId) {
+function evaluableFiles(table: typeof files, libraryId: LibraryId) {
   return and(
     eq(table.libraryId, libraryId),
     inArray(table.status, ["pending", "done"]),

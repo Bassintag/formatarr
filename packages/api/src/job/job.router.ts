@@ -84,7 +84,7 @@ const remove = userBase.remove.handler(({ context, input }) => {
   return removeJob(context, input.id);
 });
 
-export const listLogs = userBase.listLogs.handler(({ context, input }) => {
+const listLogs = userBase.listLogs.handler(({ context, input }) => {
   getJob(context.db, input.id);
   return context.db.query.jobLogs.findMany({
     ...jobLogOptions,
@@ -93,7 +93,7 @@ export const listLogs = userBase.listLogs.handler(({ context, input }) => {
   });
 });
 
-export const createLog = workerBase.createLog.handler(({ context, input }) => {
+const createLog = workerBase.createLog.handler(({ context, input }) => {
   const job = orThrow(
     context.db.query.jobs.findFirst({
       columns: { id: true },

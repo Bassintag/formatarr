@@ -9,11 +9,10 @@ export const DialogContext = createContext<{
   element: HTMLDialogElement | null;
 } | null>(null);
 
-export function Dialog({
-  className,
+export function DialogRoot({
   id,
   ...props
-}: Omit<ComponentProps<"dialog">, "ref"> & { id: string }) {
+}: ComponentProps<"dialog"> & { id: string }) {
   const [element, setElement] = useState<HTMLDialogElement | null>(null);
 
   return (
@@ -23,13 +22,24 @@ export function Dialog({
         id={id}
         popover="auto"
         aria-labelledby={`${id}-title`}
-        className={cn(
-          "m-auto max-h-[calc(100%-12rem)] w-[calc(100%-2rem)] max-w-120 flex-col overflow-hidden rounded-md border border-line bg-surface text-fg backdrop:bg-canvas/85 open:flex",
-          className,
-        )}
         {...props}
       />
     </DialogContext>
+  );
+}
+
+export function Dialog({
+  className,
+  ...props
+}: ComponentProps<typeof DialogRoot>) {
+  return (
+    <DialogRoot
+      className={cn(
+        "m-auto max-h-[calc(100%-12rem)] w-[calc(100%-2rem)] max-w-120 flex-col overflow-hidden rounded-md border border-line bg-surface text-fg backdrop:bg-canvas/85 open:flex",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

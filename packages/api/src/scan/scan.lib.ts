@@ -32,7 +32,7 @@ type ScanContext = Pick<
   "db" | "events" | "logger" | "env" | "probe" | "workers"
 >;
 
-export type ScanResult = { created: number; updated: number; deleted: number };
+type ScanResult = { created: number; updated: number; deleted: number };
 
 async function walkMedia(root: string) {
   const found = new Map<string, number>();

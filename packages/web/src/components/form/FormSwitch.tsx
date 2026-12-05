@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { useFieldContext } from "@/lib/form";
+import { useFieldContext } from "@/lib/formContext";
 import { FieldLabel } from "../Field";
 import { Switch } from "../Switch";
 import { FormField } from "./FormField";

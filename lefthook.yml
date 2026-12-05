@@ -8,6 +8,9 @@ pre-commit:
     - name: typecheck
       glob: "*.{ts,tsx}"
       run: bun run typecheck
+    - name: audit
+      glob: "*.{ts,tsx}"
+      run: bunx fallow audit
 
 commit-msg:
   jobs:
