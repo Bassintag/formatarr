@@ -328,6 +328,7 @@ const sample: Record<RuleType, LibraryRule> = {
   maxResolution: { enabled: true, type: "maxResolution", value: 1080 },
   maxBitrate: { enabled: true, type: "maxBitrate", value: 8000 },
   audioCodec: { enabled: true, type: "audioCodec", value: "aac" },
+  audioChannels: { enabled: true, type: "audioChannels", value: 2 },
   subtitleLanguages: {
     enabled: true,
     type: "subtitleLanguages",

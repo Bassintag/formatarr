@@ -9,7 +9,13 @@ import {
 import { uniq } from "es-toolkit";
 import { create } from "zustand";
 import { formatBitrate } from "@/lib/format";
-import { formatCodec, formatLanguages } from "@/lib/rule";
+import {
+  dispatchRule,
+  formatChannels,
+  formatCodec,
+  formatLanguages,
+  type RuleHandlers,
+} from "@/lib/rule";
 import { m } from "@/paraglide/messages.js";
 
 export const jobStatuses: Record<
@@ -29,24 +35,27 @@ export const useSelectedJob = create<{ id?: JobId }>(() => ({}));
 
 export const JOB_PANEL_ID = "job-panel";
 
+const ruleSources: RuleHandlers<[MediaInfo], string> = {
+  container: (_, mediaInfo) => formatCodec(mediaInfo.container),
+  videoCodec: (_, mediaInfo) => formatCodec(mediaInfo.video.codec),
+  audioCodec: (value, mediaInfo) =>
+    uniq(mediaInfo.audio.map((track) => track.codec))
+      .filter((codec) => codec !== value)
+      .map(formatCodec)
+      .join(", "),
+  audioChannels: (value, mediaInfo) =>
+    uniq(mediaInfo.audio.map((track) => track.channels))
+      .filter((channels) => channels > value)
+      .map(formatChannels)
+      .join(", "),
+  maxResolution: (_, mediaInfo) => `${mediaInfo.video.height}p`,
+  maxBitrate: (_, mediaInfo) => formatBitrate(mediaInfo.video.bitrate),
+  subtitleLanguages: (_, mediaInfo) =>
+    formatLanguages(
+      uniq(mediaInfo.subtitles.flatMap((track) => track.language ?? [])),
+    ),
+};
+
 export function getRuleSource(rule: RuleValue, mediaInfo: MediaInfo) {
-  switch (rule.type) {
-    case "container":
-      return formatCodec(mediaInfo.container);
-    case "videoCodec":
-      return formatCodec(mediaInfo.video.codec);
-    case "audioCodec":
-      return uniq(mediaInfo.audio.map((track) => track.codec))
-        .filter((codec) => codec !== rule.value)
-        .map(formatCodec)
-        .join(", ");
-    case "maxResolution":
-      return `${mediaInfo.video.height}p`;
-    case "maxBitrate":
-      return formatBitrate(mediaInfo.video.bitrate);
-    case "subtitleLanguages":
-      return formatLanguages(
-        uniq(mediaInfo.subtitles.flatMap((track) => track.language ?? [])),
-      );
-  }
+  return dispatchRule(ruleSources, rule, mediaInfo);
 }

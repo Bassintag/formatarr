@@ -1,4 +1,8 @@
-import { type Task, VideoCodecSchema } from "@formatarr/contract";
+import {
+  AudioCodecSchema,
+  type Task,
+  VideoCodecSchema,
+} from "@formatarr/contract";
 import {
   AUDIO_ENCODERS,
   MAX_CHANNELS,
@@ -50,12 +54,20 @@ function audioArgs({ container, audio }: Plan) {
   return audio.flatMap((track, output) => {
     const incompatible =
       container === "mp4" && !MP4_AUDIO_CODECS.has(track.codec);
-    const codec = track.target ?? (incompatible ? "aac" : undefined);
+    const reencoded = incompatible
+      ? "aac"
+      : (AudioCodecSchema.safeParse(track.codec).data ?? "aac");
+    const codec =
+      track.target ??
+      (incompatible || track.targetChannels ? reencoded : undefined);
     if (!codec) return [];
     const args = [`-c:a:${output}`, AUDIO_ENCODERS[codec]];
 
-    const maxChannels = MAX_CHANNELS[codec];
-    if (maxChannels && track.channels > maxChannels) {
+    const maxChannels = Math.min(
+      MAX_CHANNELS[codec] ?? Number.POSITIVE_INFINITY,
+      track.targetChannels ?? Number.POSITIVE_INFINITY,
+    );
+    if (Number.isFinite(maxChannels) && track.channels > maxChannels) {
       args.push(`-ac:a:${output}`, `${maxChannels}`);
     }
     if (codec === "opus") {

@@ -81,6 +81,8 @@
   "durationMinutes": "{count} min",
   "durationSeconds": "{count} s",
 
+  "ruleAudioChannels": "Canaux audio",
+  "ruleAudioChannelsHint": "Réduire les pistes avec plus de canaux",
   "ruleAudioCodec": "Codec audio",
   "ruleAudioCodecHint": "Convertir les autres pistes",
   "ruleContainer": "Conteneur",
@@ -210,6 +212,7 @@
   "libraryKeep": "Garder la bibliothèque",
   "libraryManualScan": "Scan manuel",
   "libraryPath": "Chemin du dossier",
+  "libraryRuleAudioChannels": "Audio {value}",
   "libraryRuleAudioCodec": "Audio {value}",
   "libraryRuleContainer": "Conteneur {value}",
   "libraryRuleMaxBitrate": "Max {value}",

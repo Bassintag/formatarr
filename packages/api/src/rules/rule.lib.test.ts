@@ -51,6 +51,11 @@ describe("isRuleSatisfied", () => {
     expect(ok({ type: "audioCodec", value: "aac" }, mixed)).toBe(false);
   });
 
+  test("audioChannels requires every track to be within the target", () => {
+    expect(ok({ type: "audioChannels", value: 6 })).toBe(true);
+    expect(ok({ type: "audioChannels", value: 2 })).toBe(false);
+  });
+
   test("untagged tracks do not break a language rule", () => {
     const untagged = {
       ...richMedia,

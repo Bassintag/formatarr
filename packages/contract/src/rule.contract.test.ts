@@ -10,6 +10,7 @@ test("LibraryRuleSchema accepts a valid rule for every type", () => {
     maxResolution: 1080,
     maxBitrate: 8000,
     audioCodec: "aac",
+    audioChannels: 2,
     subtitleLanguages: ["eng", "fra"],
   };
   for (const [type, value] of Object.entries(values)) {
@@ -27,6 +28,8 @@ test("LibraryRuleSchema rejects a value that does not match the type", () => {
     { type: "container", value: "avi" },
     { type: "videoCodec", value: "mpeg2video" },
     { type: "audioCodec", value: "dts" },
+    { type: "audioChannels", value: 0 },
+    { type: "audioChannels", value: "stereo" },
     { type: "subtitleLanguages", value: "eng" },
     { type: "subtitleLanguages", value: [1] },
   ];
