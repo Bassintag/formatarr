@@ -3,9 +3,11 @@ import { ORPCError } from "@orpc/client";
 import { delay } from "es-toolkit";
 import type { Transcode } from "@/lib/ffmpeg/run";
 import { createJobLogger, errorMessage, type JobLogger } from "@/lib/logger";
+import { createProgressTracker, type ProgressTracker } from "@/lib/progress";
 import { processTask, type TransferContext } from "@/lib/transfer";
 
 const HEARTBEAT_INTERVAL = 2000;
+const LOG_INTERVAL = 5000;
 
 type JobContext = TransferContext & { transcode: Transcode };
 
@@ -34,6 +36,17 @@ async function sendHeartbeats(
       if (isNotFound(error)) return onGone();
       logger.error(`Heartbeat failed: ${errorMessage(error)}`);
     }
+  }
+}
+
+async function logProgress(
+  progress: ProgressTracker,
+  logger: JobLogger,
+  signal: AbortSignal,
+) {
+  while (!signal.aborted) {
+    await delay(LOG_INTERVAL, { signal }).catch(() => {});
+    if (!signal.aborted) logger.info(progress.describe());
   }
 }
 
@@ -67,21 +80,21 @@ export async function runJob(
   const finished = new AbortController();
   const jobSignal = AbortSignal.any([signal, cancellation.signal]);
   const logger = createJobLogger(context.client, id, jobSignal);
-  let progress = 0;
+  const progress = createProgressTracker();
+  const running = AbortSignal.any([jobSignal, finished.signal]);
   void sendHeartbeats(context.client, {
     id,
-    progress: () => progress,
-    signal: AbortSignal.any([jobSignal, finished.signal]),
+    progress: progress.current,
+    signal: running,
     onGone: () => cancellation.abort(),
     logger,
   });
+  void logProgress(progress, logger, running);
   try {
     await processTask(context, task, transcode, {
       signal: jobSignal,
       logger,
-      onProgress: (value) => {
-        progress = value;
-      },
+      onProgress: progress.report,
     });
   } catch (error) {
     if (jobSignal.aborted) return;
@@ -91,7 +104,7 @@ export async function runJob(
     finished.abort();
     await reportFailure(
       context.client,
-      { id, progress, status: "failed", error: message },
+      { id, progress: progress.current(), status: "failed", error: message },
       signal,
       logger,
     );
