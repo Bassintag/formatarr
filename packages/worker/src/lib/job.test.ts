@@ -105,10 +105,28 @@ describe("runJob", () => {
     await advance(10_000);
 
     expect(updates(update)).toEqual([
-      { id, progress: 0 },
-      { id, progress: 40 },
+      { id, progress: 10 },
+      { id, progress: 42 },
     ]);
     expect(result).toHaveBeenCalledTimes(1);
+  });
+
+  test("logs the progress periodically", async () => {
+    const { start, createLog, transcoding } = setup();
+    const { done, options } = await start();
+
+    await advance(5000);
+    options.onProgress(40);
+    await advance(5000);
+    transcoding.resolve();
+    await done;
+    await advance(10_000);
+
+    expect(
+      createLog.mock.calls.map(([input]) => input.message).join("\n"),
+    ).toBe(
+      "Downloading source\nDownloading 100%\nTranscoding 40%\nUploading result",
+    );
   });
 
   test("cancels the job once the API no longer knows it", async () => {
@@ -177,7 +195,7 @@ describe("runJob", () => {
     await advance(10_000);
 
     expect(updates(update)).toEqual([
-      { id, progress: 30, status: "failed", error: "boom" },
+      { id, progress: 34, status: "failed", error: "boom" },
     ]);
     expect(await readdir(workDir)).toEqual([]);
   });

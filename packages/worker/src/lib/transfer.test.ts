@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import type { ApiClient, JobResult, Rule, Task } from "@formatarr/contract";
 import type { TranscodeInput } from "@/lib/ffmpeg/command";
 import type { TranscodeOptions } from "@/lib/ffmpeg/run";
-import { cleanWorkDir, processTask } from "@/lib/transfer";
+import { cleanWorkDir, processTask, type TaskOptions } from "@/lib/transfer";
 
 let workDir: string;
 
@@ -33,15 +33,21 @@ function setup({ rules = [] as Partial<Rule>[], size = 6 } = {}) {
   const client = {
     jobs: { getSource: source, setResult: result },
   } as unknown as ApiClient;
-  const transcode = mock(async ({ sourcePath, outputPath }: TranscodeInput) => {
-    const content = await Bun.file(sourcePath).text();
-    await Bun.write(outputPath, `${content} converted`);
-  });
+  const transcode = mock(
+    async (
+      { sourcePath, outputPath }: TranscodeInput,
+      { onProgress }: TranscodeOptions,
+    ) => {
+      const content = await Bun.file(sourcePath).text();
+      onProgress(50);
+      await Bun.write(outputPath, `${content} converted`);
+    },
+  );
   const logger = { info: mock(), error: mock(), flush: mock(async () => {}) };
-  const options: TranscodeOptions = {
+  const options = {
     logger,
     signal: new AbortController().signal,
-    onProgress: () => {},
+    onProgress: mock<TaskOptions["onProgress"]>(),
   };
   const run = () => processTask({ client, workDir }, task, transcode, options);
   return { run, options, transcode, source, result, uploads };
@@ -57,6 +63,19 @@ describe("processTask", () => {
     expect(await readdir(workDir)).toEqual([]);
   });
 
+  test("reports the progress of each phase", async () => {
+    const { run, options } = setup();
+
+    await run();
+
+    expect(options.onProgress.mock.calls).toEqual([
+      ["downloading", 100],
+      ["transcoding", 50],
+      ["transcoding", 100],
+      ["uploading", 100],
+    ]);
+  });
+
   test("passes the abort signal to the transfers and the transcoding", async () => {
     const { run, options, source, transcode, result } = setup();
 
@@ -64,7 +83,10 @@ describe("processTask", () => {
 
     const { signal } = options;
     expect(source).toHaveBeenCalledWith({ id: 7 }, { signal });
-    expect(transcode).toHaveBeenCalledWith(expect.anything(), options);
+    expect(transcode).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ signal }),
+    );
     expect(result).toHaveBeenCalledWith(expect.anything(), { signal });
   });
 
@@ -78,7 +100,7 @@ describe("processTask", () => {
 
     await run();
 
-    const [input] = transcode.mock.calls[0] as [TranscodeInput];
+    const [input] = transcode.mock.calls[0] as Parameters<typeof transcode>;
     expect(basename(input.sourcePath)).toBe("source.avi");
     expect(basename(input.outputPath)).toBe(expected);
   });

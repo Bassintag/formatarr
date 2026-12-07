@@ -1,9 +1,17 @@
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import type { ApiClient, Task } from "@formatarr/contract";
-import type { Transcode, TranscodeOptions } from "@/lib/ffmpeg/run";
+import type { Transcode } from "@/lib/ffmpeg/run";
+import type { JobLogger } from "@/lib/logger";
+import { countBytes, type Phase } from "@/lib/progress";
 
 export type TransferContext = { client: ApiClient; workDir: string };
+
+export type TaskOptions = {
+  signal: AbortSignal;
+  logger: JobLogger;
+  onProgress: (phase: Phase, percent: number) => void;
+};
 
 function outputExtension({ job, fileName }: Task) {
   const container = job.rules.find(
@@ -25,10 +33,9 @@ export async function processTask(
   { client, workDir }: TransferContext,
   task: Task,
   transcode: Transcode,
-  options: TranscodeOptions,
+  { signal, logger, onProgress }: TaskOptions,
 ) {
   const { job, mediaInfo, fileName, size } = task;
-  const { signal, logger } = options;
   const dir = join(workDir, `job-${job.id}`);
   const sourcePath = join(dir, `source${extname(fileName)}`);
   const outputPath = join(dir, `output${outputExtension(task)}`);
@@ -37,11 +44,25 @@ export async function processTask(
   try {
     logger.info("Downloading source");
     const source = await client.jobs.getSource({ id: job.id }, { signal });
-    await writeFile(sourcePath, source, { signal });
+    await writeFile(
+      sourcePath,
+      source.pipeThrough(
+        countBytes(size, (percent) => onProgress("downloading", percent)),
+      ),
+      { signal },
+    );
     if (Bun.file(sourcePath).size !== size) {
       throw new Error("downloaded size does not match the source");
     }
-    await transcode({ job, mediaInfo, sourcePath, outputPath }, options);
+    await transcode(
+      { job, mediaInfo, sourcePath, outputPath },
+      {
+        signal,
+        logger,
+        onProgress: (percent) => onProgress("transcoding", percent),
+      },
+    );
+    onProgress("transcoding", 100);
     const output = Bun.file(outputPath);
     logger.info("Uploading result");
     await logger.flush();
@@ -49,7 +70,13 @@ export async function processTask(
       {
         params: { id: job.id },
         query: { size: output.size },
-        body: output.stream(),
+        body: output
+          .stream()
+          .pipeThrough(
+            countBytes(output.size, (percent) =>
+              onProgress("uploading", percent),
+            ),
+          ),
       },
       { signal },
     );
