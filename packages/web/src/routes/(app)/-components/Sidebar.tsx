@@ -28,7 +28,7 @@ export function Sidebar() {
   return (
     <div className="sticky top-0 z-10 flex flex-col gap-2 border-r border-line bg-surface max-desktop:pb-2 desktop:fixed desktop:bottom-0 desktop:left-0 desktop:w-(--sidebar-w) desktop:gap-4">
       <Mire />
-      <div className="flex-row items-center justify-between px-4 max-desktop:flex">
+      <div className="flex-row items-center justify-between px-6 max-desktop:flex">
         <Route.Link to="/" className="font-display text-title">
           Formatarr
         </Route.Link>
@@ -63,7 +63,7 @@ export function Sidebar() {
             {m.navSettings()}
           </SidebarLink>
         </SidebarContext>
-        <div className="mt-2 flex flex-row items-center justify-between gap-4 border-t border-line pt-2 desktop:mt-auto desktop:flex-col desktop:items-stretch desktop:border-t-0 desktop:p-2">
+        <div className="flex flex-row items-center justify-between gap-4 px-4 desktop:mt-auto desktop:flex-col desktop:items-stretch desktop:p-2">
           <SidebarWorkers onNavigate={popover.hide} />
           <Button onClick={() => useAuthStore.getState().clear()}>
             <LogOutIcon />
@@ -81,7 +81,7 @@ function SidebarLink(props: ComponentProps<typeof Route.Link>) {
 
   return (
     <Route.Link
-      className="flex h-11 flex-row items-center gap-2 rounded-md px-2 text-body data-[status=active]:bg-canvas *:[svg]:size-4"
+      className="flex h-11 flex-row items-center gap-2 rounded-md px-4 text-body data-[status=active]:bg-canvas desktop:px-2 *:[svg]:size-4"
       onClick={popover.hide}
       {...props}
     />
