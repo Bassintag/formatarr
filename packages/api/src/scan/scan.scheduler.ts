@@ -11,7 +11,7 @@ type ScheduledLibrary = Pick<
 
 type Handle = { cron?: Bun.CronJob; watcher?: FSWatcher };
 
-const WATCH_DEBOUNCE_MS = 5000;
+const WATCH_DEBOUNCE_MS = 60_000;
 
 export async function createScanScheduler(
   context: PrimitiveContext,
