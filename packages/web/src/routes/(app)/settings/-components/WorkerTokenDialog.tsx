@@ -40,16 +40,23 @@ export function WorkerTokenDialog({
             </CopyButton>
           </div>
         </Field>
-        <div className="flex flex-col items-start gap-2">
-          <h3 className="font-display text-heading">
-            {m.workerCommandTitle()}
-          </h3>
-          <pre className="self-stretch rounded-md border border-line bg-canvas p-4 font-mono text-data wrap-anywhere whitespace-pre-wrap">
+        <div className="shrink-0 overflow-hidden rounded-md border border-line bg-canvas">
+          <div className="flex flex-row items-center justify-between gap-2 border-b border-line bg-surface py-1 pr-1 pl-4">
+            <h3 className="font-semibold text-muted">
+              {m.workerCommandTitle()}
+            </h3>
+            <CopyButton
+              value={command}
+              message={m.workerCommandCopied()}
+              aria-label={m.workerCommandCopy()}
+            >
+              <Copy strokeWidth={1.5} />
+              {m.commonCopy()}
+            </CopyButton>
+          </div>
+          <pre className="p-4 font-mono text-data wrap-anywhere whitespace-pre-wrap">
             {command}
           </pre>
-          <CopyButton value={command} message={m.workerCommandCopied()}>
-            {m.workerCommandCopy()}
-          </CopyButton>
         </div>
       </DialogBody>
       <DialogFooter>

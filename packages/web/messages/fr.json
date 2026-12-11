@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "commonCancel": "Annuler",
+  "commonCopy": "Copier",
   "commonClose": "Fermer",
   "commonCouldNotDelete": "Impossible de supprimer {name}",
   "commonCouldNotSave": "Impossible d'enregistrer {name}",
