@@ -2,8 +2,6 @@ import { expect, test } from "bun:test";
 import type {
   Integration,
   IntegrationCreate,
-  Job,
-  JobCreate,
   Library,
   LibraryCreate,
   Worker,
@@ -13,13 +11,11 @@ import type {
 test("entities are assignable to their create schema", () => {
   const library = {} as Library;
   const integration = {} as Integration;
-  const job = {} as Job;
   const worker = {} as Worker;
-  const values: [LibraryCreate, IntegrationCreate, JobCreate, WorkerCreate] = [
+  const values: [LibraryCreate, IntegrationCreate, WorkerCreate] = [
     library,
     integration,
-    job,
     worker,
   ];
-  expect(values).toHaveLength(4);
+  expect(values).toHaveLength(3);
 });

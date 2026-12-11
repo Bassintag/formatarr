@@ -63,13 +63,10 @@ export const ListJobsInputSchema = PaginationSchema.extend({
 });
 export type ListJobsInput = z.infer<typeof ListJobsInputSchema>;
 
-export const JobCreateSchema = z.object({ fileId: FileIdSchema });
-export type JobCreate = z.infer<typeof JobCreateSchema>;
-
 export const JobUpdateSchema = z.object({
   id: JobIdSchema,
   progress: z.number().min(0).max(100).optional(),
-  status: JobStatusSchema.extract(["failed", "cancelled"]).optional(),
+  status: JobStatusSchema.extract(["queued", "failed", "cancelled"]).optional(),
   error: z.string().optional(),
 });
 export type JobUpdate = z.infer<typeof JobUpdateSchema>;
@@ -88,10 +85,6 @@ export const jobsContract = orpc
       .route({ method: "GET", path: "/" })
       .input(ListJobsInputSchema)
       .output(PageSchema(JobDetailsSchema)),
-    create: orpc
-      .route({ method: "POST", path: "/" })
-      .input(JobCreateSchema)
-      .output(JobSchema),
     get: orpc
       .route({ method: "GET", path: "/{id}" })
       .input(IdParamsSchema(JobIdSchema))

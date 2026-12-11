@@ -10,7 +10,7 @@ export function JobRetryButton({
   ...props
 }: ComponentProps<typeof Button> & { job: JobDetails }) {
   const retry = useMutation(
-    q.jobs.create.mutationOptions({
+    q.jobs.update.mutationOptions({
       meta: {
         errorMessage: m.jobRetryError(),
         invalidates: [q.jobs.key(), q.queue.key()],
@@ -21,7 +21,7 @@ export function JobRetryButton({
   return (
     <Button
       disabled={retry.isPending}
-      onClick={() => retry.mutate({ fileId: job.fileId })}
+      onClick={() => retry.mutate({ id: job.id, status: "queued" })}
       {...props}
     />
   );

@@ -6,9 +6,8 @@ describe("queue.get", () => {
   test("counts the jobs of every status", async () => {
     const { call, db } = createTestCaller();
     const library = seedLibrary(db);
-    const file = seedFile(db, library.id);
     for (const status of ["queued", "queued", "failed"] as const) {
-      seedJob(db, file.id, [], { status });
+      seedJob(db, seedFile(db, library.id).id, [], { status });
     }
 
     expect(await call.queue.get()).toEqual({

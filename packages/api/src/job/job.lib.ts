@@ -140,11 +140,24 @@ export async function createJobsForFiles(
             .run();
           continue;
         }
+        const queued = {
+          status: "queued" as const,
+          workerId: null,
+          progress: 0,
+          attempts: 0,
+          error: null,
+          createdAt: new Date(),
+          startedAt: null,
+          finishedAt: null,
+        };
         const job = tx
           .insert(jobs)
-          .values({ fileId: file.id })
+          .values({ fileId: file.id, ...queued })
+          .onConflictDoUpdate({ target: jobs.fileId, set: queued })
           .returning({ id: jobs.id })
           .get();
+        tx.delete(jobLogs).where(eq(jobLogs.jobId, job.id)).run();
+        tx.delete(jobRules).where(eq(jobRules.jobId, job.id)).run();
         tx.insert(jobRules)
           .values(unmet.map((rule) => ({ jobId: job.id, ruleId: rule.id })))
           .run();
@@ -166,46 +179,65 @@ export async function createJobsForFiles(
   return createdJobs;
 }
 
-export async function createJob(
+export async function retryJob(
   context: Pick<
     Context,
     "db" | "env" | "events" | "logger" | "probe" | "workers"
   >,
-  fileId: FileId,
+  id: JobId,
 ) {
   const { db } = context;
   const file = db.transaction((tx) => {
     const file = orThrow(
       tx.query.files.findFirst({
-        columns: { mediaInfo: true },
-        with: {
-          jobs: {
-            columns: { id: true },
-            where: { status: { in: ["queued", "running"] } },
-          },
-        },
-        where: { id: fileId },
+        columns: { id: true, mediaInfo: true },
+        where: { jobs: { id, status: { in: ["failed", "cancelled"] } } },
       }),
     );
-    if (file.jobs.length > 0) {
-      throw new ORPCError("CONFLICT", {
-        message: "File already has an active job",
-      });
-    }
     tx.update(files)
       .set({ status: "pending" })
-      .where(eq(files.id, fileId))
+      .where(eq(files.id, file.id))
       .run();
     return file;
   });
-  if (!file.mediaInfo) await probeFiles(context, [fileId]);
-  const [id] = await createJobsForFiles(context, [fileId]);
-  if (!id) {
-    throw new ORPCError("CONFLICT", {
-      message: "No job to create for this file",
-    });
-  }
+  if (!file.mediaInfo) await probeFiles(context, [file.id]);
+  const [queued] = await createJobsForFiles(context, [file.id]);
+  if (!queued) await completeSatisfiedJob(context, id, file.id);
   return getJob(db, id);
+}
+
+async function completeSatisfiedJob(
+  context: Pick<Context, "db" | "events">,
+  id: JobId,
+  fileId: FileId,
+) {
+  context.db.transaction((tx) => {
+    const file = tx.query.files
+      .findFirst({
+        columns: { id: true },
+        where: { id: fileId, status: "done" },
+      })
+      .sync();
+    if (!file) {
+      throw new ORPCError("CONFLICT", {
+        message: "Nothing to retry for this file",
+      });
+    }
+    tx.update(jobs)
+      .set({
+        status: "succeeded",
+        progress: 100,
+        error: null,
+        finishedAt: new Date(),
+      })
+      .where(eq(jobs.id, id))
+      .run();
+    tx.delete(jobRules).where(eq(jobRules.jobId, id)).run();
+    tx.insert(jobLogs)
+      .values({ jobId: id, message: "Succeeded: rules already satisfied" })
+      .run();
+  });
+  await publishJobStatus(context.events, [{ id, status: "succeeded" }]);
 }
 
 export async function reevaluateLibrary(

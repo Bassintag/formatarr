@@ -133,7 +133,7 @@ export const jobs = sqliteTable(
     finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
   },
   (t) => [
-    index("jobs_file_idx").on(t.fileId),
+    uniqueIndex("jobs_file_idx").on(t.fileId),
     index("jobs_status_idx").on(t.status),
     index("jobs_worker_idx").on(t.workerId),
   ],

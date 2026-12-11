@@ -13,7 +13,7 @@ import { createJobsForFiles } from "@/job/job.lib";
 import { scanLibrary } from "@/scan/scan.lib";
 import { createTestContext } from "@/testing/harness";
 import { mockFileSystem } from "@/testing/memory-fs";
-import { seedFile, seedLibrary, seedRule } from "@/testing/seed";
+import { seedFile, seedJob, seedLibrary, seedRule } from "@/testing/seed";
 
 const mediaInfo: MediaInfo = {
   container: "mkv",
@@ -151,6 +151,20 @@ describe("createJobsForFiles", () => {
     await createJobsForFiles(context, [f.id]);
     expect(await createJobsForFiles(context, [f.id])).toEqual([]);
     expect(allJobs()).toHaveLength(1);
+  });
+
+  test("reuses the finished job of a file", async () => {
+    const { context, addRule, addFile, allJobs, jobRuleIds } =
+      await setupJobs();
+    const rule = await addRule({ type: "container", value: "mp4" });
+    const f = await addFile("a.mkv");
+    const finished = seedJob(context.db, f.id, [], { status: "succeeded" });
+
+    expect(await createJobsForFiles(context, [f.id])).toEqual([finished.id]);
+
+    expect(allJobs()).toHaveLength(1);
+    expect(allJobs()[0]).toMatchObject({ status: "queued" });
+    expect(jobRuleIds(finished.id)).toEqual([rule.id]);
   });
 
   test("ignores rules from other libraries", async () => {

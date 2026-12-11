@@ -5,7 +5,7 @@ import { ORPCError } from "@orpc/server";
 import { EmptyFilter, sql } from "drizzle-orm";
 import { actorAuth, userAuth, workerAuth } from "@/auth/auth.middleware";
 import { jobLogs } from "@/db/schema";
-import { cancelJob, createJob, removeJob } from "@/job/job.lib";
+import { cancelJob, removeJob, retryJob } from "@/job/job.lib";
 import { jobDetailsOptions, jobLogOptions } from "@/job/job.options";
 import { getJob, getJobDetails } from "@/job/job.query";
 import { receiveResult } from "@/job/transfer.lib";
@@ -35,7 +35,7 @@ const list = userBase.list.handler(({ context, input }) => {
       where,
       orderBy: (table) => [
         sql`${table.status} <> 'queued'`,
-        sql`case when ${table.status} = 'queued' then ${table.id} end`,
+        sql`case when ${table.status} = 'queued' then ${table.createdAt} end`,
         sql`${table.finishedAt} desc`,
         sql`${table.id}`,
       ],
@@ -44,10 +44,6 @@ const list = userBase.list.handler(({ context, input }) => {
     context.db.query.jobs.findFirst({ ...totalOptions, where }),
   );
   return { ...page, items: page.items as JobDetails[] };
-});
-
-const create = userBase.create.handler(({ context, input }) => {
-  return createJob(context, input.fileId);
 });
 
 const get = userBase.get.handler(({ context, input }) => {
@@ -59,19 +55,19 @@ const update = actorBase.update.handler(({ context, input }) => {
   const { id, progress, status, error } = input;
   if (actor.kind === "user") {
     if (
-      status !== "cancelled" ||
+      (status !== "cancelled" && status !== "queued") ||
       progress !== undefined ||
       error !== undefined
     ) {
       throw new ORPCError("FORBIDDEN", {
-        message: "Users can only cancel a job",
+        message: "Users can only cancel or retry a job",
       });
     }
-    return cancelJob(context, id);
+    return status === "queued" ? retryJob(context, id) : cancelJob(context, id);
   }
-  if (status === "cancelled") {
+  if (status === "cancelled" || status === "queued") {
     throw new ORPCError("FORBIDDEN", {
-      message: "Workers cannot cancel a job",
+      message: "Workers can only report a failure",
     });
   }
   if (progress === undefined) {
@@ -135,7 +131,6 @@ const setResult = workerBase.setResult.handler(({ context, input }) => {
 
 export const jobsRouter = orpc.jobs.router({
   list,
-  create,
   get,
   update,
   remove,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { JobStatus, Rule } from "@formatarr/contract";
-import { jobs } from "@/db/schema";
+import { jobLogs, jobs, rules } from "@/db/schema";
 import { firstOrThrow } from "@/lib/db";
 import { claimTask } from "@/task/task.lib";
 import { createTestCaller } from "@/testing/harness";
@@ -35,7 +35,11 @@ describe("jobs", () => {
     db.insert(jobs)
       .values([
         { fileId: a.id, status: "queued" },
-        { fileId: a.id, workerId: worker.id, status: "running" },
+        {
+          fileId: seedFile("/c").id,
+          workerId: worker.id,
+          status: "running",
+        },
         { fileId: b.id, status: "failed" },
       ])
       .run();
@@ -57,14 +61,18 @@ describe("jobs", () => {
   test("list shows queued jobs first, then the latest finished", async () => {
     const { call, db, seedBase } = setup();
     const { seedFile } = seedBase();
-    const file = seedFile("/a");
-    const [older, first, latest, second] = [
+    const [older, second, latest, first] = [
       { status: "failed", finishedAt: new Date(1000) },
-      { status: "queued" },
+      { status: "queued", createdAt: new Date(2000) },
       { status: "succeeded", finishedAt: new Date(2000) },
-      { status: "queued" },
-    ].map((values) =>
-      seedJob(db, file.id, [], values as Parameters<typeof seedJob>[3]),
+      { status: "queued", createdAt: new Date(1000) },
+    ].map((values, index) =>
+      seedJob(
+        db,
+        seedFile(`/${index}`).id,
+        [],
+        values as Parameters<typeof seedJob>[3],
+      ),
     );
 
     const page = await call.jobs.list({ page: 0, pageSize: 50 });
@@ -77,9 +85,8 @@ describe("jobs", () => {
   test("list paginates and reports the total", async () => {
     const { call, db, seedBase } = setup();
     const { seedFile } = seedBase();
-    const file = seedFile("/a");
     db.insert(jobs)
-      .values([1, 2, 3].map(() => ({ fileId: file.id })))
+      .values(["/a", "/b", "/c"].map((path) => ({ fileId: seedFile(path).id })))
       .run();
 
     const page = await call.jobs.list({ page: 1, pageSize: 2 });
@@ -91,12 +98,11 @@ describe("jobs", () => {
   test("list reports the filtered total", async () => {
     const { call, db, seedBase } = setup();
     const { seedFile } = seedBase();
-    const file = seedFile("/a");
     db.insert(jobs)
       .values([
-        { fileId: file.id, status: "failed" },
-        { fileId: file.id, status: "failed" },
-        { fileId: file.id, status: "succeeded" },
+        { fileId: seedFile("/a").id, status: "failed" },
+        { fileId: seedFile("/b").id, status: "failed" },
+        { fileId: seedFile("/c").id, status: "succeeded" },
       ])
       .run();
 
@@ -447,53 +453,92 @@ describe("jobs.update", () => {
   });
 });
 
-describe("jobs.create", () => {
-  function setupFile(
+describe("jobs.update retry", () => {
+  function setupFailed(
     values: Parameters<typeof seedFile>[2] = {},
     overrides: Parameters<typeof createTestCaller>[0] = {},
   ) {
-    const { call, db } = createTestCaller(overrides);
+    const { call, context, db } = createTestCaller(overrides);
     const library = seedLibrary(db);
-    seedRule(db, library.id, { type: "container", value: "mp4" });
+    const rule = seedRule(db, library.id, { type: "container", value: "mp4" });
     const file = seedFile(db, library.id, {
       status: "failed",
       mediaInfo: sampleMediaInfo,
       ...values,
     });
-    return { call, db, file };
+    const worker = seedWorker(db);
+    const job = seedJob(db, file.id, [], {
+      workerId: worker.id,
+      status: "failed",
+      progress: 40,
+      attempts: 3,
+      error: "boom",
+      createdAt: new Date(1000),
+      startedAt: new Date(2000),
+      finishedAt: new Date(3000),
+    });
+    db.insert(jobLogs).values({ jobId: job.id, message: "boom" }).run();
+    const retry = () => call.jobs.update({ id: job.id, status: "queued" });
+    return { call, context, db, file, job, rule, retry };
   }
 
-  test("requeues a failed file and keeps the failed job", async () => {
-    const { call, db, file } = setupFile();
-    const failed = seedJob(db, file.id, [], { status: "failed", attempts: 3 });
+  test.each(["failed", "cancelled"] as const)(
+    "resets a %s job",
+    async (status) => {
+      const { call, db, file, job, rule, retry } = setupFailed();
+      db.update(jobs).set({ status }).run();
 
-    const job = await call.jobs.create({ fileId: file.id });
+      const updated = await retry();
 
-    expect(job).toMatchObject({
-      fileId: file.id,
-      status: "queued",
-      attempts: 0,
+      expect(updated).toMatchObject({
+        id: job.id,
+        status: "queued",
+        workerId: null,
+        progress: 0,
+        attempts: 0,
+        error: null,
+        createdAt: new Date(),
+        startedAt: null,
+        finishedAt: null,
+        rules: [{ id: rule.id }],
+      });
+      expect(await call.jobs.listLogs({ id: job.id })).toEqual([]);
+      expect(await call.files.get({ id: file.id })).toMatchObject({
+        status: "queued",
+      });
+      expect((await call.jobs.list({ page: 0, pageSize: 50 })).total).toBe(1);
+    },
+  );
+
+  test("succeeds the job of a file that already satisfies the rules", async () => {
+    const { call, db, file, job, retry } = setupFailed();
+    db.update(rules).set({ value: "mkv" }).run();
+
+    expect(await retry()).toMatchObject({
+      id: job.id,
+      status: "succeeded",
+      progress: 100,
+      error: null,
+      finishedAt: new Date(),
+      rules: [],
     });
-    expect(job.id).not.toBe(failed.id);
+    expect(
+      (await call.jobs.listLogs({ id: job.id })).map((log) => log.message),
+    ).toEqual(["boom", "Succeeded: rules already satisfied"]);
     expect(await call.files.get({ id: file.id })).toMatchObject({
-      status: "queued",
-    });
-    expect(await call.jobs.get({ id: failed.id })).toMatchObject({
-      status: "failed",
+      status: "done",
     });
   });
 
   test("probes again a file without media info", async () => {
-    const { call, file } = setupFile({ mediaInfo: null });
+    const { call, file, retry } = setupFailed({ mediaInfo: null });
 
-    const job = await call.jobs.create({ fileId: file.id });
-
-    expect(job.status).toBe("queued");
+    expect((await retry()).status).toBe("queued");
     expect((await call.files.get({ id: file.id })).mediaInfo).not.toBeNull();
   });
 
   test("leaves failed a file that still cannot be probed", async () => {
-    const { call, file } = setupFile(
+    const { call, file, job, retry } = setupFailed(
       { mediaInfo: null },
       {
         probe: async () => {
@@ -502,24 +547,23 @@ describe("jobs.create", () => {
       },
     );
 
-    await expect(call.jobs.create({ fileId: file.id })).rejects.toMatchObject({
-      code: "CONFLICT",
-    });
+    await expect(retry()).rejects.toMatchObject({ code: "CONFLICT" });
 
     expect(await call.files.get({ id: file.id })).toMatchObject({
       status: "failed",
     });
+    expect(await call.jobs.get({ id: job.id })).toMatchObject({
+      status: "failed",
+    });
   });
 
-  test.each(["queued", "running"] as const)(
-    "refuses a file with a %s job",
+  test.each(["queued", "running", "succeeded"] as const)(
+    "refuses a %s job",
     async (status) => {
-      const { call, db, file } = setupFile({ status: "processing" });
-      seedJob(db, file.id, [], { status });
+      const { call, db, file, retry } = setupFailed({ status: "processing" });
+      db.update(jobs).set({ status }).run();
 
-      await expect(call.jobs.create({ fileId: file.id })).rejects.toMatchObject(
-        { code: "CONFLICT" },
-      );
+      await expect(retry()).rejects.toMatchObject({ code: "NOT_FOUND" });
 
       expect(await call.files.get({ id: file.id })).toMatchObject({
         status: "processing",
@@ -527,12 +571,12 @@ describe("jobs.create", () => {
     },
   );
 
-  test("an unknown file is not found", async () => {
+  test("an unknown job is not found", async () => {
     const { call } = setup();
 
-    await expect(call.jobs.create({ fileId: unknownId })).rejects.toMatchObject(
-      { code: "NOT_FOUND" },
-    );
+    await expect(
+      call.jobs.update({ id: unknownId, status: "queued" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
 
