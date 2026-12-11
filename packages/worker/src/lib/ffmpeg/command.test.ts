@@ -103,6 +103,21 @@ describe("buildFfmpegArgs", () => {
       expect(option(args, "-c:v")).toBe("libx264");
     });
 
+    test("encodes software h264 in 8 bits", () => {
+      const args = build([{ type: "videoCodec", value: "h264" }]);
+
+      expect(option(args, "-filter:v")).toBe("format=yuv420p");
+    });
+
+    test("scales before converting to 8 bits", () => {
+      const args = build([
+        { type: "videoCodec", value: "h264" },
+        { type: "maxResolution", value: 720 },
+      ]);
+
+      expect(option(args, "-filter:v")).toBe("scale=-2:720,format=yuv420p");
+    });
+
     test("rounds an odd height down", () => {
       const args = build([{ type: "maxResolution", value: 481 }]);
 
@@ -298,6 +313,46 @@ describe("buildFfmpegArgs", () => {
 
       expect(args).not.toContain("-c:a:0");
       expect(option(args, "-c:a:1")).toBe("aac");
+    });
+  });
+
+  describe("mp4", () => {
+    test("moves the index to the start of the file", () => {
+      const args = build([{ type: "container", value: "mp4" }]);
+
+      expect(option(args, "-movflags")).toBe("+faststart");
+    });
+
+    test("does not touch the other containers", () => {
+      expect(build([])).not.toContain("-movflags");
+      expect(build([])).not.toContain("-tag:v");
+    });
+
+    test("tags a copied hevc video as hvc1", () => {
+      const args = build([{ type: "container", value: "mp4" }]);
+
+      expect(option(args, "-tag:v")).toBe("hvc1");
+    });
+
+    test("tags an encoded hevc video as hvc1", () => {
+      const args = build(
+        [
+          { type: "container", value: "mp4" },
+          { type: "videoCodec", value: "hevc" },
+        ],
+        { video: { ...mediaInfo.video, codec: "h264" } },
+      );
+
+      expect(option(args, "-tag:v")).toBe("hvc1");
+    });
+
+    test("does not tag the other codecs", () => {
+      const args = build([
+        { type: "container", value: "mp4" },
+        { type: "videoCodec", value: "h264" },
+      ]);
+
+      expect(args).not.toContain("-tag:v");
     });
   });
 
