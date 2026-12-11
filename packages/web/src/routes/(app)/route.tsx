@@ -17,7 +17,7 @@ function RouteComponent() {
   return (
     <>
       <Sidebar />
-      <div className="flex flex-col gap-6 p-6 desktop:ml-(--sidebar-w)">
+      <div className="flex flex-col gap-4 p-4 desktop:ml-(--sidebar-w) desktop:gap-6 desktop:p-6">
         <Outlet />
       </div>
     </>
