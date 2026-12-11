@@ -83,7 +83,7 @@ describe("scanLibrary", () => {
   });
 
   test.each(["queued", "running"] as const)(
-    "replaces the %s job of a changed file",
+    "queues again the %s job of a changed file",
     async (status) => {
       const { context, root, libraryId, rows, disk } = await setup();
       seedRule(context.db, libraryId, { type: "container", value: "mp4" });
@@ -92,15 +92,13 @@ describe("scanLibrary", () => {
       const file = rows().find((row) => row.path === path);
       const ofFile = eq(jobs.fileId, file?.id as never);
       context.db.update(jobs).set({ status }).where(ofFile).run();
+      const previous = context.db.select().from(jobs).where(ofFile).get();
       disk.write(path, "1234567890");
 
       await scanLibrary(context, libraryId);
 
-      expect(
-        context.db.select().from(jobs).where(ofFile).orderBy(jobs.id).all(),
-      ).toMatchObject([
-        { status: "cancelled", finishedAt: new Date() },
-        { status: "queued" },
+      expect(context.db.select().from(jobs).where(ofFile).all()).toMatchObject([
+        { id: previous?.id, status: "queued", finishedAt: null },
       ]);
     },
   );

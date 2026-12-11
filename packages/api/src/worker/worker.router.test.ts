@@ -121,14 +121,18 @@ describe("running jobs", () => {
     const worker = await call.workers.create({ name: "w1" });
     const library = seedLibrary(db);
     const file = seedFile(db, library.id);
-    const base = { fileId: file.id, workerId: worker.id };
+    const base = { workerId: worker.id };
     db.insert(jobs)
-      .values({ ...base, status: "queued" })
+      .values({ ...base, fileId: file.id, status: "queued" })
       .run();
     const running = firstOrThrow(
       db
         .insert(jobs)
-        .values({ ...base, status: "running" })
+        .values({
+          ...base,
+          fileId: seedFile(db, library.id).id,
+          status: "running",
+        })
         .returning(),
     );
 

@@ -88,6 +88,21 @@ function setup() {
 }
 
 describe("claimTask", () => {
+  test("a job queued again waits behind the older ones", () => {
+    const { context, db, library, worker } = setup();
+    const add = (createdAt: Date) => {
+      const file = seedFile(db, library.id, {
+        status: "queued",
+        mediaInfo: sampleMediaInfo,
+      });
+      return seedJob(db, file.id, [], { createdAt });
+    };
+    add(new Date(2000));
+    const older = add(new Date(1000));
+
+    expect(claimTask(context.db, worker.id)?.job.id).toBe(older.id);
+  });
+
   test("assigns the oldest queued job to the worker", () => {
     const { context, db, library, worker, queue, fileRow } = setup();
     const rule = seedRule(db, library.id);

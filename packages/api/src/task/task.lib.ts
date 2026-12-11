@@ -51,7 +51,7 @@ export function claimTask(db: Context["db"], workerId: WorkerId) {
             library: { enabled: true },
           },
         },
-        orderBy: { id: "asc" },
+        orderBy: { createdAt: "asc", id: "asc" },
       })
       .sync();
     if (!next?.file?.mediaInfo) return;
