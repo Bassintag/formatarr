@@ -163,7 +163,6 @@
   "filesEmptyTitle": "Aucun fichier trouvé",
   "filesIgnore": "Ignorer",
   "filesIgnoreNamed": "Ignorer {name}",
-  "filesIgnored": "Ignoré",
   "filesRange": [
     {
       "declarations": [
