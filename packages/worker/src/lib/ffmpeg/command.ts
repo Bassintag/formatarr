@@ -97,6 +97,11 @@ function subtitleArgs(plan: Plan) {
   });
 }
 
+function mp4Args({ container }: Plan) {
+  if (container !== "mp4") return [];
+  return ["-movflags", "+faststart"];
+}
+
 function mapArgs(plan: Plan) {
   const streams = [
     "0:v:0",
@@ -131,6 +136,7 @@ export function buildFfmpegArgs(
     ...video.args,
     ...audioArgs(plan),
     ...subtitleArgs(plan),
+    ...mp4Args(plan),
     outputPath,
   ];
 }

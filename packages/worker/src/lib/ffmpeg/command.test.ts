@@ -301,6 +301,18 @@ describe("buildFfmpegArgs", () => {
     });
   });
 
+  describe("mp4", () => {
+    test("moves the index to the start of the file", () => {
+      const args = build([{ type: "container", value: "mp4" }]);
+
+      expect(option(args, "-movflags")).toBe("+faststart");
+    });
+
+    test("does not touch the other containers", () => {
+      expect(build([])).not.toContain("-movflags");
+    });
+  });
+
   describe("subtitles", () => {
     const subtitles = [
       { codec: "hdmv_pgs_subtitle", language: "eng" },
