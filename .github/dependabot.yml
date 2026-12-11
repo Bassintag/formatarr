@@ -5,8 +5,7 @@ updates:
     schedule:
       interval: weekly
     labels:
-      - type:chore
-      - area:infra
+      - infra
     commit-message:
       prefix: chore(deps)
     groups:
@@ -19,8 +18,7 @@ updates:
     schedule:
       interval: weekly
     labels:
-      - type:chore
-      - area:infra
+      - infra
     commit-message:
       prefix: ci(deps)
     groups:
