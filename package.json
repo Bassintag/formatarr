@@ -40,8 +40,8 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@types/bun": "catalog:",
-    "fallow": "^3.53.0",
-    "lefthook": "2.3.1",
+    "fallow": "^3.54.0",
+    "lefthook": "2.3.2",
     "typescript": "catalog:"
   }
 }
