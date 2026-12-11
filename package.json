@@ -33,15 +33,18 @@
     "format": "biome check --write .",
     "db:generate": "bun run --filter @formatarr/api db:generate",
     "db:migrate": "bun run --filter @formatarr/api db:migrate",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "release": "GITHUB_TOKEN=$(gh auth token) bun --bun release-it"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@release-it/conventional-changelog": "^12.0.2",
     "@types/bun": "catalog:",
     "fallow": "^3.54.0",
     "lefthook": "2.3.2",
+    "release-it": "^21.2.0",
     "typescript": "catalog:"
   }
 }
