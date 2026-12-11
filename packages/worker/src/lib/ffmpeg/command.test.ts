@@ -310,6 +310,34 @@ describe("buildFfmpegArgs", () => {
 
     test("does not touch the other containers", () => {
       expect(build([])).not.toContain("-movflags");
+      expect(build([])).not.toContain("-tag:v");
+    });
+
+    test("tags a copied hevc video as hvc1", () => {
+      const args = build([{ type: "container", value: "mp4" }]);
+
+      expect(option(args, "-tag:v")).toBe("hvc1");
+    });
+
+    test("tags an encoded hevc video as hvc1", () => {
+      const args = build(
+        [
+          { type: "container", value: "mp4" },
+          { type: "videoCodec", value: "hevc" },
+        ],
+        { video: { ...mediaInfo.video, codec: "h264" } },
+      );
+
+      expect(option(args, "-tag:v")).toBe("hvc1");
+    });
+
+    test("does not tag the other codecs", () => {
+      const args = build([
+        { type: "container", value: "mp4" },
+        { type: "videoCodec", value: "h264" },
+      ]);
+
+      expect(args).not.toContain("-tag:v");
     });
   });
 

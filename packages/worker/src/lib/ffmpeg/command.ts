@@ -97,9 +97,11 @@ function subtitleArgs(plan: Plan) {
   });
 }
 
-function mp4Args({ container }: Plan) {
+function mp4Args({ container, video }: Plan, sourceCodec: string) {
   if (container !== "mp4") return [];
-  return ["-movflags", "+faststart"];
+  const args = ["-movflags", "+faststart"];
+  if ((video?.codec ?? sourceCodec) === "hevc") args.push("-tag:v", "hvc1");
+  return args;
 }
 
 function mapArgs(plan: Plan) {
@@ -136,7 +138,7 @@ export function buildFfmpegArgs(
     ...video.args,
     ...audioArgs(plan),
     ...subtitleArgs(plan),
-    ...mp4Args(plan),
+    ...mp4Args(plan, mediaInfo.video.codec),
     outputPath,
   ];
 }
