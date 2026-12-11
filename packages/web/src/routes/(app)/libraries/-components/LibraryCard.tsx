@@ -27,9 +27,11 @@ export function LibraryCard({ library }: { library: Library }) {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-2 desktop:flex-row">
-        <div className="grow">
+        <div className="min-w-0 grow">
           <CardTitle>{library.name}</CardTitle>
-          <p className="font-mono text-data text-muted">{library.path}</p>
+          <p className="font-mono text-data wrap-anywhere text-muted">
+            {library.path}
+          </p>
         </div>
         <div className="flex flex-row gap-2">
           <LibraryScanButton library={library}>
@@ -65,36 +67,36 @@ export function LibraryCard({ library }: { library: Library }) {
           </ul>
         )}
         <Distribution aria-label={m.libraryFileStatuses()}>
+          <DistributionSegment status="done" value={library.fileCounts.done} />
           <DistributionSegment
-            status="pending"
-            value={library.fileCounts.pending}
+            status="processing"
+            value={library.fileCounts.processing}
           />
           <DistributionSegment
             status="queued"
             value={library.fileCounts.queued}
           />
           <DistributionSegment
-            status="processing"
-            value={library.fileCounts.processing}
+            status="pending"
+            value={library.fileCounts.pending}
           />
-          <DistributionSegment status="done" value={library.fileCounts.done} />
           <DistributionSegment
             status="failed"
             value={library.fileCounts.failed}
           />
         </Distribution>
         <div className="flex flex-row flex-wrap gap-4">
-          <Status status="pending">
-            {m.statusPending()} {formatNumber(library.fileCounts.pending)}
-          </Status>
-          <Status status="queued">
-            {m.statusQueued()} {formatNumber(library.fileCounts.queued)}
+          <Status status="done">
+            {m.statusDone()} {formatNumber(library.fileCounts.done)}
           </Status>
           <Status status="processing">
             {m.statusProcessing()} {formatNumber(library.fileCounts.processing)}
           </Status>
-          <Status status="done">
-            {m.statusDone()} {formatNumber(library.fileCounts.done)}
+          <Status status="queued">
+            {m.statusQueued()} {formatNumber(library.fileCounts.queued)}
+          </Status>
+          <Status status="pending">
+            {m.statusPending()} {formatNumber(library.fileCounts.pending)}
           </Status>
           <Status status="failed">
             {m.statusFailed()} {formatNumber(library.fileCounts.failed)}
