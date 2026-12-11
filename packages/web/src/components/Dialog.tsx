@@ -11,6 +11,7 @@ export const DialogContext = createContext<{
 
 export function DialogRoot({
   id,
+  className,
   ...props
 }: ComponentProps<"dialog"> & { id: string }) {
   const [element, setElement] = useState<HTMLDialogElement | null>(null);
@@ -22,6 +23,10 @@ export function DialogRoot({
         id={id}
         popover="auto"
         aria-labelledby={`${id}-title`}
+        className={cn(
+          "pointer-events-auto has-[dialog:popover-open]:pointer-events-none",
+          className,
+        )}
         {...props}
       />
     </DialogContext>

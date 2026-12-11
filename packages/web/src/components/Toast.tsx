@@ -38,7 +38,7 @@ function ToastList() {
     <BaseToast.Viewport
       ref={ref}
       popover="manual"
-      className="inset-auto right-4 bottom-4 left-4 m-0 w-auto flex-col-reverse gap-2 overflow-visible border-0 bg-transparent p-0 text-fg open:flex desktop:right-6 desktop:bottom-6 desktop:left-auto desktop:w-90"
+      className="pointer-events-auto inset-auto right-4 bottom-4 left-4 m-0 w-auto flex-col-reverse gap-2 overflow-visible border-0 bg-transparent p-0 text-fg open:flex desktop:right-6 desktop:bottom-6 desktop:left-auto desktop:w-90"
     >
       {toasts.map((toast) => (
         <BaseToast.Root

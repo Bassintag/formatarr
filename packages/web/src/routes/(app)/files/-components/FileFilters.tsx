@@ -44,8 +44,8 @@ export function FileFilters() {
   );
 
   return (
-    <div className="flex flex-row flex-wrap items-end gap-4">
-      <Field className="grow basis-65">
+    <div className="grid grid-cols-2 items-end gap-4 desktop:flex desktop:flex-row desktop:flex-wrap">
+      <Field className="col-span-2 grow basis-65">
         <FieldLabel>{m.filesSearch()}</FieldLabel>
         <Input
           type="search"
@@ -54,7 +54,7 @@ export function FileFilters() {
           onChange={handleSearch}
         />
       </Field>
-      <div className="min-w-37.5 shrink basis-50">
+      <div className="min-w-0 shrink basis-50 desktop:min-w-37.5">
         <FileLibrarySelect
           defaultValue={libraryId}
           onValueChange={(libraryId) => {
@@ -69,7 +69,7 @@ export function FileFilters() {
           }}
         />
       </div>
-      <Field className="min-w-37.5 shrink basis-50">
+      <Field className="min-w-0 shrink basis-50 desktop:min-w-37.5">
         <Select
           items={statusItems}
           defaultValue={status}

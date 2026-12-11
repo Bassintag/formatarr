@@ -16,7 +16,7 @@ function RouteComponent() {
       <header>
         <h1 className="font-display text-title">{m.navSettings()}</h1>
       </header>
-      <main className="flex flex-col gap-6">
+      <main className="flex flex-col gap-4 desktop:gap-6">
         <SettingsForm />
         <LanguageSettings />
         <ApiKey />

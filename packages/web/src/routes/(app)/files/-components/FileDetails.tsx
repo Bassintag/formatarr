@@ -1,11 +1,9 @@
 import type { File } from "@formatarr/contract";
 import { Fact, Facts, Section } from "@/components/Facts";
-import { Field, FieldLabel } from "@/components/Field";
 import { Status } from "@/components/Status";
 import { formatBitrate, formatBytes, formatMediaDuration } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 import { statusLabels } from "../-lib/file";
-import { FileIgnoreSwitch } from "./FileIgnoreSwitch";
 
 export function FileDetails({
   file,
@@ -25,17 +23,6 @@ export function FileDetails({
           <Fact label={m.filePath()}>{file.path}</Fact>
           <Fact label={m.commonSize()}>{formatBytes(file.size)}</Fact>
         </Facts>
-        <Field>
-          <FieldLabel className="flex min-h-11 flex-row items-center gap-4">
-            <FileIgnoreSwitch file={file} />
-            <span className="flex flex-col">
-              {m.fileIgnore()}
-              <span className="font-normal text-muted">
-                {m.fileIgnoreHint()}
-              </span>
-            </span>
-          </FieldLabel>
-        </Field>
       </Section>
       {mediaInfo && (
         <>

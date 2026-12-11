@@ -112,14 +112,14 @@ function FileListSkeleton() {
     <Card aria-hidden="true">
       {["first", "second", "third", "fourth", "fifth"].map((key) => (
         <div key={key} className={fileRowVariants()}>
-          <div className="flex min-h-11 flex-col justify-center gap-2 max-desktop:col-span-2">
+          <div className="flex min-h-11 flex-col justify-center gap-2">
             <Skeleton className="h-4 w-48 max-w-full rounded-md" />
             <Skeleton className="h-3 w-20 rounded-md" />
           </div>
           <Skeleton className="h-7 w-48 max-w-full rounded-md max-desktop:col-span-2" />
-          <Skeleton className="h-4 w-16 rounded-md max-desktop:col-span-2" />
+          <Skeleton className="h-4 w-16 rounded-md max-desktop:col-start-2 max-desktop:row-start-1" />
           <Skeleton className="h-4 w-20 rounded-md" />
-          <Skeleton className="h-5.5 w-10 rounded-full" />
+          <Skeleton className="h-5.5 w-10 rounded-full max-desktop:my-2.75 max-desktop:justify-self-end" />
         </div>
       ))}
     </Card>

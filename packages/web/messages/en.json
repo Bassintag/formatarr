@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "commonCancel": "Cancel",
+  "commonCopy": "Copy",
   "commonClose": "Close",
   "commonCouldNotDelete": "Could not delete {name}",
   "commonCouldNotSave": "Could not save {name}",
@@ -163,7 +164,6 @@
   "filesEmptyTitle": "No files found",
   "filesIgnore": "Ignore",
   "filesIgnoreNamed": "Ignore {name}",
-  "filesIgnored": "Ignored",
   "filesRange": [
     {
       "declarations": [

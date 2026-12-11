@@ -3,6 +3,7 @@ import { Panel, PanelBody, PanelHeader } from "@/components/Panel";
 import { usePopover } from "@/hooks/usePopover";
 import { getFileName } from "@/lib/file";
 import { FileDetails } from "./FileDetails";
+import { FileIgnoreField } from "./FileIgnoreField";
 
 export function FileDetailsButton({
   file,
@@ -25,6 +26,7 @@ export function FileDetailsButton({
       </button>
       <Panel id={popover.id}>
         <PanelHeader>{name}</PanelHeader>
+        <FileIgnoreField file={file} />
         <PanelBody>
           <FileDetails file={file} libraryName={libraryName} />
         </PanelBody>
