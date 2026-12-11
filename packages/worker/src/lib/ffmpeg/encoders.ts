@@ -37,7 +37,7 @@ export function videoEncoder(
     return {
       name: VIDEO_ENCODERS[codec],
       globalArgs: [],
-      filters: [],
+      filters: codec === "h264" ? ["format=yuv420p"] : [],
       qualityArgs:
         codec === "vp9" ? ["-crf", `${QUALITY.vp9}`, "-b:v", "0"] : [],
     };

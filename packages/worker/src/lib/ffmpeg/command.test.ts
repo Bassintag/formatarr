@@ -103,6 +103,21 @@ describe("buildFfmpegArgs", () => {
       expect(option(args, "-c:v")).toBe("libx264");
     });
 
+    test("encodes software h264 in 8 bits", () => {
+      const args = build([{ type: "videoCodec", value: "h264" }]);
+
+      expect(option(args, "-filter:v")).toBe("format=yuv420p");
+    });
+
+    test("scales before converting to 8 bits", () => {
+      const args = build([
+        { type: "videoCodec", value: "h264" },
+        { type: "maxResolution", value: 720 },
+      ]);
+
+      expect(option(args, "-filter:v")).toBe("scale=-2:720,format=yuv420p");
+    });
+
     test("rounds an odd height down", () => {
       const args = build([{ type: "maxResolution", value: 481 }]);
 
