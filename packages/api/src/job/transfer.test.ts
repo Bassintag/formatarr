@@ -353,10 +353,15 @@ describe("jobs.result", () => {
     });
     await owner.call.jobs.setResult(upload(job.id));
 
-    expect(await scanLibrary(context, library.id)).toEqual({
+    expect(
+      await scanLibrary(context, library.id, {
+        settleMs: Number.NEGATIVE_INFINITY,
+      }),
+    ).toEqual({
       created: 0,
       updated: 0,
       deleted: 0,
+      retryInMs: undefined,
     });
     expect(db.select().from(jobs).all()).toHaveLength(1);
   });

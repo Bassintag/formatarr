@@ -2,7 +2,7 @@ import fs, { type FSWatcher } from "node:fs";
 import type { Library, LibraryId, ScanStatus } from "@formatarr/contract";
 import { debounce } from "es-toolkit";
 import type { PrimitiveContext } from "@/context";
-import { scanLibrary } from "@/scan/scan.lib";
+import { SETTLE_MS, scanLibrary } from "@/scan/scan.lib";
 
 type ScheduledLibrary = Pick<
   Library,
@@ -15,23 +15,43 @@ const WATCH_DEBOUNCE_MS = 60_000;
 
 export async function createScanScheduler(
   context: PrimitiveContext,
-  options: { debounceMs?: number } = {},
+  options: { debounceMs?: number; settleMs?: number } = {},
 ) {
-  const { debounceMs = WATCH_DEBOUNCE_MS } = options;
+  const { debounceMs = WATCH_DEBOUNCE_MS, settleMs = SETTLE_MS } = options;
   const scanning = new Set<LibraryId>();
   const handles = new Map<LibraryId, Handle>();
+  const retries = new Map<LibraryId, Timer>();
+
+  function clearRetry(libraryId: LibraryId) {
+    clearTimeout(retries.get(libraryId));
+    retries.delete(libraryId);
+  }
+
+  function retryLater(libraryId: LibraryId, delayMs: number) {
+    clearRetry(libraryId);
+    const timer = setTimeout(() => {
+      retries.delete(libraryId);
+      void scan(libraryId);
+    }, delayMs).unref();
+    retries.set(libraryId, timer);
+  }
 
   async function scan(libraryId: LibraryId) {
     if (scanning.has(libraryId)) return;
     scanning.add(libraryId);
     let status: ScanStatus = "succeeded";
+    let retryInMs: number | undefined;
     try {
-      await scanLibrary(context, libraryId);
+      ({ retryInMs } = await scanLibrary(context, libraryId, { settleMs }));
     } catch (err) {
       status = "failed";
       context.logger.error({ err, libraryId }, "scan failed");
     } finally {
       scanning.delete(libraryId);
+    }
+    clearRetry(libraryId);
+    if (retryInMs !== undefined && handles.has(libraryId)) {
+      retryLater(libraryId, retryInMs);
     }
     await context.events.publish("event", {
       type: "scan.status",
@@ -75,6 +95,7 @@ export async function createScanScheduler(
   }
 
   function remove(libraryId: LibraryId) {
+    clearRetry(libraryId);
     const handle = handles.get(libraryId);
     if (!handle) return;
     if (handle.cron) handle.cron.stop();

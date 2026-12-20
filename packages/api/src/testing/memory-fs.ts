@@ -33,6 +33,7 @@ function isUnder(path: string, root: string) {
 
 export function mockFileSystem(initial: Record<string, string> = {}) {
   const contents = new Map(Object.entries(initial));
+  const modified = new Map<string, number>();
   const directories = new Set<string>();
   const watchers: FakeWatcher[] = [];
 
@@ -43,8 +44,9 @@ export function mockFileSystem(initial: Record<string, string> = {}) {
     }
   }
 
-  function write(path: string, content: string) {
+  function write(path: string, content: string, mtimeMs = 0) {
     contents.set(path, content);
+    modified.set(path, mtimeMs);
     addDirectories(path);
   }
 
@@ -96,15 +98,16 @@ export function mockFileSystem(initial: Record<string, string> = {}) {
   spyOn(fsp, "rename").mockImplementation((async (from: string, to: string) => {
     const content = contents.get(from);
     if (content === undefined) throw new Error(`ENOENT: ${from}`);
+    const mtimeMs = modified.get(from);
     contents.delete(from);
-    write(to, content);
+    write(to, content, mtimeMs);
   }) as never);
 
   spyOn(fs, "statSync").mockImplementation(((path: string) => {
     const content = contents.get(path);
     return content === undefined
       ? undefined
-      : { size: Buffer.byteLength(content) };
+      : { size: Buffer.byteLength(content), mtimeMs: modified.get(path) ?? 0 };
   }) as never);
 
   spyOn(fs, "mkdirSync").mockImplementation(((path: string) => {
