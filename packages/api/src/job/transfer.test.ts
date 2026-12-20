@@ -145,6 +145,22 @@ describe("jobs.source", () => {
     expect(await bytes(stream)).toEqual(source);
   });
 
+  test("streams the source file from an offset", async () => {
+    const { owner, job } = await setup();
+
+    const stream = await owner.call.jobs.getSource({ id: job.id, offset: 2 });
+
+    expect(await bytes(stream)).toEqual(source.slice(2));
+  });
+
+  test("rejects an offset past the end of the file", async () => {
+    const { owner, job } = await setup();
+
+    expect(
+      owner.call.jobs.getSource({ id: job.id, offset: source.length + 1 }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
   test("is not found once the file is gone", async () => {
     const { owner, job, path } = await setup();
     await rm(path);

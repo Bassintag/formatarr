@@ -1,6 +1,7 @@
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import type { ApiClient, Task } from "@formatarr/contract";
+import { retry } from "es-toolkit";
 import type { Transcode } from "@/lib/ffmpeg/run";
 import type { JobLogger } from "@/lib/logger";
 import { countBytes, type Phase } from "@/lib/progress";
@@ -29,6 +30,56 @@ export async function cleanWorkDir(workDir: string) {
   );
 }
 
+const MAX_STALLED_ATTEMPTS = 5;
+
+type DownloadOptions = Pick<TaskOptions, "signal" | "logger"> & {
+  onProgress: (percent: number) => void;
+};
+
+async function downloadChunk(
+  client: ApiClient,
+  id: Task["job"]["id"],
+  path: string,
+  size: number,
+  { signal, logger, onProgress }: DownloadOptions,
+) {
+  const offset = Bun.file(path).size;
+  if (offset > 0) logger.info(`Resuming download at ${offset} bytes`);
+  const source = await client.jobs.getSource({ id, offset }, { signal });
+  await writeFile(
+    path,
+    source.pipeThrough(countBytes(size, onProgress, offset)),
+    { signal, flag: "a" },
+  );
+  if (Bun.file(path).size < size) throw new Error("download ended early");
+}
+
+function downloadSource(
+  client: ApiClient,
+  id: Task["job"]["id"],
+  path: string,
+  size: number,
+  options: DownloadOptions,
+) {
+  const { signal, logger } = options;
+  let stalled = 0;
+  let lastSize = Bun.file(path).size;
+  return retry(() => downloadChunk(client, id, path, size, options), {
+    signal,
+    delay: () => Math.min(100 * 2 ** stalled, 10_000),
+    shouldRetry: (error) => {
+      const current = Bun.file(path).size;
+      stalled = current > lastSize ? 0 : stalled + 1;
+      lastSize = current;
+      if (signal.aborted || stalled >= MAX_STALLED_ATTEMPTS) return false;
+      logger.error(
+        `Download interrupted: ${error instanceof Error ? error.message : error}`,
+      );
+      return true;
+    },
+  });
+}
+
 export async function processTask(
   { client, workDir }: TransferContext,
   task: Task,
@@ -43,14 +94,11 @@ export async function processTask(
   await mkdir(dir, { recursive: true });
   try {
     logger.info("Downloading source");
-    const source = await client.jobs.getSource({ id: job.id }, { signal });
-    await writeFile(
-      sourcePath,
-      source.pipeThrough(
-        countBytes(size, (percent) => onProgress("downloading", percent)),
-      ),
-      { signal },
-    );
+    await downloadSource(client, job.id, sourcePath, size, {
+      signal,
+      logger,
+      onProgress: (percent) => onProgress("downloading", percent),
+    });
     if (Bun.file(sourcePath).size !== size) {
       throw new Error("downloaded size does not match the source");
     }

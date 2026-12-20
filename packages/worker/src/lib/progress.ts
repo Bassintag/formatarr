@@ -27,8 +27,9 @@ export type ProgressTracker = ReturnType<typeof createProgressTracker>;
 export function countBytes(
   total: number,
   onPercent: (percent: number) => void,
+  initial = 0,
 ) {
-  let read = 0;
+  let read = initial;
   return new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       read += chunk.byteLength;

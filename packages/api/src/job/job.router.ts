@@ -115,9 +115,14 @@ const getSource = workerBase.getSource.handler(async ({ context, input }) => {
       },
     }),
   );
-  if (!(await Bun.file(file.path).exists())) throw new ORPCError("NOT_FOUND");
+  const source = Bun.file(file.path);
+  if (!(await source.exists())) throw new ORPCError("NOT_FOUND");
+  if (input.offset > source.size) throw new ORPCError("BAD_REQUEST");
   return Readable.toWeb(
-    createReadStream(file.path, { highWaterMark: 1024 * 1024 }),
+    createReadStream(file.path, {
+      start: input.offset,
+      highWaterMark: 1024 * 1024,
+    }),
   );
 });
 
