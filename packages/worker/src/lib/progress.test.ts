@@ -34,4 +34,19 @@ describe("countBytes", () => {
     expect(bytes.byteLength).toBe(4);
     expect(onPercent.mock.calls).toEqual([[25], [100]]);
   });
+
+  test("never reports more than 100% when the stream outgrows the total", async () => {
+    const onPercent = mock();
+    const source = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(4));
+        controller.enqueue(new Uint8Array(2));
+        controller.close();
+      },
+    });
+
+    await new Response(source.pipeThrough(countBytes(4, onPercent))).bytes();
+
+    expect(onPercent.mock.calls).toEqual([[100], [100]]);
+  });
 });

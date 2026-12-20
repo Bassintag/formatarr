@@ -237,12 +237,13 @@ describe("runJob", () => {
   });
 
   test.each([
-    ["the job is gone", false],
-    ["the connection drops", true],
-  ])("gives up on the failure report when %s", async (_, drop) => {
+    ["the job is gone", false, "NOT_FOUND"],
+    ["the report is rejected", false, "BAD_REQUEST"],
+    ["the connection drops", true, "NOT_FOUND"],
+  ])("gives up on the failure report when %s", async (_, drop, code) => {
     const { start, update, transcoding, connection } = setup();
     update.mockImplementation(async () => {
-      throw drop ? new Error("ECONNRESET") : new ORPCError("NOT_FOUND");
+      throw drop ? new Error("ECONNRESET") : new ORPCError(code);
     });
     const { done } = await start();
 

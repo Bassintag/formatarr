@@ -23,6 +23,13 @@ function isNotFound(error: unknown) {
   return error instanceof ORPCError && error.code === "NOT_FOUND";
 }
 
+function isRejected(error: unknown) {
+  return (
+    error instanceof ORPCError &&
+    (error.code === "NOT_FOUND" || error.code === "BAD_REQUEST")
+  );
+}
+
 async function sendHeartbeats(
   client: ApiClient,
   { id, progress, signal, onGone, logger }: Heartbeat,
@@ -61,7 +68,7 @@ async function reportFailure(
       await client.jobs.update(update, { signal });
       return;
     } catch (error) {
-      if (signal.aborted || isNotFound(error)) return;
+      if (signal.aborted || isRejected(error)) return;
       logger.error(`Report failed: ${errorMessage(error)}`);
       const backoff = Math.min(100 * 2 ** attempts, 10_000);
       await delay(backoff, { signal }).catch(() => {});
