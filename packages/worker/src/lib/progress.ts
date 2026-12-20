@@ -32,7 +32,7 @@ export function countBytes(
   return new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       read += chunk.byteLength;
-      onPercent(Math.floor((read * 100) / total));
+      onPercent(Math.min(100, Math.floor((read * 100) / total)));
       controller.enqueue(chunk);
     },
   });
