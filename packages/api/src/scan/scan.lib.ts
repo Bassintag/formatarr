@@ -32,10 +32,18 @@ type ScanContext = Pick<
   "db" | "events" | "logger" | "env" | "probe" | "workers"
 >;
 
-type ScanResult = { created: number; updated: number; deleted: number };
+type ScanResult = {
+  created: number;
+  updated: number;
+  deleted: number;
+  retryInMs: number | undefined;
+};
 
-async function walkMedia(root: string) {
+export const SETTLE_MS = 300_000;
+
+async function walkMedia(root: string, settleMs: number) {
   const found = new Map<string, number>();
+  const unsettled = new Map<string, number>();
   const glob = new Bun.Glob("**/*");
   for await (const path of glob.scan({
     cwd: root,
@@ -43,9 +51,13 @@ async function walkMedia(root: string) {
     onlyFiles: true,
   })) {
     if (!MEDIA_EXTENSIONS.has(extname(path).toLowerCase())) continue;
-    found.set(path, Bun.file(path).size);
+    const stat = fs.statSync(path, { throwIfNoEntry: false });
+    if (!stat) continue;
+    const wait = settleMs - (Date.now() - stat.mtimeMs);
+    if (wait > 0) unsettled.set(path, wait);
+    else found.set(path, stat.size);
   }
-  return found;
+  return { found, unsettled };
 }
 
 function sizeOnDisk(path: string) {
@@ -55,13 +67,14 @@ function sizeOnDisk(path: string) {
 export async function scanLibrary(
   context: ScanContext,
   libraryId: LibraryId,
+  { settleMs = SETTLE_MS }: { settleMs?: number } = {},
 ): Promise<ScanResult> {
   const { db } = context;
   const library = orThrow(
     db.query.libraries.findFirst({ where: { id: libraryId } }),
   );
   await assertDirectory(library.path);
-  const onDisk = await walkMedia(library.path);
+  const { found: onDisk, unsettled } = await walkMedia(library.path, settleMs);
 
   const created: FileId[] = [];
   const updated: FileId[] = [];
@@ -78,6 +91,7 @@ export async function scanLibrary(
 
     for (const row of existing) {
       known.add(row.path);
+      if (unsettled.has(row.path)) continue;
       if (onDisk.get(row.path) === row.size) continue;
       const size = sizeOnDisk(row.path);
       if (size === undefined) {
@@ -125,5 +139,6 @@ export async function scanLibrary(
     created: created.length,
     updated: updated.length,
     deleted: deleted.length,
+    retryInMs: unsettled.size > 0 ? Math.max(...unsettled.values()) : undefined,
   };
 }

@@ -147,4 +147,32 @@ describe("scan scheduler", () => {
       cronSpy.mockRestore();
     }
   });
+
+  test("scans again once the files being written have settled", async () => {
+    const { context, library, root, rows, disk } = await setup();
+    disk.write(join(root, "copying.mkv"), "123", Date.now() - 1000);
+    const scheduler = await createScanScheduler(context, { settleMs: 5000 });
+    await scheduler.update(library);
+
+    await scheduler.scan(library.id);
+    expect(rows()).toHaveLength(1);
+
+    await advance(3999);
+    expect(rows()).toHaveLength(1);
+    await advance(1);
+    expect(rows()).toHaveLength(2);
+  });
+
+  test("removing a library cancels its pending scan", async () => {
+    const { context, library, root, rows, disk } = await setup();
+    disk.write(join(root, "copying.mkv"), "123", Date.now() - 1000);
+    const scheduler = await createScanScheduler(context, { settleMs: 5000 });
+    await scheduler.update(library);
+    await scheduler.scan(library.id);
+
+    scheduler.remove(library.id);
+    await advance(10_000);
+
+    expect(rows()).toHaveLength(1);
+  });
 });

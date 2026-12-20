@@ -1,4 +1,4 @@
-import { describe, expect, spyOn, test } from "bun:test";
+import { describe, expect, jest, spyOn, test } from "bun:test";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { files, jobs } from "@/db/schema";
@@ -28,6 +28,8 @@ async function setup() {
   return { context, root, libraryId: library.id, rows, disk };
 }
 
+const NOW = new Date("2026-01-01T00:00:00Z").getTime();
+
 function changeDuringWalk(path: string, change: () => void) {
   spyOn(Bun.Glob.prototype, "scan").mockImplementation((() =>
     (async function* () {
@@ -40,7 +42,12 @@ describe("scanLibrary", () => {
   test("inserts media files recursively and ignores other extensions", async () => {
     const { context, root, libraryId, rows } = await setup();
     const result = await scanLibrary(context, libraryId);
-    expect(result).toEqual({ created: 2, updated: 0, deleted: 0 });
+    expect(result).toEqual({
+      created: 2,
+      updated: 0,
+      deleted: 0,
+      retryInMs: undefined,
+    });
     expect(
       rows()
         .map((r) => [r.path, r.size])
@@ -58,6 +65,7 @@ describe("scanLibrary", () => {
       created: 0,
       updated: 0,
       deleted: 0,
+      retryInMs: undefined,
     });
   });
 
@@ -75,6 +83,7 @@ describe("scanLibrary", () => {
       created: 0,
       updated: 1,
       deleted: 0,
+      retryInMs: undefined,
     });
     const row = rows().find((r) => r.path === path);
     expect(row?.size).toBe(10);
@@ -117,6 +126,7 @@ describe("scanLibrary", () => {
       created: 0,
       updated: 0,
       deleted: 0,
+      retryInMs: undefined,
     });
     expect(rows()).toMatchObject([{ id: file.id, size: 3 }]);
   });
@@ -136,6 +146,7 @@ describe("scanLibrary", () => {
       created: 0,
       updated: 0,
       deleted: 0,
+      retryInMs: undefined,
     });
     expect(rows()).toMatchObject([{ id: file.id, path: target }]);
   });
@@ -148,6 +159,7 @@ describe("scanLibrary", () => {
       created: 0,
       updated: 0,
       deleted: 1,
+      retryInMs: undefined,
     });
     expect(rows()).toHaveLength(1);
   });
@@ -163,5 +175,48 @@ describe("scanLibrary", () => {
   test("rejects a missing library", async () => {
     const { context } = await setup();
     expect(scanLibrary(context, unknownId)).rejects.toThrow();
+  });
+
+  test("ignores files that were modified less than the settle delay ago", async () => {
+    const { context, root, libraryId, rows, disk } = await setup();
+    disk.write(join(root, "copying.mkv"), "123", NOW - 1000);
+
+    const result = await scanLibrary(context, libraryId, { settleMs: 5000 });
+
+    expect(result.created).toBe(2);
+    expect(result.retryInMs).toBe(4000);
+    expect(rows().map((r) => r.path)).not.toContain(join(root, "copying.mkv"));
+    expect(context.db.select().from(jobs).all()).toHaveLength(0);
+  });
+
+  test("picks the file up once it has settled", async () => {
+    const { context, root, libraryId, rows, disk } = await setup();
+    disk.write(join(root, "copying.mkv"), "123", NOW - 1000);
+    await scanLibrary(context, libraryId, { settleMs: 5000 });
+
+    jest.setSystemTime(NOW + 4000);
+    const result = await scanLibrary(context, libraryId, { settleMs: 5000 });
+
+    expect(result).toEqual({
+      created: 1,
+      updated: 0,
+      deleted: 0,
+      retryInMs: undefined,
+    });
+    expect(rows().map((r) => r.path)).toContain(join(root, "copying.mkv"));
+  });
+
+  test("leaves a known file alone while it is being rewritten", async () => {
+    const { context, root, libraryId, rows, disk } = await setup();
+    await scanLibrary(context, libraryId);
+    disk.write(join(root, "movie.mkv"), "1234567890", NOW - 1000);
+
+    const result = await scanLibrary(context, libraryId, { settleMs: 5000 });
+
+    expect(result.updated).toBe(0);
+    expect(result.retryInMs).toBe(4000);
+    expect(rows().find((r) => r.path === join(root, "movie.mkv"))?.size).toBe(
+      5,
+    );
   });
 });
