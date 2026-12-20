@@ -1,7 +1,16 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  mock,
+  test,
+} from "bun:test";
 import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import { setImmediate as tick } from "node:timers/promises";
 import type { ApiClient, JobResult, Rule, Task } from "@formatarr/contract";
 import type { TranscodeInput } from "@/lib/ffmpeg/command";
 import type { TranscodeOptions } from "@/lib/ffmpeg/run";
@@ -17,6 +26,23 @@ afterEach(async () => {
   await rm(workDir, { recursive: true, force: true });
 });
 
+async function withTimers<T>(promise: Promise<T>) {
+  let settled = false;
+  promise.then(
+    () => {
+      settled = true;
+    },
+    () => {
+      settled = true;
+    },
+  );
+  while (!settled) {
+    jest.advanceTimersByTime(10_000);
+    await tick();
+  }
+  return promise;
+}
+
 function setup({ rules = [] as Partial<Rule>[], size = 6 } = {}) {
   const task = {
     job: { id: 7, rules },
@@ -29,7 +55,12 @@ function setup({ rules = [] as Partial<Rule>[], size = 6 } = {}) {
     const content = await new Response(body).text();
     uploads.push({ id: params.id, size: query.size, content });
   });
-  const source = mock(async () => new Blob(["source"]).stream());
+  const source = mock(
+    async (
+      _input: { id: number; offset: number },
+      _options?: unknown,
+    ): Promise<ReadableStream<Uint8Array>> => new Blob(["source"]).stream(),
+  );
   const client = {
     jobs: { getSource: source, setResult: result },
   } as unknown as ApiClient;
@@ -49,9 +80,48 @@ function setup({ rules = [] as Partial<Rule>[], size = 6 } = {}) {
     signal: new AbortController().signal,
     onProgress: mock<TaskOptions["onProgress"]>(),
   };
-  const run = () => processTask({ client, workDir }, task, transcode, options);
+  const run = () =>
+    withTimers(processTask({ client, workDir }, task, transcode, options));
   return { run, options, transcode, source, result, uploads };
 }
+
+describe("processTask download recovery", () => {
+  test("resumes from the bytes already written", async () => {
+    const { run, source, uploads } = setup();
+    let sent = false;
+    source
+      .mockImplementationOnce(
+        async () =>
+          new ReadableStream<Uint8Array>({
+            pull(controller) {
+              if (sent) return controller.error(new Error("connection lost"));
+              sent = true;
+              controller.enqueue(new TextEncoder().encode("sou"));
+            },
+          }),
+      )
+      .mockImplementationOnce(async (input) =>
+        new Blob(["source".slice(input.offset)]).stream(),
+      );
+
+    await run();
+
+    expect(source.mock.calls.map(([input]) => input)).toEqual([
+      { id: 7, offset: 0 },
+      { id: 7, offset: 3 },
+    ]);
+    expect(uploads[0]?.content).toBe("source converted");
+  });
+
+  test("fails after repeated attempts without progress", async () => {
+    const { run, source } = setup();
+    source.mockImplementation(async () => {
+      throw new Error("down");
+    });
+
+    expect(run()).rejects.toThrow("down");
+  });
+});
 
 describe("processTask", () => {
   test("uploads the transcoded download and cleans up", async () => {
@@ -82,7 +152,7 @@ describe("processTask", () => {
     await run();
 
     const { signal } = options;
-    expect(source).toHaveBeenCalledWith({ id: 7 }, { signal });
+    expect(source).toHaveBeenCalledWith({ id: 7, offset: 0 }, { signal });
     expect(transcode).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ signal }),

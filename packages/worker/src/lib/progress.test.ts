@@ -50,3 +50,14 @@ describe("countBytes", () => {
     expect(onPercent.mock.calls).toEqual([[100], [100]]);
   });
 });
+
+describe("countBytes with an initial offset", () => {
+  test("counts the bytes already read", async () => {
+    const onPercent = mock();
+    const source = new Blob([new Uint8Array(2)]).stream();
+
+    await new Response(source.pipeThrough(countBytes(4, onPercent, 2))).bytes();
+
+    expect(onPercent).toHaveBeenCalledWith(100);
+  });
+});

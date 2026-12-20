@@ -114,7 +114,11 @@ export const jobsContract = orpc
         path: "/{id}/source",
         responseBodyHint: "octet-stream",
       })
-      .input(IdParamsSchema(JobIdSchema))
+      .input(
+        IdParamsSchema(JobIdSchema).extend({
+          offset: z.coerce.number().int().min(0).default(0),
+        }),
+      )
       .output(z.instanceof(ReadableStream<Uint8Array>)),
     setResult: orpc
       .meta(workerMeta)
