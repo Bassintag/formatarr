@@ -11,7 +11,7 @@
     "catalog": {
       "es-toolkit": "^1.54.0",
       "zod": "4.6.7",
-      "typescript": "7.0.2",
+      "typescript": "7.1.2",
       "@types/bun": "1.4.5",
       "@orpc/contract": "2.0.0-beta.55",
       "@orpc/server": "2.0.0-beta.55",
@@ -37,14 +37,14 @@
     "release": "GITHUB_TOKEN=$(gh auth token) bun --bun release-it"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@release-it/conventional-changelog": "^12.0.2",
     "@types/bun": "catalog:",
-    "fallow": "^3.57.0",
-    "lefthook": "2.3.2",
-    "release-it": "^21.2.0",
+    "fallow": "^3.59.0",
+    "lefthook": "2.3.3",
+    "release-it": "^21.3.0",
     "typescript": "catalog:"
   }
 }
